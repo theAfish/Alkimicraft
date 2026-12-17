@@ -1,7 +1,5 @@
 package net.thenotfish.alkimicraft.blocks.entities;
 
-import net.thenotfish.alkimicraft.init.BlockEntityInit;
-import net.thenotfish.alkimicraft.init.ItemInit;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
@@ -9,18 +7,20 @@ import net.minecraft.inventory.Inventories;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Clearable;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.thenotfish.alkimicraft.init.BlockEntityInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
 import org.jetbrains.annotations.Nullable;
 
 public class PackingTableBlockEntity extends BlockEntity implements Clearable{
     private final DefaultedList<ItemStack> itemsWaitingPacked;
-    private Boolean canPack = false;
     private Boolean packFinished = false;
 
     public PackingTableBlockEntity(BlockPos pos, BlockState state) {
@@ -37,41 +37,32 @@ public class PackingTableBlockEntity extends BlockEntity implements Clearable{
     }
 
     @Override
-    public void writeNbt(NbtCompound tag) {
-        this.saveInitialChunkData(tag);
+    public void writeNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(tag, registries);
+        Inventories.writeNbt(tag, this.itemsWaitingPacked, registries);
         tag.putBoolean("packFinished", packFinished);
 //        return tag;
     }
 
     @Override
-    public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
+    public void readNbt(NbtCompound tag, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(tag, registries);
         this.itemsWaitingPacked.clear();
-        Inventories.readNbt(tag, this.itemsWaitingPacked);
+        Inventories.readNbt(tag, this.itemsWaitingPacked, registries);
         packFinished = tag.getBoolean("packFinished");
     }
-
-    private NbtCompound saveInitialChunkData(NbtCompound nbt) {
-        super.writeNbt(nbt);
-        Inventories.writeNbt(nbt, this.itemsWaitingPacked, true);
-        return nbt;
-    }
-
 
     public boolean addItem(ItemStack item) {
         for(int i = 0; i < this.itemsWaitingPacked.size(); ++i) {
             ItemStack itemStack = this.itemsWaitingPacked.get(i);
             if (itemStack.isEmpty()) {
-                if (item.isOf(Items.STICK) && item.getCount() == 64){
-                    canPack = true;
-                }
+                if (item.isEmpty()) return false;
                 this.itemsWaitingPacked.set(i, item.split(item.getCount()));
                 packFinished = false;
                 updateListeners();
                 return true;
-            }else if (canPack){
+            } else if (itemStack.isOf(Items.STICK) && itemStack.getCount() == 64) {
                 this.itemsWaitingPacked.set(i, ItemInit.PACKED_STICKS.getDefaultStack());
-                canPack = false;
                 packFinished = true;
                 updateListeners();
             }
@@ -102,8 +93,8 @@ public class PackingTableBlockEntity extends BlockEntity implements Clearable{
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        return createNbt(registries);
     }
 
 }

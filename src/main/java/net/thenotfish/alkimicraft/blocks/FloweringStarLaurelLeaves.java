@@ -8,8 +8,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
-
-import java.util.Random;
+import net.minecraft.util.math.random.Random;
 
 public class FloweringStarLaurelLeaves extends LeavesBlock {
     public static final BooleanProperty LIT;
@@ -30,6 +29,7 @@ public class FloweringStarLaurelLeaves extends LeavesBlock {
         if (!(Boolean)blockState.get(PERSISTENT) && blockState.get(DISTANCE) == 7) {
             dropStacks(blockState, serverWorld, blockPos);
             serverWorld.removeBlock(blockPos, false);
+            return;
         }
         if (serverWorld.getMoonPhase() == 4 && serverWorld.getTimeOfDay()%24000 >= 15000 && serverWorld.getTimeOfDay()%24000 <= 22300){
             serverWorld.setBlockState(blockPos, blockState.with(Properties.LIT, true),3);
@@ -41,8 +41,10 @@ public class FloweringStarLaurelLeaves extends LeavesBlock {
 //        super.randomTick(blockState, serverWorld, blockPos, random);
     }
 
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {builder.add(LIT, MATURE, DISTANCE, PERSISTENT);}
-
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        super.appendProperties(builder);
+        builder.add(LIT, MATURE);
+    }
 
     static {
         LIT = Properties.LIT;

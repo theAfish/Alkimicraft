@@ -1,0 +1,11 @@
+{
+  "name": "用芦苇净水",
+  "category": "alkimicraft:field",
+  "icon": "alkimicraft:reed_seeds",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "找一处只有一格深的污水，底部需要泥土、沙子或红沙。把芦苇种在里面，上方至少留出两格空气。$(br2)芦苇长到三格高后再等一阵，根部的污水就会变成清水。"
+    }
+  ]
+}

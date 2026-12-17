@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "alkimicraft:block/sand_clods", "soil": "alkimicraft:block/sand_clods", "root": "minecraft:block/stripped_oak_log", "bark": "minecraft:block/stripped_spruce_log", "side": "minecraft:block/muddy_mangrove_roots_side"},
+ "elements": [
+  {"from":[0,0,0],"to":[16,16,16],"faces":{"north":{"texture":"#side","cullface":"north"},"south":{"texture":"#side","cullface":"south"},"east":{"texture":"#side","cullface":"east"},"west":{"texture":"#side","cullface":"west"},"down":{"texture":"#soil","cullface":"down"},"up":{"texture":"#side","cullface":"up"}}}
+ ]}

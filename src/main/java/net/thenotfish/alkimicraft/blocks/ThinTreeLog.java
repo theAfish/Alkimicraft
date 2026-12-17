@@ -1,6 +1,6 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
+import java.util.Iterator;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ConnectingBlock;
@@ -10,14 +10,13 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
-import java.util.Iterator;
-import java.util.Random;
-
-public class ThinTreeLog extends ConnectingBlock {
+public abstract class ThinTreeLog extends ConnectingBlock {
     protected final Block soilBlock;
 
     public ThinTreeLog(Settings settings, Block soilBlock) {
@@ -42,7 +41,7 @@ public class ThinTreeLog extends ConnectingBlock {
 
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         if (!state.canPlaceAt(world, pos)) {
-            world.createAndScheduleBlockTick(pos, this, 1);
+            world.scheduleBlockTick(pos, this, 1);
             return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
         } else {
             boolean bl = neighborState.isOf(this) || neighborState.isOf(BlockInit.PENCIL_PLANT_TOP) || direction == Direction.DOWN && neighborState.isOf(BlockInit.LOAMY_SAND);

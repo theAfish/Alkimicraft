@@ -1,161 +1,93 @@
 package net.thenotfish.alkimicraft.recipes;
 
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
-import it.unimi.dsi.fastutil.ints.IntList;
-import net.thenotfish.alkimicraft.AlkimiCraft;
-import net.minecraft.inventory.Inventory;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.List;
 import net.minecraft.item.ItemStack;
-import net.minecraft.network.PacketByteBuf;
+import net.minecraft.network.RegistryByteBuf;
+import net.minecraft.network.codec.PacketCodec;
+import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.recipe.*;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.JsonHelper;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
+import net.thenotfish.alkimicraft.AlkimiCraft;
 
-public class MixingRecipe implements Recipe<Inventory> {
-    final DefaultedList<Ingredient> inputs;
-    final int level;
-    final ItemStack output;
-    final Identifier id;
-
-    public MixingRecipe(DefaultedList<Ingredient> input, int level, ItemStack outputStack, Identifier id) {
-        this.inputs = input;
-        this.level = level;
-        this.output = outputStack;
-        this.id = id;
-    }
-
+public record MixingRecipe(List<Ingredient> ingredients, int level, ItemStack result)
+        implements Recipe<CraftingRecipeInput> {
     @Override
     public DefaultedList<Ingredient> getIngredients() {
-        return this.inputs;
+        return DefaultedList.copyOf(Ingredient.EMPTY, ingredients.toArray(Ingredient[]::new));
     }
 
     @Override
-    public boolean matches(Inventory inventory, World world) {
-        RecipeMatcher recipeMatcher = new RecipeMatcher();
-        int i = 0;
-
-        for(int j = 0; j < inventory.size(); ++j) {
-            ItemStack itemStack = inventory.getStack(j);
-            if (!itemStack.isEmpty()) {
-                ++i;
-                recipeMatcher.addInput(itemStack, 1);
-            }
+    public boolean matches(CraftingRecipeInput input, World world) {
+        if (input.getStackCount() != ingredients.size()) return false;
+        RecipeMatcher matcher = new RecipeMatcher();
+        for (int i = 0; i < input.getSize(); i++) {
+            matcher.addInput(input.getStackInSlot(i), 1);
         }
-
-        return i == this.inputs.size() && recipeMatcher.match(this, (IntList)null);
+        return matcher.match(this, null);
     }
 
     @Override
-    public ItemStack craft(Inventory inventory) {
-        return this.output.copy();
+    public ItemStack craft(CraftingRecipeInput input, RegistryWrapper.WrapperLookup registries) {
+        return result.copy();
     }
 
-
+    @Override
+    public boolean isIgnoredInRecipeBook() {
+        return true;
+    }
 
     @Override
     public boolean fits(int width, int height) {
-        return false;
+        return width * height >= ingredients.size();
     }
 
     @Override
-    public ItemStack getOutput() {
-        return output;
+    public ItemStack getResult(RegistryWrapper.WrapperLookup registries) {
+        return result;
     }
 
-    public int getLevel(){ return level;}
-
-    @Override
-    public Identifier getId() {
-        return id;
-    }
-
-    public static class Type implements RecipeType<MixingRecipe> {
-        // Define ExampleRecipe.Type as a singleton by making its constructor private and exposing an instance.
-        private Type() {}
-        public static final Type INSTANCE = new Type();
-
-        // This will be needed in step 4
-        public static final String ID = "mixing_recipe";
-    }
     @Override
     public RecipeType<?> getType() {
         return Type.INSTANCE;
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer(){
+    public RecipeSerializer<?> getSerializer() {
         return MixingRecipeSerializer.INSTANCE;
     }
 
+    public static final class Type implements RecipeType<MixingRecipe> {
+        public static final Type INSTANCE = new Type();
+        public static final String ID = "mixing_recipe";
+        private Type() {}
+    }
 
-    public static class MixingRecipeSerializer implements RecipeSerializer<MixingRecipe>{
-        private MixingRecipeSerializer(){}
+    public static final class MixingRecipeSerializer implements RecipeSerializer<MixingRecipe> {
         public static final MixingRecipeSerializer INSTANCE = new MixingRecipeSerializer();
-
-        public static final Identifier ID = new Identifier(AlkimiCraft.MOD_ID,"mixing_recipe");
+        public static final Identifier ID = AlkimiCraft.id(Type.ID);
+        private static final MapCodec<MixingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+                Ingredient.DISALLOW_EMPTY_CODEC.listOf(1, 4).fieldOf("ingredients").forGetter(MixingRecipe::ingredients),
+                Codec.intRange(1, 3).fieldOf("level").forGetter(MixingRecipe::level),
+                ItemStack.VALIDATED_CODEC.fieldOf("result").forGetter(MixingRecipe::result)
+        ).apply(instance, MixingRecipe::new));
+        private static final PacketCodec<RegistryByteBuf, MixingRecipe> PACKET_CODEC =
+                PacketCodecs.registryCodec(CODEC.codec());
 
         @Override
-        // Turns json into Recipe
-        public MixingRecipe read(Identifier id, JsonObject json) {
-
-            DefaultedList<Ingredient> inputs = getIngredients(JsonHelper.getArray(json, "ingredients"));
-            if (inputs.isEmpty()) {
-                throw new JsonParseException("No ingredients for mixing recipe");
-            } else if (inputs.size() > 4) {
-                throw new JsonParseException("Too many ingredients for mixing recipe");
-            } else {
-                int level = JsonHelper.getInt(json, "level");
-//                String outputName = JsonHelper.getString(json, "result");
-//                ItemStack itemStackOut = new ItemStack(Registry.ITEM.getOrEmpty(new Identifier(outputName)).orElseThrow(() -> {
-//                    return new IllegalStateException("Item: " + outputName + " does not exist");
-//                }));
-                ItemStack itemStackOut = ShapedRecipe.outputFromJson(JsonHelper.getObject(json, "result"));
-                return new MixingRecipe(inputs, level, itemStackOut, id);
-
-            }
-        }
-
-        private static DefaultedList<Ingredient> getIngredients(JsonArray json) {
-            DefaultedList<Ingredient> defaultedList = DefaultedList.of();
-
-            for(int i = 0; i < json.size(); ++i) {
-                Ingredient ingredient = Ingredient.fromJson(json.get(i));
-                if (!ingredient.isEmpty()) {
-                    defaultedList.add(ingredient);
-                }
-            }
-
-            return defaultedList;
+        public MapCodec<MixingRecipe> codec() {
+            return CODEC;
         }
 
         @Override
-        // Turns Recipe into PacketByteBuf
-        public void write(PacketByteBuf packetByteBuf, MixingRecipe recipe) {
-            packetByteBuf.writeVarInt(recipe.inputs.size());
-
-            for (Ingredient ingredient : recipe.inputs) {
-                ingredient.write(packetByteBuf);
-            }
-            packetByteBuf.writeInt(recipe.level);
-
-            packetByteBuf.writeItemStack(recipe.output);
-        }
-
-        @Override
-        // Turns PacketByteBuf into Recipe
-        public MixingRecipe read(Identifier id, PacketByteBuf packetData) {
-            int i = packetData.readVarInt();
-            DefaultedList<Ingredient> defaultedList = DefaultedList.ofSize(i, Ingredient.EMPTY);
-            for(int j = 0; j < defaultedList.size(); ++j) {
-                defaultedList.set(j, Ingredient.fromPacket(packetData));
-            }
-            int level = packetData.readInt();
-            ItemStack out = packetData.readItemStack();
-
-            return new MixingRecipe(defaultedList, level, out, id);
+        public PacketCodec<RegistryByteBuf, MixingRecipe> packetCodec() {
+            return PACKET_CODEC;
         }
     }
 }

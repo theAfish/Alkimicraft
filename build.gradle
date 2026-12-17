@@ -1,87 +1,101 @@
 plugins {
-	id 'fabric-loom' version '0.11-SNAPSHOT'
-	id 'maven-publish'
+    id 'net.fabricmc.fabric-loom-remap' version '1.14.10'
+    id 'maven-publish'
 }
 
-sourceCompatibility = JavaVersion.VERSION_17
-targetCompatibility = JavaVersion.VERSION_17
-
-archivesBaseName = project.archives_base_name
-version = project.mod_version as Object
+base.archivesName = project.archives_base_name
+version = project.mod_version
 group = project.maven_group
 
-repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
-	maven { url 'https://maven.blamejared.com' }
-	maven { url = 'https://maven.minecraftforge.net/' }
-}
-
 dependencies {
-	minecraft "com.mojang:minecraft:1.18.2"
-	mappings "net.fabricmc:yarn:1.18.2+build.2"
-//	mappings loom.officialMojangMappings()
-	modImplementation "net.fabricmc:fabric-loader:0.13.3"
-
-	//Fabric api
-	modImplementation "net.fabricmc.fabric-api:fabric-api:0.48.0+1.18.2"
-	modImplementation "vazkii.patchouli:Patchouli:1.18.1-65-FABRIC"
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings "net.fabricmc:yarn:${yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
 }
 
 processResources {
-	inputs.property "version", project.version
+    filteringCharset = 'UTF-8'
+    def currentVersion = project.version.toString()
+    inputs.property 'version', currentVersion
+    filesMatching('fabric.mod.json') {
+        expand version: currentVersion
+    }
 
-	filesMatching("fabric.mod.json") {
-		expand "version": project.version
-	}
+    // Pack the 32x14 Blockbench sprite at an integer scale so the block atlas can keep
+    // four mip levels. The model uses normalized UVs, and the source art stays untouched.
+    doLast {
+        def sprite = new File(destinationDir, 'assets/alkimicraft/textures/item/coppoise_in_bag.png')
+        def source = javax.imageio.ImageIO.read(sprite)
+        if (source.width == 32 && source.height == 14) {
+            def packed = new java.awt.image.BufferedImage(256, 112, java.awt.image.BufferedImage.TYPE_INT_ARGB)
+            def graphics = packed.createGraphics()
+            graphics.drawImage(source, 0, 0, 256, 112, null)
+            graphics.dispose()
+            javax.imageio.ImageIO.write(packed, 'png', sprite)
+        }
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
-	// ensure that the encoding is set to UTF-8, no matter what the system default is
-	// this fixes some edge cases with special characters not displaying correctly
-	// see http://yodaconditions.net/blog/fix-for-java-file-encoding-problems-with-gradle.html
-	// If Javadoc is generated, this must be specified in that task too.
-	it.options.encoding = "UTF-8"
-
-	// Minecraft 1.17 (21w19a) upwards uses Java 16.
-	it.options.release = 17
+    options.encoding = 'UTF-8'
+    options.release = 21
 }
 
 java {
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task
-	// if it is present.
-	// If you remove this line, sources will not be generated.
-	withSourcesJar()
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
 }
 
 jar {
-	from("LICENSE") {
-		rename { "${it}_${project.archivesBaseName}"}
-	}
+    def licenseName = "LICENSE_${project.archives_base_name}"
+    from('LICENSE') { rename { licenseName } }
 }
 
-// configure the maven publication
 publishing {
-	publications {
-		mavenJava(MavenPublication) {
-			// add all the jars that should be included when publishing to maven
-			artifact(remapJar) {
-				builtBy remapJar
-			}
-			artifact(sourcesJar) {
-				builtBy remapSourcesJar
-			}
-		}
-	}
+    publications {
+        mavenJava(MavenPublication) { from components.java }
+    }
+}
 
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
-	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
-	}
+loom {
+    mods {
+        alkimicraft { sourceSet sourceSets.main }
+        alkimicraft_test { sourceSet sourceSets.test }
+    }
+    runs {
+        smokeClient {
+            client()
+            name 'AlkimiCraft Client Smoke Test'
+            source sourceSets.test
+            runDir 'build/smoke-client'
+            vmArg '-Dalkimicraft.smokeTest=true'
+            vmArg "-Dalkimicraft.smokeSeed=${project.findProperty('smokeSeed') ?: '1066'}"
+            programArgs '--width', '854', '--height', '480'
+        }
+        gametest {
+            server()
+            name 'AlkimiCraft GameTests'
+            source sourceSets.test
+            runDir 'build/gametest'
+            vmArg '-Dfabric-api.gametest'
+            vmArg "-Dfabric-api.gametest.report-file=${layout.buildDirectory.file('gametest-results.xml').get().asFile}"
+        }
+    }
+}
+
+// Tests are loaded by Fabric in a Minecraft test server, outside the JUnit runner.
+tasks.named('test') {
+    failOnNoDiscoveredTests = false
+    dependsOn 'runGametest'
+}
+
+tasks.named('runSmokeClient') {
+    def options = layout.buildDirectory.file('smoke-client/options.txt').get().asFile
+    doFirst {
+        if (!options.exists()) {
+            options.parentFile.mkdirs()
+            options.text = 'onboardAccessibility:false\nsoundCategory_master:0.0\n'
+        }
+    }
 }

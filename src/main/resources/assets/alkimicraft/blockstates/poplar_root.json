@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "alkimicraft:block/poplar_root"
+      },
+      {
+        "model": "alkimicraft:block/poplar_root",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/poplar_root",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/poplar_root",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:smelting",
+  "ingredient": {
+    "item": "alkimicraft:copper_shell"
+  },
+  "result": {
+    "id": "alkimicraft:copper_nugget"
+  },
+  "experience": 0.2,
+  "cookingtime": 100
+}

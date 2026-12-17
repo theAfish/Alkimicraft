@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "alkimicraft_test",
+  "name": "AlkimiCraft GameTests",
+  "version": "1.0.0",
+  "entrypoints": {
+    "fabric-gametest": [
+      "net.thenotfish.alkimicraft.OasisTests"
+    ],
+    "client": [
+      "net.thenotfish.alkimicraft.ClientSmokeTest"
+    ]
+  }
+}

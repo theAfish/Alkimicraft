@@ -4,8 +4,7 @@
     "particle": "alkimicraft:block/barren_loam",
     "bottom": "alkimicraft:block/barren_loam",
     "top": "alkimicraft:block/sparse_grass_block_top",
-    "side": "alkimicraft:block/sparse_grass_block_side",
-    "_overlay": "alkimicraft:block/sparse_grass_block_side_overlay"
+    "side": "alkimicraft:block/sparse_grass_block_side"
   },
   "elements": [
     {   "from": [ 0, 0, 0 ],

@@ -1,20 +1,19 @@
 package net.thenotfish.alkimicraft.init;
 
-import net.fabricmc.fabric.api.loot.v1.FabricLootPoolBuilder;
-import net.fabricmc.fabric.api.loot.v1.event.LootTableLoadingCallback;
+import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.block.Blocks;
+import net.minecraft.loot.LootPool;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.provider.number.BinomialLootNumberProvider;
-import net.minecraft.util.Identifier;
 
 public class LootTableInit {
 
-    private static final Identifier GRASS_BLOCK_LOOT_TABLE_ID = Blocks.GRASS_BLOCK.getLootTableId();
+    private static final net.minecraft.registry.RegistryKey<net.minecraft.loot.LootTable> GRASS_BLOCK_LOOT_TABLE_ID = Blocks.GRASS_BLOCK.getLootTableKey();
 
     public static void init(){
-        LootTableLoadingCallback.EVENT.register((resourceManager, lootManager, id, table, setter) -> {
-            if (GRASS_BLOCK_LOOT_TABLE_ID.equals(id)) {
-                FabricLootPoolBuilder poolBuilder = FabricLootPoolBuilder.builder()
+        LootTableEvents.MODIFY.register((id, table, source, registries) -> {
+            if (source.isBuiltin() && GRASS_BLOCK_LOOT_TABLE_ID.equals(id)) {
+                LootPool.Builder poolBuilder = LootPool.builder()
                         .rolls(BinomialLootNumberProvider.create(1, 0.1f))
                         .with(ItemEntry.builder(ItemInit.GRASS_SEEDS));
 

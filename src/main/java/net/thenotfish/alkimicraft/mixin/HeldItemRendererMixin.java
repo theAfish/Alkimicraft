@@ -1,18 +1,18 @@
 package net.thenotfish.alkimicraft.mixin;
 
-import net.thenotfish.alkimicraft.init.ItemInit;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.item.HeldItemRenderer;
-import net.minecraft.client.render.model.json.ModelTransformation;
+import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.Arm;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3f;
+import net.minecraft.util.math.RotationAxis;
+import net.thenotfish.alkimicraft.init.ItemInit;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -24,9 +24,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class HeldItemRendererMixin {
     @Shadow
     private ItemStack offHand;
-
-    @Shadow
-    private ItemStack mainHand;
 
     @Final
     @Shadow
@@ -54,20 +51,20 @@ public class HeldItemRendererMixin {
         matrixStack.translate(0.0D, (-k / 2.0F), l);
         float m = this.getAngle(f);
         matrixStack.translate(0.0D, (0.04F + g * -1.2F + m * -0.5F), -0.7200000286102295D);
-        matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(m * -85.0F));
+        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(m * -85.0F));
         assert this.client.player != null;
         if (!this.client.player.isInvisible()) {
             matrixStack.push();
-            matrixStack.multiply(Vec3f.POSITIVE_Y.getDegreesQuaternion(90.0F));
+            matrixStack.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90.0F));
             this.renderArm(matrixStack, vertexConsumerProvider, i, Arm.RIGHT);
             this.renderArm(matrixStack, vertexConsumerProvider, i, Arm.LEFT);
             matrixStack.pop();
         }
 
         float n = MathHelper.sin(j * 3.1415927F);
-        matrixStack.multiply(Vec3f.POSITIVE_X.getDegreesQuaternion(n * 20.0F));
+        matrixStack.multiply(RotationAxis.POSITIVE_X.rotationDegrees(n * 20.0F));
         matrixStack.scale(2.0F, 2.0F, 2.0F);
-        this.renderItem(abstractClientPlayerEntity, itemStack, ModelTransformation.Mode.FIRST_PERSON_RIGHT_HAND, false, matrixStack, vertexConsumerProvider, i);
+        this.renderItem(abstractClientPlayerEntity, itemStack, ModelTransformationMode.FIRST_PERSON_RIGHT_HAND, false, matrixStack, vertexConsumerProvider, i);
     }
 
     private float getAngle(float f) {
@@ -81,5 +78,5 @@ public class HeldItemRendererMixin {
     private void renderArm(MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i, Arm arm){}
 
     @Shadow
-    public void renderItem(LivingEntity livingEntity, ItemStack itemStack, ModelTransformation.Mode mode, boolean bl, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {}
+    public void renderItem(LivingEntity livingEntity, ItemStack itemStack, ModelTransformationMode mode, boolean bl, MatrixStack matrixStack, VertexConsumerProvider vertexConsumerProvider, int i) {}
 }

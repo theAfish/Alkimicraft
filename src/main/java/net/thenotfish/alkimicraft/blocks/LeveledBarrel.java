@@ -1,6 +1,7 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
+import java.util.Map;
+import java.util.function.Predicate;
 import net.minecraft.block.*;
 import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.entity.Entity;
@@ -13,11 +14,14 @@ import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
-
-import java.util.Map;
-import java.util.function.Predicate;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class LeveledBarrel extends AbstractWoodenBarrel{
+    @Override
+    protected com.mojang.serialization.MapCodec<LeveledBarrel> getCodec() {
+        return createCodec(settings -> new LeveledBarrel(settings, RAIN_PREDICATE, BlockInit.WATER_BARREL_BEHAVIOR));
+    }
+
     public static final IntProperty LEVEL;
     public static final Predicate<Biome.Precipitation> RAIN_PREDICATE;
     public static final Predicate<Biome.Precipitation> SNOW_PREDICATE;

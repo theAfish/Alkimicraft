@@ -1,0 +1,13 @@
+{
+  "feature": "alkimicraft:lava_lake_with_deposit",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 100
+    },
+    {
+      "type": "minecraft:heightmap",
+      "heightmap": "WORLD_SURFACE"
+    }
+  ]
+}

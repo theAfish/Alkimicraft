@@ -1,7 +1,5 @@
 package net.thenotfish.alkimicraft.blocks.entities;
 
-import net.thenotfish.alkimicraft.init.BlockEntityInit;
-import net.thenotfish.alkimicraft.screen.MicroscopeScreenHandler;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -10,9 +8,10 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
+import net.thenotfish.alkimicraft.init.BlockEntityInit;
+import net.thenotfish.alkimicraft.screen.MicroscopeScreenHandler;
 import org.jetbrains.annotations.Nullable;
 
 public class MicroscopeEntity extends BlockEntity implements NamedScreenHandlerFactory, ImplementedInventory{
@@ -23,12 +22,17 @@ public class MicroscopeEntity extends BlockEntity implements NamedScreenHandlerF
 
     @Override
     public DefaultedList<ItemStack> getItems() {
-        return null;
+        return DefaultedList.of();
+    }
+
+    @Override
+    public boolean canPlayerUse(PlayerEntity player) {
+        return net.minecraft.inventory.Inventory.canPlayerUse(this, player);
     }
 
     @Override
     public Text getDisplayName() {
-        return new TranslatableText(getCachedState().getBlock().getTranslationKey());
+        return Text.translatable(getCachedState().getBlock().getTranslationKey());
     }
 
     @Nullable

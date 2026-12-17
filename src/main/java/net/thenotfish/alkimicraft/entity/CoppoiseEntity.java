@@ -1,9 +1,8 @@
 package net.thenotfish.alkimicraft.entity;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.EntityInit;
-import net.thenotfish.alkimicraft.init.ItemInit;
 import net.minecraft.block.*;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.*;
 import net.minecraft.entity.ai.goal.*;
 import net.minecraft.entity.attribute.DefaultAttributeContainer;
@@ -26,8 +25,10 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.EntityInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
 import org.jetbrains.annotations.Nullable;
-
 
 public class CoppoiseEntity extends AnimalEntity implements Pickable {
     private static final TrackedData<Byte> COPPOISE_FLAGS;
@@ -50,9 +51,9 @@ public class CoppoiseEntity extends AnimalEntity implements Pickable {
         return stack.isOf(ItemInit.COPPER_ELSHOLTZIA_SEEDS);
     }
 
-    protected void initDataTracker() {
-        super.initDataTracker();
-        this.dataTracker.startTracking(COPPOISE_FLAGS, (byte)0);
+    protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder builder) {
+        super.initDataTracker(builder);
+        builder.add(COPPOISE_FLAGS, (byte)0);
     }
 
     protected void initGoals() {
@@ -70,7 +71,7 @@ public class CoppoiseEntity extends AnimalEntity implements Pickable {
 
     public void tickMovement() {
         super.tickMovement();
-        if (!this.world.isClient && this.isAlive() && this.canShelling && --this.shellingTime <= 0) {
+        if (!this.getWorld().isClient && this.isAlive() && this.canShelling && --this.shellingTime <= 0) {
             this.playSound(SoundEvents.ENTITY_CHICKEN_EGG, 0.7F, (this.random.nextFloat() - this.random.nextFloat()) * 0.2F + 1.0F);
             this.dropItem(ItemInit.COPPER_SHELL);
             this.shellingTime = this.random.nextInt(6000) + 4000;
@@ -118,7 +119,7 @@ public class CoppoiseEntity extends AnimalEntity implements Pickable {
     }
 
     protected float getActiveEyeHeight(EntityPose pose, EntityDimensions dimensions) {
-        return this.isBaby() ? dimensions.height * 0.2F : 0.3F;
+        return this.isBaby() ? dimensions.height() * 0.2F : 0.3F;
     }
 
     static {
@@ -128,7 +129,7 @@ public class CoppoiseEntity extends AnimalEntity implements Pickable {
 
     public ActionResult interactMob(PlayerEntity playerEntity, Hand hand) {
         if (playerEntity.isSneaking()){
-            return Pickable.tryPick(playerEntity, hand, this).orElse(super.interactMob(playerEntity, hand));
+            return Pickable.tryPick(playerEntity, hand, this).orElseGet(() -> super.interactMob(playerEntity, hand));
         }
         return ActionResult.CONSUME;
     }
@@ -136,8 +137,9 @@ public class CoppoiseEntity extends AnimalEntity implements Pickable {
     @Override
     public void copyDataToStack(ItemStack itemStack) {
         Pickable.copyDataToStack(this, itemStack);
-        NbtCompound nbtCompound = itemStack.getOrCreateNbt();
+        NbtCompound nbtCompound = itemStack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         nbtCompound.putInt("Age", this.getBreedingAge());
+        itemStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbtCompound));
     }
 
     @Override
@@ -181,8 +183,8 @@ public class CoppoiseEntity extends AnimalEntity implements Pickable {
         }
 
         protected void eatCopperCrop() {
-            if (CoppoiseEntity.this.world.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
-                BlockState blockState = CoppoiseEntity.this.world.getBlockState(this.targetPos);
+            if (CoppoiseEntity.this.getWorld().getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING)) {
+                BlockState blockState = CoppoiseEntity.this.getWorld().getBlockState(this.targetPos);
                 if (blockState.isOf(BlockInit.COPPER_ELSHOLTZIA)) {
                     this.setCropState(blockState);
                     canShelling = true;
@@ -205,7 +207,7 @@ public class CoppoiseEntity extends AnimalEntity implements Pickable {
 
         private void setCropState(BlockState state) {
             CoppoiseEntity.this.playSound(SoundEvents.BLOCK_GRASS_BREAK, 1.0F, 1.0F);
-            CoppoiseEntity.this.world.setBlockState(this.targetPos, BlockInit.COPPER_ELSHOLTZIA.getDefaultState().with(CropBlock.AGE, 2), 2);
+            CoppoiseEntity.this.getWorld().setBlockState(this.targetPos, BlockInit.COPPER_ELSHOLTZIA.getDefaultState().with(CropBlock.AGE, 2), 2);
         }
 
         public boolean canStart() {

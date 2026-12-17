@@ -1,12 +1,12 @@
 package net.thenotfish.alkimicraft.client.renderer;
 
+import net.minecraft.client.render.entity.EntityRendererFactory;
+import net.minecraft.client.render.entity.MobEntityRenderer;
+import net.minecraft.util.Identifier;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.AlkimiCraftClient;
 import net.thenotfish.alkimicraft.client.model.CoppoiseEntityModel;
 import net.thenotfish.alkimicraft.entity.CoppoiseEntity;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.util.Identifier;
 
 public class CoppoiseEntityRenderer extends MobEntityRenderer<CoppoiseEntity, CoppoiseEntityModel> {
 
@@ -16,9 +16,8 @@ public class CoppoiseEntityRenderer extends MobEntityRenderer<CoppoiseEntity, Co
 
     @Override
     public Identifier getTexture(CoppoiseEntity entity) {
-        return new Identifier(AlkimiCraft.MOD_ID, "textures/entity/coppoise/coppoise.png");
+        return Identifier.of(AlkimiCraft.MOD_ID, "textures/entity/coppoise/coppoise.png");
     }
-
 
 //    protected int getBlockLight(CoppoiseEntity coppoiseEntity, BlockPos blockPos) {
 //        int i = (int) MathHelper.clampedLerp(0.0F, 15.0F, 1.0F);

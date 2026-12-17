@@ -1,12 +1,12 @@
 {
-  "parent": "minecraft:block/cube",
-  "textures": {
-    "particle": "alkimicraft:block/sedimentary_rock_top",
-    "down": "alkimicraft:block/sedimentary_rock_top",
-    "up": "alkimicraft:block/sedimentary_rock_top",
-    "north": "alkimicraft:block/sedimentary_rock_side",
-    "east": "alkimicraft:block/sedimentary_rock_side",
-    "south": "alkimicraft:block/sedimentary_rock_side",
-    "west": "alkimicraft:block/sedimentary_rock_side"
-  }
+  "parent": "minecraft:block/block",
+  "textures": {"base": "minecraft:block/sandstone", "bed": "minecraft:block/dripstone_block", "top": "minecraft:block/sandstone_top", "pale": "minecraft:block/cut_sandstone", "particle": "minecraft:block/sandstone"},
+  "elements": [
+    {"from": [0, 0, 0], "to": [16, 3, 16], "faces": {"north": {"texture": "#base", "cullface": "north"}, "east": {"texture": "#base", "cullface": "east"}, "west": {"texture": "#base", "cullface": "west"}, "south": {"texture": "#base", "cullface": "south"}, "down": {"texture": "#base", "cullface": "down"}}},
+    {"from": [0, 3, 0], "to": [16, 4, 16], "faces": {"north": {"texture": "#bed", "cullface": "north"}, "east": {"texture": "#bed", "cullface": "east"}, "west": {"texture": "#bed", "cullface": "west"}, "south": {"texture": "#bed", "cullface": "south"}}},
+    {"from": [0, 4, 0], "to": [16, 7, 16], "faces": {"north": {"texture": "#pale", "cullface": "north"}, "east": {"texture": "#pale", "cullface": "east"}, "west": {"texture": "#pale", "cullface": "west"}, "south": {"texture": "#pale", "cullface": "south"}}},
+    {"from": [0, 7, 0], "to": [16, 12, 16], "faces": {"north": {"texture": "#base", "cullface": "north"}, "east": {"texture": "#base", "cullface": "east"}, "west": {"texture": "#base", "cullface": "west"}, "south": {"texture": "#base", "cullface": "south"}}},
+    {"from": [0, 12, 0], "to": [16, 13, 16], "faces": {"north": {"texture": "#bed", "cullface": "north"}, "east": {"texture": "#bed", "cullface": "east"}, "west": {"texture": "#bed", "cullface": "west"}, "south": {"texture": "#bed", "cullface": "south"}}},
+    {"from": [0, 13, 0], "to": [16, 16, 16], "faces": {"north": {"texture": "#pale", "cullface": "north"}, "east": {"texture": "#pale", "cullface": "east"}, "west": {"texture": "#pale", "cullface": "west"}, "south": {"texture": "#pale", "cullface": "south"}, "up": {"texture": "#top", "cullface": "up"}}}
+  ]
 }

@@ -1,0 +1,23 @@
+{
+  "type": "alkimicraft:lava_lake_with_deposit",
+  "config": {
+    "fluid": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:lava"
+      }
+    },
+    "barrier": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:blackstone"
+      }
+    },
+    "addon": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "alkimicraft:gold_ore_deposit"
+      }
+    }
+  }
+}

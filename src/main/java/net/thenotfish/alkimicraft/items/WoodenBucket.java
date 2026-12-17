@@ -1,9 +1,5 @@
 package net.thenotfish.alkimicraft.items;
 
-import net.thenotfish.alkimicraft.blocks.BlockProperties;
-import net.thenotfish.alkimicraft.blocks.IFluidLoggable;
-import net.thenotfish.alkimicraft.blocks.LoggableFluidsEnum;
-import net.thenotfish.alkimicraft.init.ItemInit;
 import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.*;
 import net.minecraft.entity.player.PlayerEntity;
@@ -24,6 +20,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import net.thenotfish.alkimicraft.init.ItemInit;
 
 public class WoodenBucket extends BucketItem {
     public final Fluid fluid;
@@ -50,14 +47,11 @@ public class WoodenBucket extends BucketItem {
                 if (this.fluid == Fluids.EMPTY) {
                     blockState = world.getBlockState(blockPos);
                     if (blockState.getBlock() instanceof FluidDrainable fluidDrainable) {
-                        if (blockState.getBlock() instanceof IFluidLoggable){
-                            if (blockState.get(BlockProperties.fluidLogged).contains.orElse(Fluids.WATER).matchesType(Fluids.LAVA)){
-                                return TypedActionResult.pass(itemStack);
-                            }
-                        }else if (blockState.isOf(Blocks.LAVA)){
+                        Fluid source = blockState.getFluidState().getFluid();
+                        if (source != Fluids.WATER && source != net.thenotfish.alkimicraft.init.FluidInit.TOXIC_SEWAGE_STILL) {
                             return TypedActionResult.pass(itemStack);
                         }
-                        ItemStack itemStack2 = fluidDrainable.tryDrainFluid(world, blockPos, blockState);
+                        ItemStack itemStack2 = fluidDrainable.tryDrainFluid(user, world, blockPos, blockState);
                         if (!itemStack2.isEmpty() && !itemStack2.isOf(Items.LAVA_BUCKET)) {
                             user.incrementStat(Stats.USED.getOrCreateStat(this));
                             fluidDrainable.getBucketFillSound().ifPresent((sound) -> {
@@ -78,13 +72,9 @@ public class WoodenBucket extends BucketItem {
                 } else {
                     blockState = world.getBlockState(blockPos);
                     BlockPos fluidDrainable = blockPos2;
-                    if (blockState.getBlock() instanceof FluidFillable && this.fluid == Fluids.WATER){
+                    if (blockState.getBlock() instanceof FluidFillable fillable
+                            && fillable.canFillWithFluid(user, world, blockPos, blockState, fluid)) {
                         fluidDrainable = blockPos;
-                    }
-                    if (blockState.getBlock() instanceof IFluidLoggable){
-                        if (LoggableFluidsEnum.getByFluid(this.fluid, 8).canFillWith(blockState)){
-                            fluidDrainable = blockPos;
-                        }
                     }
                     if (this.placeFluid(user, world, fluidDrainable, blockHitResult)) {
                         this.onEmptied(user, world, itemStack, fluidDrainable);

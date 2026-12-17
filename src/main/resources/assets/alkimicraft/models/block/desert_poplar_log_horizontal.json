@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/cube_column",
   "textures": {
-    "end": "alkimicraft:block/desert_poplar_log_top",
-    "side": "alkimicraft:block/desert_poplar_log"
+    "end": "minecraft:block/oak_log_top",
+    "side": "minecraft:block/acacia_log"
   }
 }

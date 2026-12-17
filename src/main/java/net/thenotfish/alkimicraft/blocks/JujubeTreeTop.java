@@ -1,24 +1,23 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldView;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class JujubeTreeTop extends AbstractThinTreeTop {
     public static final BooleanProperty BOTTOM;
     protected static final VoxelShape[] AGE_TO_SHAPE;
-
 
     public JujubeTreeTop(Settings settings) {
         super(BlockInit.JUJUBE_LOG, BlockInit.JUJUBE_LEAVES, BlockInit.SANDY_LOAM, settings);

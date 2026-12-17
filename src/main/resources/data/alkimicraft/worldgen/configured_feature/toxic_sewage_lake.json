@@ -1,0 +1,17 @@
+{
+  "type": "alkimicraft:toxic_sewage_lake",
+  "config": {
+    "fluid": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "alkimicraft:toxic_sewage"
+      }
+    },
+    "barrier": {
+      "type": "minecraft:simple_state_provider",
+      "state": {
+        "Name": "minecraft:sand"
+      }
+    }
+  }
+}

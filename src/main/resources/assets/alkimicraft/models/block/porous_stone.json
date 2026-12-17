@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "alkimicraft:block/iron_cobblestone",
   "textures": {
-    "all": "alkimicraft:block/porous_stone"
+    "seams": "alkimicraft:block/empty_seams"
   }
 }

@@ -1,66 +1,53 @@
 package net.thenotfish.alkimicraft.items;
 
-import net.minecraft.client.item.TooltipContext;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
+import java.util.List;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.server.command.CommandManager;
-import net.minecraft.server.command.ServerCommandSource;
-import net.minecraft.server.world.ServerWorld;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.List;
+import net.thenotfish.alkimicraft.AlkimiCraft;
 
 public class TheDryTeleporter extends Item {
     public TheDryTeleporter(Settings settings) {
         super(settings);
     }
 
-
     @Override
     public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
         ItemStack itemStack = player.getStackInHand(hand);
-        if (world instanceof ServerWorld) {
-            int x = (int)player.getPos().x;
-            int z = (int)player.getPos().z;
-            if (world.getRegistryKey() == World.OVERWORLD) {
-                CommandManager commandManager = player.getServer().getCommandManager();
-                ServerCommandSource serverCommandSource = player.getServer().getCommandSource();
-                commandManager.execute(serverCommandSource, String.format("execute as @p in alkimicraft:the_dry run teleport %s %s %s", x, 150, z));
-                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,500));
-                itemStack.decrement(1);
-                return TypedActionResult.success(itemStack, world.isClient());
+        if (world.getRegistryKey() != World.OVERWORLD) return TypedActionResult.fail(itemStack);
+        if (player instanceof net.minecraft.server.network.ServerPlayerEntity serverPlayer) {
+            if (!AlkimiCraft.teleport(serverPlayer, serverPlayer.getServer().getWorld(AlkimiCraft.WORLD_KEY))) {
+                return TypedActionResult.fail(itemStack);
             }
-//            else if (world.getRegistryKey() == AlkimiCraft.WORLD_KEY){
-//                CommandManager commandManager = player.getServer().getCommandManager();
-//                ServerCommandSource serverCommandSource = player.getServer().getCommandSource();
-//                commandManager.execute(serverCommandSource, String.format("execute as @p in minecraft:overworld run teleport %s %s %s", x,120, z));
-//                player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING,500));
-//                return TypedActionResult.success(itemStack, world.isClient());
-//            }
+            ItemStack guide = net.thenotfish.alkimicraft.init.ItemInit.PLANT_GUIDE.getDefaultStack();
+            if (itemStack.getCount() == 1) {
+                player.setStackInHand(hand, guide);
+                return TypedActionResult.success(guide, false);
+            }
+            itemStack.decrementUnlessCreative(1, player);
+            player.getInventory().offerOrDrop(guide);
         }
-        return TypedActionResult.fail(itemStack);
+        return TypedActionResult.success(itemStack, world.isClient());
     }
 
     @Override
-    public void appendTooltip(ItemStack stack, @Nullable World world, List<Text> tooltip, TooltipContext context) {
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip1").formatted(Formatting.RED));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip2"));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip21"));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip22"));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip23"));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip24"));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip3").formatted(Formatting.DARK_RED));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip31").formatted(Formatting.DARK_RED));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip32").formatted(Formatting.DARK_RED));
-        tooltip.add(new TranslatableText("the_dry_teleporter.tooltip33").formatted(Formatting.DARK_RED));
+    public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip1").formatted(Formatting.RED));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip2"));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip21"));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip22"));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip23"));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip24"));
+        tooltip.add(Text.translatable("guide.alkimicraft.convert").formatted(Formatting.GREEN));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip3").formatted(Formatting.DARK_RED));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip31").formatted(Formatting.DARK_RED));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip32").formatted(Formatting.DARK_RED));
+        tooltip.add(Text.translatable("the_dry_teleporter.tooltip33").formatted(Formatting.DARK_RED));
     }
 }

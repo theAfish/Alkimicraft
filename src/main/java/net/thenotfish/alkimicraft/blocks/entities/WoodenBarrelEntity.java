@@ -1,40 +1,35 @@
 package net.thenotfish.alkimicraft.blocks.entities;
 
-import net.thenotfish.alkimicraft.blocks.AbstractWoodenBarrel;
-import net.thenotfish.alkimicraft.blocks.LeveledBarrel;
-import net.thenotfish.alkimicraft.init.BlockEntityInit;
-import net.thenotfish.alkimicraft.init.RecipeInit;
-import net.thenotfish.alkimicraft.recipes.MixingRecipe;
-import net.thenotfish.alkimicraft.screen.WoodenBarrelScreenHandler;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
-import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.input.CraftingRecipeInput;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
+import net.thenotfish.alkimicraft.blocks.AbstractWoodenBarrel;
+import net.thenotfish.alkimicraft.blocks.LeveledBarrel;
+import net.thenotfish.alkimicraft.init.BlockEntityInit;
+import net.thenotfish.alkimicraft.init.RecipeInit;
+import net.thenotfish.alkimicraft.recipes.MixingRecipe;
+import net.thenotfish.alkimicraft.screen.WoodenBarrelScreenHandler;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Optional;
 
 public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandlerFactory, ImplementedInventory {
     private final DefaultedList<ItemStack> inventory = DefaultedList.ofSize(5, ItemStack.EMPTY);
-    private final RecipeType<? extends MixingRecipe> recipeType = RecipeInit.MIXING_RECIPE;
     int mixingTime = 0;
     int maxTime = 40;
     protected final PropertyDelegate propertyDelegate;
@@ -70,33 +65,9 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
         return inventory;
     }
 
-    public boolean hasItem(Item item){
-        return inventory.stream().anyMatch(itemIn -> itemIn.isOf(item));
-    }
-
-    public void setItem(ItemStack itemStack){
-        inventory.add(itemStack);
-    }
-
-    private boolean canSetOutput(ItemStack itemStack){
-        if (itemStack.isEmpty()){
-            return false;
-        }else {
-            ItemStack itemInSlot = inventory.get(4);
-            if (itemInSlot.isEmpty()){ return true; }
-            else if (!itemInSlot.isItemEqualIgnoreDamage(itemStack)){
-                return false;
-            }else return itemInSlot.getCount() + itemStack.getCount() < itemInSlot.getMaxCount();
-        }
-    }
-
     @Override
     public Text getDisplayName() {
-        return new TranslatableText(getCachedState().getBlock().getTranslationKey());
-    }
-
-    private static int getLevel(World world, RecipeType<? extends MixingRecipe> recipeType, Inventory inventory) {
-        return world.getRecipeManager().getFirstMatch(recipeType, inventory, world).map(MixingRecipe::getLevel).orElse(0);
+        return Text.translatable(getCachedState().getBlock().getTranslationKey());
     }
 
     @Override
@@ -106,53 +77,62 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
         return new WoodenBarrelScreenHandler(syncId, playerInventory, this, this.propertyDelegate);
     }
 
-
     @Override
     public boolean canPlayerUse(PlayerEntity player) {
-        return true;
+        return Inventory.canPlayerUse(this, player);
     }
 
     @Override
-    public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
-        Inventories.readNbt(nbt, this.inventory);
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.readNbt(nbt, registries);
+        Inventories.readNbt(nbt, this.inventory, registries);
         this.mixingTime = nbt.getShort("MixingTime");
 //        this.maxTime = nbt.getShort("MaxTime");
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
-        Inventories.writeNbt(nbt, this.inventory);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
+        Inventories.writeNbt(nbt, this.inventory, registries);
         nbt.putShort("MixingTime", (short)this.mixingTime);
 //        nbt.putShort("MaxTime", (short)this.maxTime);
 //        return nbt;
     }
 
-    public static void tick(World world, BlockPos blockPos, BlockState blockState, WoodenBarrelEntity blockEntity) {
-        SimpleInventory inventory = new SimpleInventory(blockEntity.inventory.get(0), blockEntity.inventory.get(1),blockEntity.inventory.get(2),blockEntity.inventory.get(3));
-        int requiredLevel = getLevel(world, MixingRecipe.Type.INSTANCE, inventory);
-        int currentLevel = AbstractWoodenBarrel.getLevel(blockState);
-        ItemStack outputSlot = blockEntity.inventory.get(4);
-        Optional<MixingRecipe> match = world.getRecipeManager()
-                .getFirstMatch(MixingRecipe.Type.INSTANCE, inventory, world);
-        if (match.isPresent() && currentLevel >= requiredLevel){
-            if (blockEntity.mixingTime == blockEntity.maxTime){
-                ItemStack itemStack2Out = match.get().craft(inventory);
-                if (outputSlot.isEmpty()){
-                    blockEntity.inventory.set(4, itemStack2Out);
-                } else if (outputSlot.isOf(itemStack2Out.getItem())){
-                    outputSlot.increment(itemStack2Out.getCount());
-                }
-                for (int i=0; i < 4; ++i){
-                    blockEntity.inventory.get(i).decrement(1);
-                }
-                LeveledBarrel.decrementFluidLevel(blockState, world, blockPos, requiredLevel);
-                blockEntity.mixingTime = 0;
-            } else { blockEntity.mixingTime += 1;}
+    public static void tick(World world, BlockPos pos, BlockState state, WoodenBarrelEntity barrel) {
+        var input = CraftingRecipeInput.create(2, 2, barrel.inventory.subList(0, 4));
+        var match = world.getRecipeManager().getFirstMatch(RecipeInit.MIXING_RECIPE, input, world);
+        MixingRecipe recipe = match.map(net.minecraft.recipe.RecipeEntry::value).orElse(null);
+        if (recipe == null || AbstractWoodenBarrel.getLevel(state) < recipe.level()
+                || !barrel.canAccept(recipe.result())) {
+            if (barrel.mixingTime != 0) {
+                barrel.mixingTime = 0;
+                barrel.markDirty();
+            }
+            return;
         }
+        if (++barrel.mixingTime >= barrel.maxTime) {
+            ItemStack output = barrel.inventory.get(4);
+            if (output.isEmpty()) barrel.inventory.set(4, recipe.craft(input, world.getRegistryManager()));
+            else output.increment(recipe.result().getCount());
+            for (int i = 0; i < 4; i++) {
+                barrel.inventory.get(i).decrement(1);
+            }
+            barrel.mixingTime = 0;
+            LeveledBarrel.decrementFluidLevel(state, world, pos, recipe.level());
+        }
+        barrel.markDirty();
+    }
 
-        markDirty(world, blockPos, blockState);
+    private boolean canAccept(ItemStack result) {
+        ItemStack output = inventory.get(4);
+        return output.isEmpty() || (ItemStack.areItemsAndComponentsEqual(output, result)
+                && output.getCount() + result.getCount() <= output.getMaxCount());
+    }
+
+    @Override
+    public boolean isValid(int slot, ItemStack stack) {
+        return slot >= 0 && slot < 4;
     }
 
     @Nullable
@@ -162,7 +142,7 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        return createNbt(registries);
     }
 }

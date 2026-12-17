@@ -1,0 +1,66 @@
+{
+  "type": "minecraft:mul",
+  "argument1": {
+    "type": "minecraft:y_clamped_gradient",
+    "from_y": 24,
+    "to_y": 52,
+    "from_value": 0,
+    "to_value": 1
+  },
+  "argument2": {
+    "type": "minecraft:flat_cache",
+    "argument": {
+      "type": "minecraft:clamp",
+      "input": {
+        "type": "minecraft:mul",
+        "argument1": 8,
+        "argument2": {
+          "type": "minecraft:min",
+          "argument1": {
+            "type": "minecraft:min",
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": 0.56,
+              "argument2": "minecraft:overworld/continents"
+            },
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": 0.54,
+              "argument2": "minecraft:overworld/erosion"
+            }
+          },
+          "argument2": {
+            "type": "minecraft:min",
+            "argument1": {
+              "type": "minecraft:add",
+              "argument1": 0.63,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1,
+                "argument2": {
+                  "type": "minecraft:abs",
+                  "argument": {
+                    "type": "minecraft:add",
+                    "argument1": 0.01,
+                    "argument2": "alkimicraft:wind/temperature"
+                  }
+                }
+              }
+            },
+            "argument2": {
+              "type": "minecraft:add",
+              "argument1": 0.58,
+              "argument2": {
+                "type": "minecraft:mul",
+                "argument1": -1,
+                "argument2": "alkimicraft:wind/humidity"
+              }
+            }
+          }
+        }
+      },
+      "min": 0,
+      "max": 1
+    }
+  }
+}

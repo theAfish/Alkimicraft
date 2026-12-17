@@ -1,21 +1,107 @@
 {
-  "variants": {
-    "": [
-      {
-        "model": "alkimicraft:block/loamy_sand"
+  "multipart": [
+    {
+      "apply": [
+        {
+          "model": "alkimicraft:block/loamy_sand",
+          "y": 0
+        },
+        {
+          "model": "alkimicraft:block/loamy_sand",
+          "y": 90
+        },
+        {
+          "model": "alkimicraft:block/loamy_sand",
+          "y": 180
+        },
+        {
+          "model": "alkimicraft:block/loamy_sand",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "rooted": "true"
       },
-      {
-        "model": "alkimicraft:block/loamy_sand",
+      "apply": [
+        {
+          "model": "alkimicraft:block/rooted_sand",
+          "y": 0
+        },
+        {
+          "model": "alkimicraft:block/rooted_sand",
+          "y": 90
+        },
+        {
+          "model": "alkimicraft:block/rooted_sand",
+          "y": 180
+        },
+        {
+          "model": "alkimicraft:block/rooted_sand",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "rooted": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/poplar_branch",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "rooted": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/poplar_branch",
         "y": 90
+      }
+    },
+    {
+      "when": {
+        "rooted": "true",
+        "south": "true"
       },
-      {
-        "model": "alkimicraft:block/loamy_sand",
+      "apply": {
+        "model": "alkimicraft:block/poplar_branch",
         "y": 180
+      }
+    },
+    {
+      "when": {
+        "rooted": "true",
+        "west": "true"
       },
-      {
-        "model": "alkimicraft:block/loamy_sand",
+      "apply": {
+        "model": "alkimicraft:block/poplar_branch",
         "y": 270
       }
-    ]
-  }
+    },
+    {
+      "when": {
+        "rooted": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/poplar_branch",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "rooted": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/poplar_branch",
+        "x": 270
+      }
+    }
+  ]
 }

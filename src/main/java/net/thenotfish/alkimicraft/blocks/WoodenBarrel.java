@@ -1,6 +1,5 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -11,10 +10,14 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.Biome;
 import net.minecraft.world.event.GameEvent;
+import net.thenotfish.alkimicraft.init.BlockInit;
 import org.jetbrains.annotations.Nullable;
 
-
 public class WoodenBarrel extends AbstractWoodenBarrel {
+    @Override
+    protected com.mojang.serialization.MapCodec<WoodenBarrel> getCodec() {
+        return createCodec(WoodenBarrel::new);
+    }
 
     public WoodenBarrel(Settings settings) {
         super(settings, BlockInit.EMPTY_BARREL_BEHAVIOR);

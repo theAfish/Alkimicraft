@@ -1,17 +1,16 @@
 package net.thenotfish.alkimicraft.structures;
 
 import com.mojang.serialization.Codec;
-import net.thenotfish.alkimicraft.init.BlockInit;
 import net.minecraft.block.Blocks;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
-
-import java.util.Random;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class IronRootFeature  extends Feature<DefaultFeatureConfig> {
     public IronRootFeature(Codec<DefaultFeatureConfig> configCodec) {
@@ -27,7 +26,7 @@ public class IronRootFeature  extends Feature<DefaultFeatureConfig> {
         int quantity = random.nextInt(5);
 
         for (int i = 0; i < quantity; ++i){
-            BlockPos blockPos = center.offset(Direction.Axis.X, random.nextInt(-2,2)).offset(Direction.Axis.Z, random.nextInt(-2,2));
+            BlockPos blockPos = center.offset(Direction.Axis.X, random.nextBetween(-2, 1)).offset(Direction.Axis.Z, random.nextBetween(-2, 1));
             BlockPos downPos = blockPos.down();
             BlockPos downDownPos = downPos.down();
             if (world.getBlockState(blockPos).isAir()){

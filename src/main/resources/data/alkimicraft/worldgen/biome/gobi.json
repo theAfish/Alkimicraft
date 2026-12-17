@@ -1,11 +1,6 @@
 {
-  "scale": 0.2,
-  "player_spawn_friendly": false,
-  "precipitation": "rain",
-  "temperature": 2.0,
-  "downfall": 0.5,
-  "category": "mesa",
-  "depth": 0.1,
+  "temperature": 1.4,
+  "downfall": 0.0,
   "effects": {
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
@@ -13,14 +8,13 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "sky_color": 7254527,
+    "sky_color": 11639666,
     "foliage_color": 10387789,
     "grass_color": 9470285,
-    "fog_color": 12638463,
+    "fog_color": 13611908,
     "water_color": 4159204,
     "water_fog_color": 329011
   },
-  "surface_builder": "minecraft:badlands",
   "carvers": {
     "air": [
       "minecraft:cave",
@@ -82,9 +76,7 @@
   "spawn_costs": {},
   "features": [
     [],
-    [
-      "minecraft:lake_lava_surface"
-    ],
+    [],
     [
       "minecraft:amethyst_geode"
     ],
@@ -97,10 +89,10 @@
       "minecraft:spring_lava"
     ],
     [
-      "minecraft:patch_dead_bush_badlands"
+      "minecraft:patch_dead_bush_badlands",
+      "alkimicraft:dead_oak_woods"
     ],
-    [
-      "minecraft:freeze_top_layer"
-    ]
-  ]
+    []
+  ],
+  "has_precipitation": false
 }

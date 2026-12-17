@@ -1,0 +1,31 @@
+{
+  "textures": {
+    "seed": "alkimicraft:item/glasswort",
+    "particle": "alkimicraft:item/glasswort"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        0,
+        3
+      ],
+      "to": [
+        13,
+        0.6,
+        13
+      ],
+      "faces": {
+        "up": {
+          "texture": "#seed",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ]
+        }
+      }
+    }
+  ]
+}

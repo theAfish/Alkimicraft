@@ -1,5 +1,8 @@
 package net.thenotfish.alkimicraft.entity;
 
+import java.util.Optional;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Bucketable;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.MobEntity;
@@ -11,8 +14,6 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.world.World;
 
-import java.util.Optional;
-
 public interface Pickable {
     void copyDataToStack(ItemStack itemStack);
 
@@ -22,11 +23,10 @@ public interface Pickable {
 
     void setFromBucket(boolean bl);
 
-
     static void copyDataToStack(MobEntity mobEntity, ItemStack itemStack) {
-        NbtCompound nbtCompound = itemStack.getOrCreateNbt();
+        NbtCompound nbtCompound = itemStack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt();
         if (mobEntity.hasCustomName()) {
-            itemStack.setCustomName(mobEntity.getCustomName());
+            itemStack.set(DataComponentTypes.CUSTOM_NAME, mobEntity.getCustomName());
         }
 
         if (mobEntity.isAiDisabled()) {
@@ -50,6 +50,7 @@ public interface Pickable {
         }
 
         nbtCompound.putFloat("Health", mobEntity.getHealth());
+        itemStack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbtCompound));
     }
 
     static void copyDataFromNbt(MobEntity mobEntity, NbtCompound nbtCompound) {
@@ -86,8 +87,7 @@ public interface Pickable {
             ((Pickable)livingEntity).copyDataToStack(itemStack2);
             ItemStack itemStack3 = ItemUsage.exchangeStack(itemStack, playerEntity, itemStack2, false);
             playerEntity.setStackInHand(hand, itemStack3);
-            World world = livingEntity.world;
-
+            World world = livingEntity.getWorld();
 
             livingEntity.discard();
             return Optional.of(ActionResult.success(world.isClient));

@@ -1,20 +1,14 @@
 {
-  "depth": 0.125,
-  "scale": 0.05,
-  "precipitation": "rain",
-  "category": "none",
   "temperature": 2.0,
   "temperature_modifier": "none",
   "downfall": 0.0,
-  "player_spawn_friendly": true,
   "creature_spawn_friendly": 0.2,
   "effects": {
-    "fog_color": 13214582,
-    "sky_color": 4350940,
+    "fog_color": 15055995,
+    "sky_color": 12821609,
     "water_color": 8430798,
     "water_fog_color": 6716872
   },
-  "surface_builder": "alkimicraft:barren_desert",
   "carvers": {
     "air": [
       "minecraft:cave"
@@ -25,7 +19,9 @@
     [
       "alkimicraft:toxic_sewage_lake"
     ],
-    ["minecraft:amethyst_geode"],
+    [
+      "minecraft:amethyst_geode"
+    ],
     [
       "minecraft:monster_room",
       "minecraft:monster_room_deep"
@@ -42,10 +38,7 @@
       "minecraft:ore_andesite_lower",
       "minecraft:ore_tuff",
       "minecraft:ore_coal_upper",
-      "minecraft:ore_coal_lower",
-      "minecraft:disk_sand",
-      "minecraft:disk_clay",
-      "minecraft:disk_gravel"
+      "minecraft:ore_coal_lower"
     ],
     [],
     [
@@ -56,9 +49,7 @@
       "minecraft:patch_dead_bush_2",
       "alkimicraft:dead_oak_woods"
     ],
-    [
-      "minecraft:freeze_top_layer"
-    ]
+    []
   ],
   "starts": [],
   "spawners": {
@@ -106,5 +97,6 @@
       }
     ]
   },
-  "spawn_costs": {}
+  "spawn_costs": {},
+  "has_precipitation": false
 }

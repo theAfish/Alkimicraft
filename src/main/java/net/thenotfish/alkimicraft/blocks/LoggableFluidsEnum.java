@@ -4,8 +4,7 @@
 
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.FluidInit;
-import net.thenotfish.alkimicraft.init.ItemInit;
+import java.util.Optional;
 import net.minecraft.block.BlockState;
 import net.minecraft.fluid.FlowableFluid;
 import net.minecraft.fluid.Fluid;
@@ -13,8 +12,8 @@ import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.StringIdentifiable;
-
-import java.util.Optional;
+import net.thenotfish.alkimicraft.init.FluidInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
 
 public enum LoggableFluidsEnum implements StringIdentifiable {
     EMPTY(null, "empty", 0)
@@ -38,7 +37,7 @@ public enum LoggableFluidsEnum implements StringIdentifiable {
 
             @Override
             public boolean canFillWith(BlockState state) {
-                return !state.getMaterial().isBurnable();
+                return !state.isBurnable();
             }
         },
     TOXIC_SEWAGE(FluidInit.TOXIC_SEWAGE_STILL, "toxic_sewage",8)
@@ -150,7 +149,6 @@ public enum LoggableFluidsEnum implements StringIdentifiable {
                 }
             };
 
-
     public final Optional<FlowableFluid> contains;
     public final String name;
     public final Integer height;
@@ -164,7 +162,7 @@ public enum LoggableFluidsEnum implements StringIdentifiable {
 
     public static boolean canFillWithFluid(BlockState state, Fluid fluid)
     {
-        return fluid == Fluids.LAVA || fluid == FluidInit.TOXIC_SEWAGE_STILL
+        return (fluid == Fluids.LAVA && LAVA.canFillWith(state)) || fluid == FluidInit.TOXIC_SEWAGE_STILL
                 || fluid == Fluids.WATER
                 || fluid == Fluids.FLOWING_WATER;
 

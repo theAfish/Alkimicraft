@@ -1,0 +1,11 @@
+{
+  "name": "从沙地到泥土",
+  "category": "alkimicraft:field",
+  "icon": "alkimicraft:artemisia_arenaria_seeds",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "把白沙蒿种在沙子上，保持光照，等它自然成熟。根部的沙子会变成壤质沙土。$(br2)用两份植物灰、一份壤质沙土和一份沙砾合成砂质壤土。在上面种植富饶豆，有机会得到贫瘠壤土。$(br2)给木桶加水，空手打开，分别放入贫瘠壤土和骨粉，等待混合成泥土。"
+    }
+  ]
+}

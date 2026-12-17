@@ -1,32 +1,36 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.FluidInit;
-import net.thenotfish.alkimicraft.utils.Defaults;
 import net.minecraft.block.*;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.tag.BlockTags;
-import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.FluidInit;
+import net.thenotfish.alkimicraft.utils.Defaults;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Random;
+public class BlockReed extends PlantBlock implements Waterloggable {
+    @Override
+    protected com.mojang.serialization.MapCodec<BlockReed> getCodec() {
+        return createCodec(BlockReed::new);
+    }
 
-public class BlockReed extends PlantBlock implements Waterloggable, IFluidLoggable {
     public static final IntProperty AGE;
     public static final BooleanProperty WATERLOGGED;
     public static final EnumProperty<LoggableFluidsEnum> FLUIDLOGGED;
@@ -41,9 +45,9 @@ public class BlockReed extends PlantBlock implements Waterloggable, IFluidLoggab
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         FluidState fluidState = ctx.getWorld().getFluidState(ctx.getBlockPos());
         if (fluidState.getFluid() == FluidInit.TOXIC_SEWAGE_STILL){
-            return super.getPlacementState(ctx).with(FLUIDLOGGED, LoggableFluidsEnum.getByFluid(FluidInit.TOXIC_SEWAGE_STILL, fluidState.getLevel()));
+            return getDefaultState().with(FLUIDLOGGED, LoggableFluidsEnum.TOXIC_SEWAGE);
         }
-        return super.getPlacementState(ctx).with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
+        return getDefaultState().with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
     }
 
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -51,22 +55,19 @@ public class BlockReed extends PlantBlock implements Waterloggable, IFluidLoggab
     }
 
     @Override
-    public boolean canFillWithFluid(BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
+    public boolean canFillWithFluid(net.minecraft.entity.player.PlayerEntity player, BlockView world, BlockPos pos, BlockState state, Fluid fluid) {
         return Defaults.canFillWithFluid(this, world, pos, state, fluid);
     }
 
     @Override
     public boolean tryFillWithFluid(WorldAccess world, BlockPos pos, BlockState state, FluidState fluidState) {
-        if (!(Boolean)state.get(Properties.WATERLOGGED) && fluidState.getFluid() == FluidInit.TOXIC_SEWAGE_STILL) {
-            if (!world.isClient()) {
-                world.setBlockState(pos, (BlockState)state.with(Properties.WATERLOGGED, true), Block.NOTIFY_ALL);
-                world.createAndScheduleFluidTick(pos, fluidState.getFluid(), fluidState.getFluid().getTickRate(world));
-            }
+        return Defaults.tryFillWithFluid(this, world, pos, state, fluidState);
+    }
 
-            return true;
-        } else {
-            return false;
-        }
+    @Override
+    public net.minecraft.item.ItemStack tryDrainFluid(net.minecraft.entity.player.PlayerEntity player,
+                                                     WorldAccess world, BlockPos pos, BlockState state) {
+        return Defaults.tryDrainFluid(this, world, pos, state);
     }
 
     public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
@@ -90,7 +91,7 @@ public class BlockReed extends PlantBlock implements Waterloggable, IFluidLoggab
                 }
             }else {
                 if (!world.getBlockState(pos.down(i-1)).get(WATERLOGGED)) {
-                    world.setBlockState(pos.down(i - 1), this.getDefaultState().with(FLUIDLOGGED, LoggableFluidsEnum.WATER));
+                    world.setBlockState(pos.down(i - 1), this.getDefaultState().with(WATERLOGGED, true));
                 }
             }
         }
@@ -102,7 +103,7 @@ public class BlockReed extends PlantBlock implements Waterloggable, IFluidLoggab
             return Blocks.AIR.getDefaultState();
         } else {
             if (state.get(WATERLOGGED)) {
-                world.createAndScheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+                world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
             }
 
             return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
@@ -128,7 +129,7 @@ public class BlockReed extends PlantBlock implements Waterloggable, IFluidLoggab
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(AGE, WATERLOGGED);
+        builder.add(AGE, WATERLOGGED, FLUIDLOGGED);
     }
 
     static {
@@ -138,4 +139,3 @@ public class BlockReed extends PlantBlock implements Waterloggable, IFluidLoggab
         SHAPE = Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 16.0D, 14.0D);
     }
 }
-

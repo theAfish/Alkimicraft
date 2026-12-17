@@ -1,0 +1,11 @@
+{
+  "name": "Purifying Sewage",
+  "category": "alkimicraft:field",
+  "icon": "alkimicraft:reed_seeds",
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Plant reeds in one block of sewage over dirt, sand or red sand. Leave at least two air blocks above the surface.$(br2)Once the reeds are three blocks tall, keep them growing a little longer. The sewage at the roots will turn into clean water."
+    }
+  ]
+}

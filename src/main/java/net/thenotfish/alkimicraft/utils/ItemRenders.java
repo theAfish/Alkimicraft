@@ -1,7 +1,7 @@
 package net.thenotfish.alkimicraft.utils;
 
-import net.thenotfish.alkimicraft.init.ItemInit;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.thenotfish.alkimicraft.init.ItemInit;
 
 public class ItemRenders {
 

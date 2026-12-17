@@ -1,6 +1,6 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
+import java.util.Iterator;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ConnectingBlock;
@@ -14,26 +14,30 @@ import net.minecraft.state.StateManager;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-
-import java.util.Iterator;
-import java.util.Random;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class PencilPlant extends ConnectingBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<PencilPlant> getCodec() {
+        return createCodec(PencilPlant::new);
+    }
+
     public PencilPlant(Settings settings) {
         super(0.3125F, settings);
         this.setDefaultState(this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(UP, false).with(DOWN, false));
     }
 
     @Override
-    public void onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
+    public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
         if (player.getStackInHand(Hand.MAIN_HAND).isEmpty()) {
             player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 200, 0, false, true));
         }
-        super.onBreak(world, pos, state, player);
+        return super.onBreak(world, pos, state, player);
     }
 
     public BlockState getPlacementState(ItemPlacementContext ctx) {
@@ -52,7 +56,7 @@ public class PencilPlant extends ConnectingBlock {
 
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         if (!state.canPlaceAt(world, pos)) {
-            world.createAndScheduleBlockTick(pos, this, 1);
+            world.scheduleBlockTick(pos, this, 1);
             return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
         } else {
             boolean bl = neighborState.isOf(this) || neighborState.isOf(BlockInit.PENCIL_PLANT_TOP) || direction == Direction.DOWN && neighborState.isOf(BlockInit.LOAMY_SAND);

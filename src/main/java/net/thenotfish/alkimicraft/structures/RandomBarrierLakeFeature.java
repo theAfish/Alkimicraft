@@ -4,17 +4,15 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.block.Material;
-import net.minecraft.tag.BlockTags;
-import net.minecraft.tag.FluidTags;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.registry.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.FeatureConfig;
 import net.minecraft.world.gen.feature.util.FeatureContext;
 import net.minecraft.world.gen.stateprovider.BlockStateProvider;
-
-import java.util.Random;
 
 public class RandomBarrierLakeFeature extends Feature<RandomBarrierLakeFeature.Config> {
     private static final BlockState CAVE_AIR;
@@ -61,7 +59,7 @@ public class RandomBarrierLakeFeature extends Feature<RandomBarrierLakeFeature.C
                 }
             }
 
-            BlockState j = config.fluid().getBlockState(random, blockPos);
+            BlockState j = config.fluid().get(random, blockPos);
 
             int s;
             boolean bl;
@@ -72,7 +70,7 @@ public class RandomBarrierLakeFeature extends Feature<RandomBarrierLakeFeature.C
                     for(e = 0; e < 8; ++e) {
                         bl = !bls[(d * 16 + s) * 8 + e] && (d < 15 && bls[((d + 1) * 16 + s) * 8 + e] || d > 0 && bls[((d - 1) * 16 + s) * 8 + e] || s < 15 && bls[(d * 16 + s + 1) * 8 + e] || s > 0 && bls[(d * 16 + (s - 1)) * 8 + e] || e < 7 && bls[(d * 16 + s) * 8 + e + 1] || e > 0 && bls[(d * 16 + s) * 8 + (e - 1)]);
                         if (bl) {
-                            Material f = structureWorldAccess.getBlockState(blockPos.add(d, e, s)).getMaterial();
+                            BlockState f = structureWorldAccess.getBlockState(blockPos.add(d, e, s));
                             if (e >= 4 && f.isLiquid()) {
                                 return false;
                             }
@@ -95,7 +93,7 @@ public class RandomBarrierLakeFeature extends Feature<RandomBarrierLakeFeature.C
                                 f = e >= 4;
                                 structureWorldAccess.setBlockState(bll, f ? CAVE_AIR : j, 2);
                                 if (f) {
-                                    structureWorldAccess.createAndScheduleBlockTick(bll, CAVE_AIR.getBlock(), 0);
+                                    structureWorldAccess.scheduleBlockTick(bll, CAVE_AIR.getBlock(), 0);
                                     this.markBlocksAboveForPostProcessing(structureWorldAccess, bll);
                                 }
                             }
@@ -104,8 +102,8 @@ public class RandomBarrierLakeFeature extends Feature<RandomBarrierLakeFeature.C
                 }
             }
 
-            BlockState barrier = config.barrier().getBlockState(random, blockPos);
-            BlockState addon = config.addon().getBlockState(random, blockPos);
+            BlockState barrier = config.barrier().get(random, blockPos);
+            BlockState addon = config.addon().get(random, blockPos);
             if (!barrier.isAir()) {
                 for(s = 0; s < 16; ++s) {
                     for(e = 0; e < 16; ++e) {
@@ -113,7 +111,7 @@ public class RandomBarrierLakeFeature extends Feature<RandomBarrierLakeFeature.C
                             f = !bls[(s * 16 + e) * 8 + bll] && (s < 15 && bls[((s + 1) * 16 + e) * 8 + bll] || s > 0 && bls[((s - 1) * 16 + e) * 8 + bll] || e < 15 && bls[(s * 16 + e + 1) * 8 + bll] || e > 0 && bls[(s * 16 + (e - 1)) * 8 + bll] || bll < 7 && bls[(s * 16 + e) * 8 + bll + 1] || bll > 0 && bls[(s * 16 + e) * 8 + (bll - 1)]);
                             if (f && (bll < 4 || random.nextInt(2) != 0)) {
                                 BlockState blockState = structureWorldAccess.getBlockState(blockPos.add(s, bll, e));
-                                if (blockState.getMaterial().isSolid() && !blockState.isIn(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
+                                if (blockState.isSolid() && !blockState.isIn(BlockTags.LAVA_POOL_STONE_CANNOT_REPLACE)) {
                                     BlockPos g = blockPos.add(s, bll, e);
                                     if (random.nextInt(10) < 7){
                                         structureWorldAccess.setBlockState(g, barrier, 2);
@@ -133,7 +131,7 @@ public class RandomBarrierLakeFeature extends Feature<RandomBarrierLakeFeature.C
                     for(e = 0; e < 16; ++e) {
                         bl = true;
                         BlockPos blockPos4 = blockPos.add(s, 4, e);
-                        if ((structureWorldAccess.getBiome(blockPos4).comp_349()).canSetIce(structureWorldAccess, blockPos4, false) && this.canReplace(structureWorldAccess.getBlockState(blockPos4))) {
+                        if ((structureWorldAccess.getBiome(blockPos4).value()).canSetIce(structureWorldAccess, blockPos4, false) && this.canReplace(structureWorldAccess.getBlockState(blockPos4))) {
                             structureWorldAccess.setBlockState(blockPos4, Blocks.ICE.getDefaultState(), 2);
                         }
                     }

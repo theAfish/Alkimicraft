@@ -1,12 +1,9 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.ItemInit;
 import net.minecraft.block.*;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -16,18 +13,24 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-
-import java.util.Random;
+import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
 
 public class SeaBuckthorn extends PlantBlock implements Fertilizable {
+    @Override
+    protected com.mojang.serialization.MapCodec<SeaBuckthorn> getCodec() {
+        return createCodec(SeaBuckthorn::new);
+    }
+
     private static final float field_31260 = 0.003F;
     public static final int MAX_AGE = 5;
     public static final IntProperty AGE;
@@ -70,26 +73,26 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
                 double d = Math.abs(entity.getX() - entity.lastRenderX);
                 double e = Math.abs(entity.getZ() - entity.lastRenderZ);
                 if (d >= 0.003000000026077032D || e >= 0.003000000026077032D) {
-                    entity.damage(DamageSource.SWEET_BERRY_BUSH, 1.0F);
+                    entity.damage(world.getDamageSources().sweetBerryBush(), 1.0F);
                 }
             }
 
         }
     }
 
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         int i = state.get(AGE);
         boolean bl = i == MAX_AGE;
         if (!bl && player.getStackInHand(hand).isOf(Items.BONE_MEAL)) {
-            return ActionResult.PASS;
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         } else if (bl) {
             int j = 1 + world.random.nextInt(2);
             dropStack(world, pos, new ItemStack(ItemInit.SEA_BUCKTHORN_FRUITS, j + (bl ? 1 : 0)));
             world.playSound(null, pos, SoundEvents.BLOCK_SWEET_BERRY_BUSH_PICK_BERRIES, SoundCategory.BLOCKS, 1.0F, 0.8F + world.random.nextFloat() * 0.4F);
             world.setBlockState(pos, state.with(AGE, i-1), Block.NOTIFY_LISTENERS);
-            return ActionResult.success(world.isClient);
+            return ItemActionResult.success(world.isClient);
         } else {
-            return super.onUse(state, world, pos, player, hand, hit);
+            return super.onUseWithItem(heldStack, state, world, pos, player, hand, hit);
         }
     }
 
@@ -97,7 +100,7 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
         builder.add(AGE);
     }
 
-    public boolean isFertilizable(BlockView world, BlockPos pos, BlockState state, boolean isClient) {
+    public boolean isFertilizable(net.minecraft.world.WorldView world, BlockPos pos, BlockState state) {
         return state.get(AGE) < 5;
     }
 

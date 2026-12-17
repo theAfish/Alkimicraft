@@ -4,22 +4,15 @@ import com.mojang.serialization.Codec;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.state.property.Properties;
-import net.minecraft.tag.FluidTags;
-import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3i;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
-
-import java.util.Random;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class PillarFeature extends Feature<DefaultFeatureConfig> {
-    Random random = new Random();
-    public final BlockState pillarBlockState;
-    public final int maxHeight;
+    private final BlockState pillarBlockState;
+    private final int maxHeight;
 
     public PillarFeature(Codec<DefaultFeatureConfig> config, BlockState pillarBlockState, int maxHeight) {
         super(config);
@@ -29,16 +22,28 @@ public class PillarFeature extends Feature<DefaultFeatureConfig> {
 
     @Override
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
-        StructureWorldAccess world = context.getWorld();
-        BlockPos center_pos = context.getOrigin();
-
-        BlockPos n_topPos = world.getTopPosition(Heightmap.Type.WORLD_SURFACE, center_pos);
-        int height = random.nextInt(maxHeight);
-        BlockState blockState = context.getWorld().getBlockState(n_topPos.down()).getBlock().getDefaultState();
-        if (!blockState.getFluidState().isIn(FluidTags.WATER)) {
-            for (int y = -1; y <= height; y++) {
-                world.setBlockState(n_topPos.up(y), pillarBlockState, 3);
+        var random = context.getRandom();
+        var world = context.getWorld();
+        var base = context.getOrigin();
+        var ground = world.getBlockState(base.down());
+        if (!world.isAir(base) || !(ground.isOf(BlockInit.ASH_BLOCK)
+                || ground.isOf(Blocks.BLACKSTONE) || ground.isOf(Blocks.TUFF))) return false;
+        int height = 1 + random.nextInt(maxHeight);
+        if (base.getY() + height >= world.getTopY()) return false;
+        var direction = Direction.Type.HORIZONTAL.random(random);
+        for (int y = 0; y < height; y++) {
+            var trunk = base.up(y);
+            if (!world.isAir(trunk)) break;
+            setBlockState(world, trunk, pillarBlockState);
+            if (y < 2 || y == height - 1 || !random.nextBoolean()) continue;
+            var fork = trunk.offset(direction);
+            if (world.isAir(fork)) {
+                setBlockState(world, fork, pillarBlockState.with(Properties.AXIS, direction.getAxis()));
+                if (random.nextBoolean() && world.isAir(fork.up())) {
+                    setBlockState(world, fork.up(), pillarBlockState);
+                }
             }
+            direction = direction.getOpposite();
         }
         return true;
     }

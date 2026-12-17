@@ -1,102 +1,82 @@
 package net.thenotfish.alkimicraft.structures;
 
 import com.mojang.serialization.Codec;
-import net.thenotfish.alkimicraft.init.BlockInit;
-import net.minecraft.block.BlockState;
+import java.util.ArrayList;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.StructureWorldAccess;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
+import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
-import java.util.Random;
-
+/** An isolated remnant with a wind-scoured waist below a resistant upper bed. */
 public class MushroomRockFeature extends Feature<DefaultFeatureConfig> {
     public MushroomRockFeature(Codec<DefaultFeatureConfig> codec) {
         super(codec);
     }
 
+    @Override
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
-        BlockPos blockPos = context.getOrigin();
-        Random random = context.getRandom();
+        var world = context.getWorld();
+        var random = context.getRandom();
+        var base = context.getOrigin();
+        if (world.toServerWorld().getRegistryKey() != AlkimiCraft.WORLD_KEY
+                || !world.getBiome(base).matchesKey(WindLandforms.YARDANG)) return false;
+        var field = new WindLandforms.YardangField(world, new ChunkPos(base));
+        if (field.strength(base.getX() & 15, base.getZ() & 15) > .8) return false;
 
-        StructureWorldAccess structureWorldAccess;
-        for(structureWorldAccess = context.getWorld(); structureWorldAccess.isAir(blockPos) && blockPos.getY() > structureWorldAccess.getBottomY() + 2; blockPos = blockPos.down()) {
-        }
+        int shoulder = random.nextBetween(3, 5);
+        int thickness = random.nextBetween(2, 3);
+        int length = random.nextBetween(4, 6);
+        double width = 2.3 + random.nextDouble() * 1.4;
+        double lean = random.nextDouble() * 1.6 - .8;
+        double skew = random.nextDouble() * .4 - .2;
+        double waist = .42 + random.nextDouble() * .18;
+        if (base.getY() + shoulder + thickness > world.getTopY()) return false;
 
-        if (!structureWorldAccess.getBlockState(blockPos).isOf(Blocks.SAND)) {
-            return false;
-        } else {
-            blockPos = blockPos.up(random.nextInt(4));
-            int i = random.nextInt(4) + 7;
-            int j = i / 4 + random.nextInt(2);
-            if (j > 1 && random.nextInt(60) == 0) {
-                blockPos = blockPos.up(10 + random.nextInt(30));
-            }
+        // Check the whole footprint before writing. Reject steep slopes, lakes,
+        // existing rock faces and ledges crossing into a neighbouring biome.
+        var rock = new ArrayList<BlockPos>();
+        for (int x = -length - 2; x <= length + 2; x++) {
+            for (int z = -6; z <= 6; z++) {
+                double u = x * WindRelief.WIND_X + z * WindRelief.WIND_Z;
+                double v = z * WindRelief.WIND_X - x * WindRelief.WIND_Z + skew * u;
+                double chip = random.nextDouble() * .12 - .06;
+                double foot = Math.hypot(u / length, v / width) + chip;
+                double ledge = Math.hypot((u - lean) / length, v / (width - .1 * u)) + chip;
+                if (foot > 1.08 && ledge > 1) continue;
 
-            int k;
-            int l;
-            for(k = 0; k < i; ++k) {
-                float f = (1.0F - (float)k / (float)i) * (float)j;
-                l = MathHelper.ceil(f);
+                var column = base.add(x, 0, z);
+                int floor = world.getTopY(Heightmap.Type.WORLD_SURFACE_WG, column.getX(), column.getZ()) - base.getY();
+                if (floor < -2 || floor > 1) return false;
+                var ground = column.up(floor - 1);
+                var state = world.getBlockState(ground);
+                if ((!state.isOf(Blocks.SAND) && !state.isOf(BlockInit.SILTSTONE))
+                        || !world.getBiome(ground).matchesKey(WindLandforms.YARDANG)) return false;
 
-                for(int m = -l; m <= l; ++m) {
-                    float g = (float)MathHelper.abs(m) - 0.25F;
-
-                    for(int n = -l; n <= l; ++n) {
-                        float h = (float)MathHelper.abs(n) - 0.25F;
-                        if ((m == 0 && n == 0 || !(g * g + h * h > f * f)) && (m != -l && m != l && n != -l && n != l || !(random.nextFloat() > 0.75F))) {
-                            BlockState blockState = structureWorldAccess.getBlockState(blockPos.add(m, k, n));
-                            if (blockState.isAir() || isSoil(blockState) || blockState.isOf(Blocks.SAND) || blockState.isOf(Blocks.STONE)) {
-                                this.setBlockState(structureWorldAccess, blockPos.add(m, k, n), BlockInit.SEDIMENTARY_ROCK.getDefaultState());
-                            }
-
-                            if (k != 0 && l > 1) {
-                                blockState = structureWorldAccess.getBlockState(blockPos.add(m, -k, n));
-                                if (blockState.isAir() || isSoil(blockState) || blockState.isOf(Blocks.SAND) || blockState.isOf(Blocks.STONE)) {
-                                    this.setBlockState(structureWorldAccess, blockPos.add(m, -k, n), BlockInit.SEDIMENTARY_ROCK.getDefaultState());
-                                }
-                            }
-                        }
+                int top = thickness - (ledge > .72 ? 1 : 0) - (u > length * .45 ? 1 : 0);
+                for (int y = floor; y < shoulder + Math.max(1, top); y++) {
+                    if (y >= shoulder) {
+                        if (ledge > 1) break;
+                    } else {
+                        double t = Math.max(0, y) / (double) shoulder;
+                        double flare = t < .4 ? 1 - t / .4 : (t - .4) / .6;
+                        double radius = waist + ((t < .4 ? 1.08 : .87) - waist) * flare * flare;
+                        if (foot > radius) continue;
                     }
+                    var pos = column.up(y);
+                    if (!world.isAir(pos) || !world.getBiome(pos).matchesKey(WindLandforms.YARDANG)) return false;
+                    rock.add(pos);
                 }
             }
-
-            k = j - 1;
-            if (k < 0) {
-                k = 0;
-            } else if (k > 1) {
-                k = 1;
-            }
-
-            for(int f = -k; f <= k; ++f) {
-                for(l = -k; l <= k; ++l) {
-                    BlockPos m = blockPos.add(f, -1, l);
-                    int g = 50;
-                    if (Math.abs(f) == 1 && Math.abs(l) == 1) {
-                        g = random.nextInt(5);
-                    }
-
-                    while(m.getY() > 50) {
-                        BlockState n = structureWorldAccess.getBlockState(m);
-                        if (!n.isAir() && !isSoil(n) && !n.isOf(Blocks.SAND) && !n.isOf(BlockInit.SEDIMENTARY_ROCK) && !n.isOf(Blocks.STONE)) {
-                            break;
-                        }
-
-                        this.setBlockState(structureWorldAccess, m, BlockInit.SEDIMENTARY_ROCK.getDefaultState());
-                        m = m.down();
-                        --g;
-                        if (g <= 0) {
-                            m = m.down(random.nextInt(5) + 1);
-                            g = random.nextInt(5);
-                        }
-                    }
-                }
-            }
-
-            return true;
         }
+        for (var pos : rock) {
+            var block = pos.getY() >= base.getY() + shoulder ? BlockInit.CALCAREOUS_SANDSTONE : BlockInit.SILTSTONE;
+            setBlockState(world, pos, block.getDefaultState());
+        }
+        return !rock.isEmpty();
     }
 }

@@ -1,24 +1,20 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.ItemInit;
+import java.util.List;
 import net.minecraft.block.*;
-import net.minecraft.client.item.TooltipContext;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraft.text.TranslatableText;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-
-import java.util.List;
-import java.util.Random;
-
+import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
 import static net.thenotfish.alkimicraft.blocks.BlockProperties.fluidLogged;
 
 public class BlockIronRootGrass extends CropBlock {
@@ -51,11 +47,11 @@ public class BlockIronRootGrass extends CropBlock {
             }else if (i < this.getMaxAge()){
                 if (random.nextInt(5) == 0 && world.getBlockState(pos.down()).isOf(Blocks.COBBLESTONE)) {
                     world.setBlockState(pos, this.withAge(i + 1), Block.NOTIFY_LISTENERS);
-                    world.setBlockState(pos.down(), BlockInit.IRON_COBBLESTONE.getDefaultState());
+                    world.setBlockState(pos.down(), BlockInit.IRON_COBBLESTONE.getStateWithProperties(world.getBlockState(pos.down())));
                 }else if (world.getBlockState(pos.down()).isOf(BlockInit.POROUS_STONE)){
                     if (world.getBlockState(pos.down()).get(fluidLogged).height%8 == 0) {
                         world.setBlockState(pos, this.withAge(i + 1), Block.NOTIFY_LISTENERS);
-                        world.setBlockState(pos.down(), BlockInit.IRON_COBBLESTONE.getDefaultState());
+                        world.setBlockState(pos.down(), BlockInit.IRON_COBBLESTONE.getStateWithProperties(world.getBlockState(pos.down())));
                     } else {
                         ItemEntity iron_nugget_entity = new ItemEntity(world, (double)pos.getX() + 0.5D, (double)pos.getY() - 1.5D, (double)pos.getZ()+0.5D, new ItemStack(Items.IRON_NUGGET, 2));
                         world.spawnEntity(iron_nugget_entity);
@@ -72,9 +68,9 @@ public class BlockIronRootGrass extends CropBlock {
         return ItemInit.IRON_ROOT_GRASS_SEED;
     }
 
-    public void appendTooltip(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {
-        super.appendTooltip(stack, world, tooltip, context);
-        tooltip.add((new TranslatableText("block.alkimicraft.iron_root_grass").formatted(Formatting.GREEN)));
+    public void appendTooltip(ItemStack stack, net.minecraft.item.Item.TooltipContext context, List<Text> tooltip, TooltipType type) {
+        super.appendTooltip(stack, context, tooltip, type);
+        tooltip.add((Text.translatable("block.alkimicraft.iron_root_grass").formatted(Formatting.GREEN)));
     }
 
 }

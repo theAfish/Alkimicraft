@@ -1,16 +1,15 @@
 package net.thenotfish.alkimicraft.structures;
 
 import com.mojang.serialization.Codec;
-import net.thenotfish.alkimicraft.blocks.PencilPlantTop;
-import net.thenotfish.alkimicraft.init.BlockInit;
 import net.minecraft.block.Blocks;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
-
-import java.util.Random;
+import net.thenotfish.alkimicraft.blocks.PencilPlantTop;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class PencilPlantFeature extends Feature<DefaultFeatureConfig> {
     public PencilPlantFeature(Codec<DefaultFeatureConfig> codec) {

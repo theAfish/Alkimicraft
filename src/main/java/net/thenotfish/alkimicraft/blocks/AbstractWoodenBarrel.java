@@ -1,8 +1,6 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.blocks.entities.WoodenBarrelEntity;
-import net.thenotfish.alkimicraft.init.BlockEntityInit;
-import net.thenotfish.alkimicraft.init.tags.BlockTagsInit;
+import java.util.Map;
 import net.minecraft.block.*;
 import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.block.entity.BlockEntity;
@@ -20,51 +18,51 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.function.BooleanBiFunction;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.thenotfish.alkimicraft.blocks.entities.WoodenBarrelEntity;
+import net.thenotfish.alkimicraft.init.BlockEntityInit;
+import net.thenotfish.alkimicraft.init.tags.BlockTagsInit;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Map;
-import java.util.Random;
 
 public abstract class AbstractWoodenBarrel extends BlockWithEntity implements BlockEntityProvider {
     protected static final VoxelShape OUTLINE_SHAPE;
     private static final VoxelShape RAYCAST_SHAPE = createCuboidShape(2.0D, 4.0D, 2.0D, 14.0D, 16.0D, 14.0D);
     private final Map<Item, CauldronBehavior> behaviorMap;
 
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getStackInHand(hand);
         if (!itemStack.isEmpty()){
             CauldronBehavior cauldronBehavior = this.behaviorMap.get(itemStack.getItem());
+            if (cauldronBehavior == null) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             return cauldronBehavior.interact(state, world, pos, player, hand, itemStack);
         } else if (!world.isClient) {
-            WoodenBarrelEntity blockEntity = (WoodenBarrelEntity) world.getBlockEntity(pos);
-            // 这里会调用 BlockWithEntity 的 createScreenHandlerFactory 方法, 他会转换为
-            // 一个 namedScreenHandlerFactory。 如果你的方块没有继承 BlockWithEntity，那就需要单独实现 createScreenHandlerFactory.
+
             NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
 
             if (screenHandlerFactory != null) {
-                //With this call the server will request the client to open the appropriate Screenhandler
+
                 player.openHandledScreen(screenHandlerFactory);
                 player.incrementStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
-                return ActionResult.CONSUME;
+                return ItemActionResult.CONSUME;
             }
-            return ActionResult.FAIL;
+            return ItemActionResult.FAIL;
         }
-        return ActionResult.FAIL;
+        return ItemActionResult.SUCCESS;
     }
 
     @Nullable
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        return world.isClient ? null : checkType(type, BlockEntityInit.WOODEN_BARREL_ENTITY, WoodenBarrelEntity::tick);
+        return world.isClient ? null : validateTicker(type, BlockEntityInit.WOODEN_BARREL_ENTITY, WoodenBarrelEntity::tick);
     }
 
     @Override
@@ -73,7 +71,7 @@ public abstract class AbstractWoodenBarrel extends BlockWithEntity implements Bl
             BlockEntity blockEntity = world.getBlockEntity(pos);
             if (blockEntity instanceof WoodenBarrelEntity) {
                 ItemScatterer.spawn(world, pos, (WoodenBarrelEntity)blockEntity);
-                // 更新比较器
+
                 world.updateComparators(pos,this);
             }
             super.onStateReplaced(state, world, pos, newState, moved);

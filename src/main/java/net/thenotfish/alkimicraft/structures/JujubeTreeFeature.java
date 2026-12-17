@@ -1,15 +1,14 @@
 package net.thenotfish.alkimicraft.structures;
 
 import com.mojang.serialization.Codec;
-import net.thenotfish.alkimicraft.init.BlockInit;
-import net.minecraft.tag.BlockTags;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.StructureWorldAccess;
 import net.minecraft.world.gen.feature.DefaultFeatureConfig;
 import net.minecraft.world.gen.feature.Feature;
 import net.minecraft.world.gen.feature.util.FeatureContext;
-
-import java.util.Random;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class JujubeTreeFeature extends Feature<DefaultFeatureConfig> {
     public JujubeTreeFeature(Codec<DefaultFeatureConfig> codec) {

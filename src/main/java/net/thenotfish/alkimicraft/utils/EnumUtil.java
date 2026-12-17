@@ -167,7 +167,6 @@ public final class EnumUtil
         }
     }
 
-
     @SafeVarargs
     public static <D, T extends Enum<T>> D enumSelect(T value, D... items)
     {

@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/door_top_rh",
-  "textures": {
-    "top": "alkimicraft:block/desert_poplar_door_top",
-    "bottom": "alkimicraft:block/desert_poplar_door_bottom"
-  }
-}

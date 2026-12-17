@@ -1,6 +1,5 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.blocks.entities.MicroscopeEntity;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -9,10 +8,10 @@ import net.minecraft.screen.NamedScreenHandlerFactory;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
 import net.minecraft.util.BlockMirror;
 import net.minecraft.util.BlockRotation;
 import net.minecraft.util.Hand;
+import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -21,10 +20,16 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import net.thenotfish.alkimicraft.blocks.entities.MicroscopeEntity;
 import org.jetbrains.annotations.Nullable;
 
 public class Microscope extends BlockWithEntity implements BlockEntityProvider{
-    public static final VoxelShape shape = Block.createCuboidShape(5.0D, 0.0D, 5.0D, 11.0D, 12.0D, 11.0D);;
+    @Override
+    protected com.mojang.serialization.MapCodec<Microscope> getCodec() {
+        return createCodec(Microscope::new);
+    }
+
+    public static final VoxelShape shape = Block.createCuboidShape(5.0D, 0.0D, 5.0D, 11.0D, 12.0D, 11.0D);
 
     public static final DirectionProperty FACING;
 
@@ -33,22 +38,20 @@ public class Microscope extends BlockWithEntity implements BlockEntityProvider{
         this.setDefaultState(this.stateManager.getDefaultState().with(FACING, Direction.NORTH));
     }
 
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!world.isClient) {
-            MicroscopeEntity blockEntity = (MicroscopeEntity) world.getBlockEntity(pos);
-            // 这里会调用 BlockWithEntity 的 createScreenHandlerFactory 方法, 他会转换为
-            // 一个 namedScreenHandlerFactory。 如果你的方块没有继承 BlockWithEntity，那就需要单独实现 createScreenHandlerFactory.
+
             NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
 
             if (screenHandlerFactory != null) {
-                //With this call the server will request the client to open the appropriate Screenhandler
+
                 player.openHandledScreen(screenHandlerFactory);
-//                player.incrementStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
-                return ActionResult.CONSUME;
+
+                return ItemActionResult.CONSUME;
             }
-            return ActionResult.FAIL;
+            return ItemActionResult.FAIL;
         }
-        return ActionResult.FAIL;
+        return ItemActionResult.SUCCESS;
     }
 
     @Override
@@ -71,7 +74,7 @@ public class Microscope extends BlockWithEntity implements BlockEntityProvider{
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return this.getDefaultState().with(FACING, ctx.getPlayerFacing());
+        return this.getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing());
     }
 
     public BlockState rotate(BlockState state, BlockRotation rotation) {
@@ -87,7 +90,7 @@ public class Microscope extends BlockWithEntity implements BlockEntityProvider{
     }
 
     static {
-        FACING = Properties.FACING;
+        FACING = Properties.HORIZONTAL_FACING;
 
     }
 

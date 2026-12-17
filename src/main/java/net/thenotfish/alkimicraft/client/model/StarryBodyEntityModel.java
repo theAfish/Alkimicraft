@@ -1,12 +1,12 @@
 package net.thenotfish.alkimicraft.client.model;
 
 import com.google.common.collect.ImmutableList;
-import net.thenotfish.alkimicraft.entity.StarryBodyEntity;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.entity.model.EntityModel;
 import net.minecraft.client.render.entity.model.EntityModelPartNames;
 import net.minecraft.client.util.math.MatrixStack;
+import net.thenotfish.alkimicraft.entity.StarryBodyEntity;
 
 public class StarryBodyEntityModel extends EntityModel<StarryBodyEntity> {
 
@@ -28,9 +28,9 @@ public class StarryBodyEntityModel extends EntityModel<StarryBodyEntity> {
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, float red, float green, float blue, float alpha) {
+    public void render(MatrixStack matrices, VertexConsumer vertices, int light, int overlay, int color) {
         ImmutableList.of(this.base).forEach((modelRenderer) -> {
-            modelRenderer.render(matrices, vertices, light, overlay, red, green, blue, alpha);
+            modelRenderer.render(matrices, vertices, light, overlay, color);
         });
     }
 }

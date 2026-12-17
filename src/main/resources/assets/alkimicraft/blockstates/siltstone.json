@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "alkimicraft:block/siltstone",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/siltstone",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/siltstone",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/siltstone",
+        "y": 270
+      }
+    ]
+  }
+}

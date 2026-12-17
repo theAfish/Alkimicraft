@@ -1,10 +1,10 @@
 package net.thenotfish.alkimicraft.client.model;
 
 import com.google.common.collect.ImmutableList;
-import net.thenotfish.alkimicraft.entity.CoppoiseEntity;
 import net.minecraft.client.model.*;
 import net.minecraft.client.render.entity.model.AnimalModel;
 import net.minecraft.util.math.MathHelper;
+import net.thenotfish.alkimicraft.entity.CoppoiseEntity;
 
 public class CoppoiseEntityModel extends AnimalModel<CoppoiseEntity> {
     private final ModelPart head;

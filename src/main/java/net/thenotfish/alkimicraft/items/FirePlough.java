@@ -1,23 +1,16 @@
 package net.thenotfish.alkimicraft.items;
 
-import net.minecraft.advancement.criterion.Criteria;
 import net.minecraft.block.*;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
-import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
-
-import java.util.Random;
-import java.util.function.Consumer;
 
 public class FirePlough extends Item {
     public FirePlough(Item.Settings settings) {
@@ -31,7 +24,7 @@ public class FirePlough extends Item {
         boolean bl = false;
         if (!CampfireBlock.canBeLit(blockState) && !CandleBlock.canBeLit(blockState) && !CandleCakeBlock.canBeLit(blockState)) {
             blockPos = blockPos.offset(context.getSide());
-            if (AbstractFireBlock.canPlaceAt(world, blockPos, context.getPlayerFacing())) {
+            if (AbstractFireBlock.canPlaceAt(world, blockPos, context.getHorizontalPlayerFacing())) {
                 this.playUseSound(world, blockPos);
                 world.setBlockState(blockPos, AbstractFireBlock.getState(world, blockPos));
                 world.emitGameEvent(context.getPlayer(), GameEvent.BLOCK_PLACE, blockPos);

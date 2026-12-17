@@ -1,14 +1,21 @@
 package net.thenotfish.alkimicraft.utils;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.render.RenderLayer;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class BlockRenders {
 
     public static void defineRenders() {
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.ROCK_LICHEN, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.SAND_CRUST, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.GLASSWORT, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.RESURRECTION_GRASS, RenderLayer.getCutout());
+
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.IRON_COBBLESTONE, RenderLayer.getCutoutMipped());
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.POROUS_STONE, RenderLayer.getCutoutMipped());
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.BLOCK_REED, RenderLayer.getCutoutMipped());
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.BLOCK_REED);
@@ -28,7 +35,7 @@ public class BlockRenders {
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.SEA_BUCKTHORN, RenderLayer.getCutoutMipped());
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.DESERT_POPLAR_LEAVES, RenderLayer.getCutoutMipped());
-        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFD21B, BlockInit.DESERT_POPLAR_LEAVES);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.DESERT_POPLAR_LEAVES);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.STAR_LAUREL_LEAVES, RenderLayer.getCutoutMipped());
 //        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x3a5d1d, BlockInit.STAR_LAUREL_LEAVES);
@@ -59,6 +66,8 @@ public class BlockRenders {
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.COPPER_ELSHOLTZIA, RenderLayer.getCutoutMipped());
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.COPPER_ELSHOLTZIA);
 
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.DESERT_POPLAR_DOOR, RenderLayer.getCutoutMipped());
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.FLOWERING_STAR_LAUREL_LEAVES, RenderLayer.getCutoutMipped());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.STAR_LAUREL_TRAPDOOR, RenderLayer.getCutoutMipped());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.STAR_LAUREL_DOOR, RenderLayer.getCutoutMipped());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.STAR_LAUREL_SAPLING, RenderLayer.getCutoutMipped());

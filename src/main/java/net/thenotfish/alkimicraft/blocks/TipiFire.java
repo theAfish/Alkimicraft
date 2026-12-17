@@ -1,26 +1,20 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.blocks.entities.TipiFireEntity;
-import net.thenotfish.alkimicraft.init.BlockEntityInit;
-import net.thenotfish.alkimicraft.init.tags.ItemTagsInit;
+import java.util.Optional;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
 import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.entity.CampfireBlockEntity;
-import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.ai.pathing.NavigationType;
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.DefaultParticleType;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.SimpleParticleType;
 import net.minecraft.recipe.CampfireCookingRecipe;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -28,27 +22,31 @@ import net.minecraft.stat.Stats;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.*;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.event.GameEvent;
+import net.thenotfish.alkimicraft.blocks.entities.TipiFireEntity;
+import net.thenotfish.alkimicraft.init.BlockEntityInit;
+import net.thenotfish.alkimicraft.init.tags.ItemTagsInit;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.Optional;
-import java.util.Random;
+public class TipiFire extends BlockWithEntity implements Waterloggable {
+    @Override
+    protected com.mojang.serialization.MapCodec<TipiFire> getCodec() {
+        return createCodec(settings -> new TipiFire(true, 1, settings));
+    }
 
-public class TipiFire extends BlockWithEntity implements Waterloggable, IFluidLoggable {
     protected static final VoxelShape SHAPE = Block.createCuboidShape(3.0D, 0.0D, 3.0D, 13.0D, 5.0D, 13.0D);
     public static final BooleanProperty LIT;
     public static final BooleanProperty WATERLOGGED;
-    public static final EnumProperty<LoggableFluidsEnum> FLUIDLOGGED;
     public static final DirectionProperty FACING;
 
     private static final VoxelShape SMOKEY_SHAPE;
@@ -59,37 +57,37 @@ public class TipiFire extends BlockWithEntity implements Waterloggable, IFluidLo
         super(settings);
         this.emitsParticles = emitsParticles;
         this.fireDamage = fireDamage;
-        this.setDefaultState(this.stateManager.getDefaultState().with(LIT, false).with(WATERLOGGED, false).with(FLUIDLOGGED, LoggableFluidsEnum.EMPTY).with(FACING, Direction.NORTH));
+        this.setDefaultState(this.stateManager.getDefaultState().with(LIT, false).with(WATERLOGGED, false).with(FACING, Direction.NORTH));
     }
 
-    public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         BlockEntity blockEntity = world.getBlockEntity(pos);
         if (blockEntity instanceof TipiFireEntity tipiFireEntity) {
             ItemStack itemStack = player.getStackInHand(hand);
             Optional<CampfireCookingRecipe> optional = tipiFireEntity.getRecipeFor(itemStack);
             if (optional.isPresent()) {
-                if (!world.isClient && tipiFireEntity.addItem(player.getAbilities().creativeMode ? itemStack.copy() : itemStack, ((CampfireCookingRecipe)optional.get()).getCookTime())) {
+                if (!world.isClient && tipiFireEntity.addItem(player.getAbilities().creativeMode ? itemStack.copy() : itemStack, ((CampfireCookingRecipe)optional.get()).getCookingTime())) {
                     player.incrementStat(Stats.INTERACT_WITH_CAMPFIRE);
-                    return ActionResult.SUCCESS;
+                    return ItemActionResult.SUCCESS;
                 }
-                return ActionResult.CONSUME;
+                return ItemActionResult.CONSUME;
 //            }else if (itemStack.isOf(Items.STICK)||itemStack.isIn(ItemTags.COALS) || itemStack.isIn(ItemTags.LOGS_THAT_BURN)||itemStack.isIn(ItemTags.PLANKS)||itemStack.isIn(ItemTags.LEAVES)){
             }else if (itemStack.isIn(ItemTagsInit.BURNABLE_ITEMS)){
                 if(!world.isClient && tipiFireEntity.addBurningItem(player.getAbilities().creativeMode ? itemStack.copy() : itemStack, 300)){
                     player.incrementStat(Stats.INTERACT_WITH_CAMPFIRE);
-                    return ActionResult.SUCCESS;
+                    return ItemActionResult.SUCCESS;
                 }
-            }else{
+            }else if (!world.isClient && heldStack.isEmpty()) {
                 tipiFireEntity.getAsh(world,pos);
             }
         }
 
-        return ActionResult.PASS;
+        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-        if (!entity.isFireImmune() && state.get(LIT) && entity instanceof LivingEntity && !EnchantmentHelper.hasFrostWalker((LivingEntity)entity)) {
-            entity.damage(DamageSource.IN_FIRE, (float)this.fireDamage);
+        if (!entity.isFireImmune() && state.get(LIT) && entity instanceof LivingEntity) {
+            entity.damage(world.getDamageSources().campfire(), (float)this.fireDamage);
         }
 
         super.onEntityCollision(state, world, pos, entity);
@@ -128,18 +126,26 @@ public class TipiFire extends BlockWithEntity implements Waterloggable, IFluidLo
         WorldAccess worldAccess = ctx.getWorld();
         BlockPos blockPos = ctx.getBlockPos();
         boolean bl = worldAccess.getFluidState(blockPos).getFluid() == Fluids.WATER;
-        return this.getDefaultState().with(WATERLOGGED, bl).with(LIT, false).with(FACING, ctx.getPlayerFacing());
+        return this.getDefaultState().with(WATERLOGGED, bl).with(LIT, false).with(FACING, ctx.getHorizontalPlayerFacing());
     }
 
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         if (state.get(WATERLOGGED)) {
-            world.createAndScheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
-        }else if (state.get(FLUIDLOGGED).contains.isPresent()){
-            Fluid fluid = state.get(FLUIDLOGGED).contains.get();
-            world.createAndScheduleFluidTick(pos, fluid, fluid.getTickRate(world));
+            world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
         }
 
         return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
+    }
+
+    @Override
+    public boolean tryFillWithFluid(WorldAccess world, BlockPos pos, BlockState state, FluidState fluid) {
+        if (state.get(WATERLOGGED) || fluid.getFluid() != Fluids.WATER) return false;
+        if (state.get(LIT)) extinguish(null, world, pos, state);
+        if (!world.isClient()) {
+            world.setBlockState(pos, state.with(WATERLOGGED, true).with(LIT, false), Block.NOTIFY_ALL);
+            world.scheduleFluidTick(pos, Fluids.WATER, Fluids.WATER.getTickRate(world));
+        }
+        return true;
     }
 
     public static void extinguish(@Nullable Entity entity, WorldAccess world, BlockPos pos, BlockState state) {
@@ -150,8 +156,8 @@ public class TipiFire extends BlockWithEntity implements Waterloggable, IFluidLo
         }
 
         BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (blockEntity instanceof CampfireBlockEntity) {
-            ((CampfireBlockEntity)blockEntity).spawnItemsBeingCooked();
+        if (blockEntity instanceof TipiFireEntity fire) {
+            fire.spawnItemsBeingCooked();
         }
 
         world.emitGameEvent(entity, GameEvent.BLOCK_CHANGE, pos);
@@ -159,7 +165,7 @@ public class TipiFire extends BlockWithEntity implements Waterloggable, IFluidLo
 
     public static void spawnSmokeParticle(World world, BlockPos pos, boolean lotsOfSmoke) {
         Random random = world.getRandom();
-        DefaultParticleType defaultParticleType = ParticleTypes.CAMPFIRE_COSY_SMOKE;
+        SimpleParticleType defaultParticleType = ParticleTypes.CAMPFIRE_COSY_SMOKE;
         world.addImportantParticle(defaultParticleType, true, (double)pos.getX() + 0.5D + random.nextDouble() / 3.0D * (double)(random.nextBoolean() ? 1 : -1), (double)pos.getY() + random.nextDouble() + random.nextDouble(), (double)pos.getZ() + 0.5D + random.nextDouble() / 3.0D * (double)(random.nextBoolean() ? 1 : -1), 0.0D, 0.03D, 0.0D);
         if (lotsOfSmoke) {
             world.addParticle(ParticleTypes.SMOKE, (double)pos.getX() + 0.5D + random.nextDouble() / 4.0D * (double)(random.nextBoolean() ? 1 : -1), (double)pos.getY() + 0.4D, (double)pos.getZ() + 0.5D + random.nextDouble() / 4.0D * (double)(random.nextBoolean() ? 1 : -1), 0.0D, 0.005D, 0.0D);
@@ -192,9 +198,9 @@ public class TipiFire extends BlockWithEntity implements Waterloggable, IFluidLo
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
         if (world.isClient) {
-            return state.get(LIT) ? checkType(type, BlockEntityInit.TIPI_FIRE_ENTITY, TipiFireEntity::clientTick) : null;
+            return state.get(LIT) ? validateTicker(type, BlockEntityInit.TIPI_FIRE_ENTITY, TipiFireEntity::clientTick) : null;
         } else {
-            return state.get(LIT) ? checkType(type, BlockEntityInit.TIPI_FIRE_ENTITY, TipiFireEntity::litServerTick) : checkType(type, BlockEntityInit.TIPI_FIRE_ENTITY, TipiFireEntity::unlitServerTick);
+            return state.get(LIT) ? validateTicker(type, BlockEntityInit.TIPI_FIRE_ENTITY, TipiFireEntity::litServerTick) : validateTicker(type, BlockEntityInit.TIPI_FIRE_ENTITY, TipiFireEntity::unlitServerTick);
         }
     }
 
@@ -217,7 +223,6 @@ public class TipiFire extends BlockWithEntity implements Waterloggable, IFluidLo
     static {
         LIT = Properties.LIT;
         WATERLOGGED = Properties.WATERLOGGED;
-        FLUIDLOGGED = BlockProperties.fluidLogged;
         FACING = Properties.HORIZONTAL_FACING;
         SMOKEY_SHAPE = Block.createCuboidShape(6.0D, 0.0D, 6.0D, 10.0D, 16.0D, 10.0D);
     }

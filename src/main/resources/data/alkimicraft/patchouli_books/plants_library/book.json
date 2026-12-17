@@ -1,8 +1,8 @@
 {
-  "name": "The Plants Library",
-  "landing_text": "LANDING TEXT",
-  "version": 0,
+  "name": "book.alkimicraft.plants.title",
+  "landing_text": "book.alkimicraft.plants.intro",
+  "version": 1,
   "show_progress": false,
-  "subtitle": "Seed Vault for Doomsday",
-  "creative_tab": "alkimicraft.item_group"
+  "subtitle": "book.alkimicraft.plants.subtitle",
+  "use_resource_pack": true
 }

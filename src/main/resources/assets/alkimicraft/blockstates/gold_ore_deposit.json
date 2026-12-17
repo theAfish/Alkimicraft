@@ -1,7 +1,46 @@
 {
   "variants": {
-    "": {
-      "model": "alkimicraft:block/gold_ore_deposit"
-    }
+    "": [
+      {
+        "model": "alkimicraft:block/gold_ore_deposit",
+        "y": 0,
+        "x": 0
+      },
+      {
+        "model": "alkimicraft:block/gold_ore_deposit",
+        "y": 90,
+        "x": 0
+      },
+      {
+        "model": "alkimicraft:block/gold_ore_deposit",
+        "y": 180,
+        "x": 0
+      },
+      {
+        "model": "alkimicraft:block/gold_ore_deposit",
+        "y": 270,
+        "x": 0
+      },
+      {
+        "model": "alkimicraft:block/gold_ore_deposit",
+        "y": 0,
+        "x": 90
+      },
+      {
+        "model": "alkimicraft:block/gold_ore_deposit",
+        "y": 90,
+        "x": 90
+      },
+      {
+        "model": "alkimicraft:block/gold_ore_deposit",
+        "y": 180,
+        "x": 90
+      },
+      {
+        "model": "alkimicraft:block/gold_ore_deposit",
+        "y": 270,
+        "x": 90
+      }
+    ]
   }
 }

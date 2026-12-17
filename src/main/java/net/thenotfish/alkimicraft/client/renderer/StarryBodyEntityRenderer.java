@@ -1,14 +1,14 @@
 package net.thenotfish.alkimicraft.client.renderer;
 
-import net.thenotfish.alkimicraft.AlkimiCraft;
-import net.thenotfish.alkimicraft.AlkimiCraftClient;
-import net.thenotfish.alkimicraft.client.model.StarryBodyEntityModel;
-import net.thenotfish.alkimicraft.entity.StarryBodyEntity;
 import net.minecraft.client.render.entity.EntityRendererFactory;
 import net.minecraft.client.render.entity.MobEntityRenderer;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.AlkimiCraftClient;
+import net.thenotfish.alkimicraft.client.model.StarryBodyEntityModel;
+import net.thenotfish.alkimicraft.entity.StarryBodyEntity;
 
 public class StarryBodyEntityRenderer extends MobEntityRenderer<StarryBodyEntity, StarryBodyEntityModel> {
 
@@ -18,7 +18,7 @@ public class StarryBodyEntityRenderer extends MobEntityRenderer<StarryBodyEntity
 
     @Override
     public Identifier getTexture(StarryBodyEntity entity) {
-        return new Identifier(AlkimiCraft.MOD_ID, "textures/entity/starry_body/starry_body.png");
+        return Identifier.of(AlkimiCraft.MOD_ID, "textures/entity/starry_body/starry_body.png");
     }
 
     protected int getBlockLight(StarryBodyEntity starryBodyEntity, BlockPos blockPos) {

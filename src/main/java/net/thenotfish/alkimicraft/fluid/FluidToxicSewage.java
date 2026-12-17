@@ -1,14 +1,13 @@
 package net.thenotfish.alkimicraft.fluid;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.FluidInit;
-import net.thenotfish.alkimicraft.init.ItemInit;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.FluidBlock;
 import net.minecraft.fluid.*;
 import net.minecraft.item.Item;
 import net.minecraft.state.StateManager;
-
+import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.FluidInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
 
 public abstract class FluidToxicSewage extends FluidSewage { //FlowableFluid {
     @Override

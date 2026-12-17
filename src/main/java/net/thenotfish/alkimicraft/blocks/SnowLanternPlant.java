@@ -5,15 +5,18 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.state.property.Property;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 
-import java.util.Random;
-
 public class SnowLanternPlant extends PlantBlock {
+    @Override
+    protected com.mojang.serialization.MapCodec<SnowLanternPlant> getCodec() {
+        return createCodec(SnowLanternPlant::new);
+    }
+
     public static final BooleanProperty LIT;
     protected static final VoxelShape SHAPE = Block.createCuboidShape(5.0D, 0.0D, 5.0D, 11.0D, 10.0D, 11.0D);
 
@@ -47,7 +50,6 @@ public class SnowLanternPlant extends PlantBlock {
 //        }
 //    }
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {builder.add(LIT);}
-
 
     static {
         LIT = Properties.LIT;

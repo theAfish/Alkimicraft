@@ -1,5 +1,4 @@
 {
-  "scale": 0.5,
   "effects": {
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
@@ -7,12 +6,11 @@
       "block_search_extent": 8,
       "offset": 2.0
     },
-    "sky_color": 8233727,
-    "fog_color": 12638463,
+    "sky_color": 11374956,
+    "fog_color": 13281918,
     "water_color": 4159204,
     "water_fog_color": 329011
   },
-  "surface_builder": "minecraft:mountain",
   "carvers": {
     "air": [
       "minecraft:cave",
@@ -21,9 +19,7 @@
   },
   "features": [
     [],
-    [
-      "minecraft:lake_lava_surface"
-    ],
+    [],
     [
       "minecraft:amethyst_geode"
     ],
@@ -34,13 +30,12 @@
     [],
     [],
     [],
+    [],
     [
       "minecraft:spring_lava"
     ],
     [],
-    [
-      "minecraft:freeze_top_layer"
-    ]
+    []
   ],
   "starts": [],
   "spawners": {
@@ -122,10 +117,7 @@
     "misc": []
   },
   "spawn_costs": {},
-  "player_spawn_friendly": false,
-  "precipitation": "rain",
-  "temperature": 0.2,
-  "downfall": 0.3,
-  "category": "extreme_hills",
-  "depth": 1.0
+  "temperature": 1.4,
+  "downfall": 0.0,
+  "has_precipitation": false
 }

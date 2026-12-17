@@ -1,6 +1,7 @@
 package net.thenotfish.alkimicraft.items;
 
-import net.thenotfish.alkimicraft.entity.Pickable;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.NbtComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnReason;
@@ -13,6 +14,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.event.GameEvent;
+import net.thenotfish.alkimicraft.entity.Pickable;
 
 public class CreatureInBag extends Item {
     private final EntityType<?> entityType;
@@ -40,7 +42,7 @@ public class CreatureInBag extends Item {
     public static void spawnEntity(ServerWorld serverWorld, EntityType<?> entityType, ItemStack itemStack, BlockPos blockPos) {
         Entity entity = entityType.spawnFromItemStack(serverWorld, itemStack, null, blockPos, SpawnReason.BUCKET, true, false);
         if (entity instanceof Pickable pickable) {
-            pickable.copyDataFromNbt(itemStack.getOrCreateNbt());
+            pickable.copyDataFromNbt(itemStack.getOrDefault(DataComponentTypes.CUSTOM_DATA, NbtComponent.DEFAULT).copyNbt());
             pickable.setFromBucket(true);
             itemStack.decrement(1);
         }

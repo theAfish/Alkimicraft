@@ -1,43 +1,40 @@
 package net.thenotfish.alkimicraft.blocks.entities;
 
-import net.thenotfish.alkimicraft.blocks.TipiFire;
-import net.thenotfish.alkimicraft.init.BlockEntityInit;
-import net.thenotfish.alkimicraft.init.ItemInit;
+import java.util.Optional;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.Packet;
 import net.minecraft.network.listener.ClientPlayPacketListener;
+import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.recipe.CampfireCookingRecipe;
 import net.minecraft.recipe.RecipeType;
+import net.minecraft.recipe.input.SingleStackRecipeInput;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Clearable;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.random.Random;
 import net.minecraft.world.World;
+import net.thenotfish.alkimicraft.blocks.TipiFire;
+import net.thenotfish.alkimicraft.init.BlockEntityInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
 import org.jetbrains.annotations.Nullable;
-
-import java.util.Optional;
-import java.util.Random;
 
 public class TipiFireEntity extends BlockEntity implements Clearable {
     private final DefaultedList<ItemStack> itemsBeingCooked;
-    private final DefaultedList<ItemStack> itemsBeingBurned;
     private final int[] cookingTimes;
     private final int[] cookingTotalTimes;
 
     public TipiFireEntity(BlockPos pos, BlockState state) {
         super(BlockEntityInit.TIPI_FIRE_ENTITY, pos, state);
         this.itemsBeingCooked = DefaultedList.ofSize(8, ItemStack.EMPTY);
-        this.itemsBeingBurned = DefaultedList.ofSize(4, ItemStack.EMPTY);
         this.cookingTimes = new int[8];
         this.cookingTotalTimes = new int[8];
     }
@@ -46,13 +43,12 @@ public class TipiFireEntity extends BlockEntity implements Clearable {
         boolean bl = false;
         for(int i = 0; i < tipiFire.itemsBeingCooked.size(); ++i) {
             ItemStack itemStack = tipiFire.itemsBeingCooked.get(i);
-            if (!itemStack.isEmpty()) {
+            if (!itemStack.isEmpty() && !itemStack.isOf(ItemInit.PLANT_ASH)) {
                 bl = true;
-                int var10002 = tipiFire.cookingTimes[i]++;
+                tipiFire.cookingTimes[i]++;
                 if (tipiFire.cookingTimes[i] >= tipiFire.cookingTotalTimes[i] && i < 4) {
-                    tipiFire.cookingTimes[i]++;
-                    Inventory inventory = new SimpleInventory(itemStack);
-                    ItemStack itemStack2 = world.getRecipeManager().getFirstMatch(RecipeType.CAMPFIRE_COOKING, inventory, world).map((campfireCookingRecipe) -> campfireCookingRecipe.craft(inventory)).orElse(itemStack);
+                    SingleStackRecipeInput inventory = new SingleStackRecipeInput(itemStack);
+                    ItemStack itemStack2 = world.getRecipeManager().getFirstMatch(RecipeType.CAMPFIRE_COOKING, inventory, world).map((campfireCookingRecipe) -> campfireCookingRecipe.value().craft(inventory, world.getRegistryManager())).orElse(itemStack);
                     ItemScatterer.spawn(world, pos.getX(), pos.getY(), pos.getZ(), itemStack2);
                     tipiFire.itemsBeingCooked.set(i, ItemStack.EMPTY);
                     world.updateListeners(pos, state, state, Block.NOTIFY_ALL);
@@ -112,12 +108,10 @@ public class TipiFireEntity extends BlockEntity implements Clearable {
         return this.itemsBeingCooked;
     }
 
-
-
-    public void readNbt(NbtCompound nbt) {
+    public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         this.itemsBeingCooked.clear();
-        Inventories.readNbt(nbt, this.itemsBeingCooked);
-        super.readNbt(nbt);
+        Inventories.readNbt(nbt, this.itemsBeingCooked, registries);
+        super.readNbt(nbt, registries);
         int[] js;
         if (nbt.contains("CookingTimes", 11)) {
             js = nbt.getIntArray("CookingTimes");
@@ -132,22 +126,16 @@ public class TipiFireEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public void writeNbt(NbtCompound nbt) {
-        this.saveInitialChunkData(nbt);
+    public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+        super.writeNbt(nbt, registries);
         nbt.putIntArray("CookingTimes", this.cookingTimes);
         nbt.putIntArray("CookingTotalTimes", this.cookingTotalTimes);
-        Inventories.writeNbt(nbt, this.itemsBeingCooked);
-//        return super.writeNbt(nbt);
-    }
-
-    private NbtCompound saveInitialChunkData(NbtCompound nbt) {
-        super.writeNbt(nbt);
-        Inventories.writeNbt(nbt, this.itemsBeingCooked, true);
-        return nbt;
+        Inventories.writeNbt(nbt, this.itemsBeingCooked, registries);
+//        return super.writeNbt(nbt, registries);
     }
 
     public Optional<CampfireCookingRecipe> getRecipeFor(ItemStack item) {
-        return this.itemsBeingCooked.stream().noneMatch(ItemStack::isEmpty) ? Optional.empty() : this.world.getRecipeManager().getFirstMatch(RecipeType.CAMPFIRE_COOKING, new SimpleInventory(new ItemStack[]{item}), this.world);
+        return this.itemsBeingCooked.subList(0, 4).stream().noneMatch(ItemStack::isEmpty) ? Optional.empty() : this.world.getRecipeManager().getFirstMatch(RecipeType.CAMPFIRE_COOKING, new SingleStackRecipeInput(item), this.world).map(net.minecraft.recipe.RecipeEntry::value);
     }
 
     public boolean addItem(ItemStack item, int integer) {
@@ -204,7 +192,6 @@ public class TipiFireEntity extends BlockEntity implements Clearable {
         }
     }
 
-
     @Nullable
     @Override
     public Packet<ClientPlayPacketListener> toUpdatePacket() {
@@ -212,8 +199,8 @@ public class TipiFireEntity extends BlockEntity implements Clearable {
     }
 
     @Override
-    public NbtCompound toInitialChunkDataNbt() {
-        return createNbt();
+    public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+        return createNbt(registries);
     }
 
     @Override
@@ -228,6 +215,5 @@ public class TipiFireEntity extends BlockEntity implements Clearable {
         }
 
     }
-
 
 }

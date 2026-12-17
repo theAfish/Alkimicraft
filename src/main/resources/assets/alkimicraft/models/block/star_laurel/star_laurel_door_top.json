@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/door_top",
-  "textures": {
-    "top": "alkimicraft:block/star_laurel/star_laurel_door_top",
-    "bottom": "alkimicraft:block/star_laurel/star_laurel_door_bottom"
-  }
-}

@@ -1,6 +1,5 @@
 package net.thenotfish.alkimicraft.utils;
 
-import net.thenotfish.alkimicraft.blocks.LoggableFluidsEnum;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.fluid.Fluid;
@@ -15,53 +14,30 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.thenotfish.alkimicraft.blocks.BlockProperties;
+import net.thenotfish.alkimicraft.blocks.LoggableFluidsEnum;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
-
 import static net.minecraft.state.property.Properties.WATERLOGGED;
 
 public class Defaults
 {
-    public static boolean tryFillWithFluid(Block block, WorldAccess worldIn, BlockPos pos, BlockState state, FluidState fluidStateIn)
-    {
-        if (state.get(BlockProperties.fluidLogged) == LoggableFluidsEnum.EMPTY && !state.get(WATERLOGGED))
-        {
-            if (fluidStateIn.getFluid() == Fluids.WATER)
-            {
-                if (!worldIn.isClient())
-                {
-                    LoggableFluidsEnum fluid = LoggableFluidsEnum.getByFluid(fluidStateIn.getFluid(), fluidStateIn.getLevel());
-                    worldIn.setBlockState(pos, state.with(BlockProperties.fluidLogged, fluid), 3);
-                    worldIn.createAndScheduleFluidTick(pos, fluidStateIn.getFluid(), fluidStateIn.getFluid().getTickRate(worldIn));
-                }
-
-                return true;
-            }
-            else
-            {
-                if (!LoggableFluidsEnum.canFillWithFluid(block.getDefaultState(), fluidStateIn.getFluid()))
-                    return false;
-                LoggableFluidsEnum fluid = LoggableFluidsEnum.getByFluid(fluidStateIn.getFluid(), fluidStateIn.getLevel());
-                if (fluid != LoggableFluidsEnum.EMPTY)
-                {
-                    if (!worldIn.isClient())
-                    {
-                        worldIn.setBlockState(pos, state.with(BlockProperties.fluidLogged, fluid), 3);
-                        worldIn.createAndScheduleFluidTick(pos, fluidStateIn.getFluid(), fluidStateIn.getFluid().getTickRate(worldIn));
-                    }
-
-                    return true;
-                }
-            }
+    public static boolean tryFillWithFluid(Block block, WorldAccess world, BlockPos pos, BlockState state, FluidState fluid) {
+        if (!canFillWithFluid(block, world, pos, state, fluid.getFluid())) return false;
+        var logged = LoggableFluidsEnum.getByFluid(fluid.getFluid(), fluid.getLevel());
+        if (logged == LoggableFluidsEnum.EMPTY) return false;
+        if (!world.isClient()) {
+            BlockState filled = logged == LoggableFluidsEnum.WATER
+                    ? state.with(WATERLOGGED, true) : state.with(BlockProperties.fluidLogged, logged);
+            world.setBlockState(pos, filled, Block.NOTIFY_ALL);
+            world.scheduleFluidTick(pos, fluid.getFluid(), fluid.getFluid().getTickRate(world));
         }
-
-        return false;
+        return true;
     }
 
     public static boolean canFillWithFluid(Block it, BlockView worldIn, BlockPos pos, BlockState state, Fluid fluidIn)
     {
         if(LoggableFluidsEnum.canFillWithFluid(it.getDefaultState(), fluidIn))
         {
-            return state.get(BlockProperties.fluidLogged) == LoggableFluidsEnum.EMPTY;
+            return !state.get(WATERLOGGED) && state.get(BlockProperties.fluidLogged) == LoggableFluidsEnum.EMPTY;
         }
         return false;
 //        else
@@ -98,7 +74,7 @@ public class Defaults
     {
         FluidState ifluidstate = context.getWorld().getFluidState(context.getBlockPos());
         if (ifluidstate.getFluid() == Fluids.WATER)
-            cir.setReturnValue(cir.getReturnValue().with(BlockProperties.fluidLogged, LoggableFluidsEnum.WATER));
+            cir.setReturnValue(cir.getReturnValue().with(WATERLOGGED, true).with(BlockProperties.fluidLogged, LoggableFluidsEnum.EMPTY));
         else if (LoggableFluidsEnum.canFillWithFluid(block.getDefaultState(), ifluidstate.getFluid()))
             cir.setReturnValue(cir.getReturnValue().with(WATERLOGGED, false).with(BlockProperties.fluidLogged, LoggableFluidsEnum.getByFluid(ifluidstate.getFluid(), ifluidstate.getLevel())));
         else
@@ -124,7 +100,7 @@ public class Defaults
     public static void getStateForNeighborUpdate(BlockState stateIn, Direction facing, BlockState facingState, WorldAccess worldIn, BlockPos currentPos, BlockPos facingPos, CallbackInfoReturnable<BlockState> ci)
     {
         if (LoggableFluidsEnum.canFillWithFluid(stateIn, worldIn.getFluidState(currentPos).getFluid())) {
-            stateIn.get(BlockProperties.fluidLogged).contains.ifPresent(FlowableFluid -> worldIn.createAndScheduleFluidTick(currentPos, FlowableFluid, FlowableFluid.getTickRate(worldIn)));
+            stateIn.get(BlockProperties.fluidLogged).contains.ifPresent(FlowableFluid -> worldIn.scheduleFluidTick(currentPos, FlowableFluid, FlowableFluid.getTickRate(worldIn)));
         }
     }
 }

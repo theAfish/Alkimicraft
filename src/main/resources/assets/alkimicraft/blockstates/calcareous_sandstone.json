@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "alkimicraft:block/calcareous_sandstone",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/calcareous_sandstone",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/calcareous_sandstone",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/calcareous_sandstone",
+        "y": 270
+      }
+    ]
+  }
+}

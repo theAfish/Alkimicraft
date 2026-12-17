@@ -2,20 +2,16 @@
   "schemaVersion": 1,
   "id": "alkimicraft",
   "version": "${version}",
-
   "name": "AlkimiCraft",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "description": "Project Oasis — explore The Dry, cultivate desert plants and restore barren soil.",
   "authors": [
-    "Me!"
+    "theAfish"
   ],
   "contact": {
-    "homepage": "https://fabricmc.net/",
-    "sources": "https://github.com/FabricMC/fabric-example-mod"
+    "sources": "https://github.com/theAfish/Alkimicraft"
   },
-
-  "license": "CC0-1.0",
+  "license": "GPL-3.0-only",
   "icon": "assets/alkimicraft/icon.png",
-
   "environment": "*",
   "entrypoints": {
     "main": [
@@ -28,14 +24,13 @@
   "mixins": [
     "alkimicraft.mixins.json"
   ],
-
   "depends": {
-    "fabricloader": ">=0.11.3",
-    "fabric": "*",
-    "minecraft": "1.18.x",
-    "java": ">=17"
+    "fabricloader": ">=0.18.3",
+    "fabric-api": ">=0.116.7",
+    "minecraft": "1.21.1",
+    "java": ">=21"
   },
   "suggests": {
-    "another-mod": "*"
+    "patchouli": "*"
   }
 }

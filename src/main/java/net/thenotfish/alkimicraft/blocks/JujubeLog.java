@@ -1,14 +1,19 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import net.thenotfish.alkimicraft.init.BlockInit;
 import net.minecraft.block.BlockState;
-import net.minecraft.tag.BlockTags;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
+import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class JujubeLog extends ThinTreeLog {
+    @Override
+    protected com.mojang.serialization.MapCodec<JujubeLog> getCodec() {
+        return createCodec(JujubeLog::new);
+    }
+
     public JujubeLog(Settings settings) {
         super(settings, BlockInit.SANDY_LOAM);
     }
@@ -34,7 +39,7 @@ public class JujubeLog extends ThinTreeLog {
 
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         if (!state.canPlaceAt(world, pos)) {
-            world.createAndScheduleBlockTick(pos, this, 1);
+            world.scheduleBlockTick(pos, this, 1);
             return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
         } else {
             boolean bl = neighborState.isOf(this) || neighborState.isOf(BlockInit.JUJUBE_TOP) || direction == Direction.DOWN && canGrowOn(neighborState)|| neighborState.isOf(BlockInit.JUJUBE_LEAVES);
