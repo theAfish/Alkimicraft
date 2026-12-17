@@ -2,81 +2,96 @@
 
 ![title-en](https://user-images.githubusercontent.com/85424334/160587665-08f871e2-a43c-4adb-8982-5478d1a17d90.png)
 
-## 1.21.1 试玩版
+Alkimicraft is a Fabric mod for Minecraft Java Edition **1.21.1**. Travel to **The Dry**, a desert dimension where even clean water takes work. Plant reeds to purify sewage, grow artemisia to hold the sand in place, and turn bare rock into soil that can support crops.
 
-炼造工艺以荒漠生态为主题。带着神秘立方体进入 The Dry，在沙地上种植白沙蒿，用芦苇净化污水，再用木桶改良土壤。
+## Getting started
 
-### 荒境地貌与土壤
+Use **Java 21** with Minecraft **1.21.1**. This preview was tested with Fabric Loader **0.18.3** and [Fabric API **0.116.7+1.21.1**](https://modrinth.com/mod/fabric-api/versions?g=1.21.1).
 
-建议在新存档体验新版 The Dry。旧存档可能沿用原来的群系分布，已生成的土地不会被清除。主世界仍保留原版土壤。
-
-进入荒境后，可以沿着飞沙的方向辨认两种地貌。
-
-- **贫瘠沙漠**有横向延伸的弯曲沙脊，迎风坡长而缓，背风坡短而陡，沙丘之间留有平沙地。用 `/locate biome alkimicraft:barren_desert` 寻找。
-- **雅丹地貌**的腹地有成片的粉砂岩和钙质砂岩长垄，宽厚的一端迎风，向下风方向逐渐收窄，垄间是可以通行的风蚀沟。走向外围时，岩垄逐渐缩短、变矮，散落的残丘间偶尔能看到下部被掏蚀的蘑菇石。雅丹沿用原风蚀地的 ID，用 `/locate biome alkimicraft:wind_erosion_land` 寻找。
-
-荒境还有戈壁、岩石荒漠、贫瘠恶地、干涸海盆、干涸盐滩、灰烬荒原、焦木林和破碎熔岩平原，深处有玄武岩洞穴。
-
-荒境不自然生成清水、冰雪、泥土或改良土。污水湖仍会生成，玩家可以用芦苇净化污水，也可以用桶放水。先用白沙蒿把普通沙子改良成壤质沙土，再播种胡杨。胡杨长成后会向下和四周逐格固沙，用锄去根即可保留改良后的壤质沙土。
-
-荒境常有浮尘，每 15 分钟游戏时间内会出现一次约 90 至 180 秒的沙尘暴。风沙会逐渐增强并消退，地下和屋内的影响较小。天气跟随世界运行时间，睡觉不会跳过沙尘暴。风声受“天气”音量控制，粒子设为“最少”可以关闭飞沙。
-
-在荒境中输入 `/alkidust storm` 可预览沙尘暴，`/alkidust clear` 可预览平时的天空，`/alkidust auto` 恢复自然变化。预览仅影响自己的画面和声音，离开荒境后自动重置。
-
-### 安装和试玩
-
-1. 创建 Minecraft Java 版 **1.21.1** 的 Fabric 实例，使用 **Java 21**。本版使用 Fabric Loader **0.18.3** 和 Fabric API **0.116.7+1.21.1** 测试。
-2. 将 `alkimicraft-0.1.0+1.21.1.jar` 和对应的 [Fabric API](https://modrinth.com/mod/fabric-api/versions?g=1.21.1) 放进该实例的 `mods` 目录。已有相同依赖时只保留一份。`-sources.jar` 用于阅读源码。
-3. 荒境植物图鉴已内置，无需安装 Patchouli。联机时请在两端保持模组与依赖一致。
-4. **先建一个新的创造模式世界**。打开“炼造工艺”与“炼造工艺：种子”物品栏，或在启用命令时执行下面的指令。
+1. Put `alkimicraft-0.1.0+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
+2. For multiplayer, install matching versions of the mod and Fabric API on the client and server.
+3. **Start a new Creative world.** Find the Mysterious Cube in the AlkimiCraft tab. You can also use this command with cheats enabled.
 
 ```mcfunction
 /give @s alkimicraft:the_dry_teleporter
 ```
 
-在主世界手持神秘立方体右键即可单向进入 The Dry。传送保留水平坐标，到达后给予缓降，立方体变为荒境植物图鉴。管理员可以执行 `/fabric_dimension_test` 在主世界与 The Dry 之间切换。当前没有立方体的生存合成配方。
+Right-click the cube in the Overworld to make a **one-way trip** to The Dry. You arrive at the same X and Z coordinates with Slow Falling. The cube turns into the **Dry Field Guide**. The cube has no Survival recipe yet. Operators can switch between dimensions with `/fabric_dimension_test`.
 
-右键打开图鉴，首页列出土壤升级步骤。点击左侧的植物查看生境、特性和种子库存，点击“土壤升级”返回首页。每本图鉴有 15 种种子，点击左页底部翻页，每种初始 10 枚，可单取或取出全部余量。库存跟随图鉴，背包放不下的种子会留在书中。旧存档可用 `/give @s alkimicraft:plant_guide` 补领。
+**Playing an older version?** The [1.18.2 branch](https://github.com/theAfish/Alkimicraft/tree/legacy/1.18.2) is still available. Upgrading a 1.18.2 save is untested. Keep the original save and mod setup intact and only experiment on a copy. Previously generated terrain stays in place, so you may see sharp changes in elevation where old and new chunks meet.
 
-### 从石头到能种豆的土
+## Grow your first oasis
 
-从图鉴第二页取裂岩衣和沙壳藻的孢子、盐角草和复苏草的种子，挑个向阳的地方播种。空手右键植株，就能看出它还缺什么。
+Right-click the guide to open **Soil upgrades**. Select a plant on the left to see where it grows and what it does. Use the arrows at the bottom to turn the page. Each guide starts with 10 of each of 15 seed and spore types. Take one or all at once. Anything that won't fit in your inventory stays in the book. To replace a missing guide, use `/give @s alkimicraft:plant_guide`.
 
-1. 在清水边的石头或圆石上种裂岩衣。等石头变成沙砾，采下岩衣。
-2. 在沙砾或沙子上种沙壳藻。成熟后，脚下会变成壤质沙土。它最多向旁边蔓延一格。
-3. 在壤质沙土上撒复苏草种子。两格内有清水，晒到太阳就能发芽。要让它开花，脚下不能有树根，两格内还得有结果的沙棘或胡杨原木。等草开花，采下后就能种富饶豆了。
+### Start with sand
 
-沙壳藻和复苏草缺水会慢慢枯萎。及时补水还能救回来，拖得太久，刚养好的土也会变差。
+Plant **artemisia** on sunlit sand. When it matures, the sand becomes loamy sand. Plant a **desert poplar** there. Its roots spread down and out, improving nearby sand one block at a time. Right-click rooted soil with a hoe to remove the roots and keep the loamy sand.
 
-碰上盐壳沙，可以先种盐角草。等草长红了，把附近的污水换成清水，或用芦苇净化。盐壳褪去后再采收。
+### Start with rock
 
-### 可以尝试的玩法
+Pick a sunny spot near fresh water and turn to the second page of the guide. Right-click a plant with an empty hand to see what it needs.
 
-- 将白沙蒿种在光照充足的沙地上，等待自然成熟，观察脚下的沙子变成壤质沙土。
-- 在一格深的污水中种下芦苇，长到三格高后等待净化。底部可用泥土或沙子。
-- 给木桶加水，空手右键打开。把贫瘠壤土和骨粉分开放入输入格，可得到泥土。单独放入绿玉树木板可去毒。
-- 在打包台上放一整组 64 根木棍，再空手点击打包。用四根木棍还能合成小火堆。
-- 空手潜行右键铜龟子即可抱起，右键方块或丢出物品可放回。
+1. Sow **rock lichen spores** on stone or cobblestone with a solid block underneath. Harvest the lichen once the rock turns to gravel.
+2. Sow **sand crust spores** on gravel or sand. The crust creates loamy sand and can spread to one adjacent block. The new patch won't spread further.
+3. Sow **resurrection grass seeds** on loamy sand. Sunlight and fresh water within two blocks let the seedlings turn green. To get flowers, clear any roots beneath the plant and keep a fruiting sea buckthorn bush or a desert poplar log within two blocks. Once the grass blooms, harvest it and plant **fertile beans** in the sandy loam.
 
-### 继续开发
+Sand crust and resurrection grass wilt without water. Restore the water in time and they recover. Leave them dry for too long and the soil they improved starts to deteriorate.
 
-使用 JDK 21，确保 `JAVA_HOME` 指向 JDK 根目录。首次构建需要联网获取 Gradle、Minecraft 和 Fabric 依赖。Windows 在项目根目录运行以下 PowerShell 命令，其他平台用 `./gradlew`。
+### Reclaim salty ground
 
-| 命令 | 用途 |
+Plant **glasswort** on saline sand. When it turns red, replace nearby sewage with fresh water or let reeds purify it. Wait for the salt crust to disappear before harvesting.
+
+### Water, tools and wildlife
+
+- Plant **reeds** in one block of sewage over sand or dirt. Once they reach three blocks tall, give them time to clean the water.
+- Fill a **wooden barrel** with water and right-click it with an empty hand. Place barren loam and bone meal in separate input slots to make dirt. Soak pencil plant planks on their own to detoxify them.
+- Put a full stack of 64 sticks on a **Packing Table** and click with an empty hand to bundle them. Four sticks make a **Tipi Fire**.
+- Sneak and right-click a **Coppoise** with an empty hand to pick it up. Right-click a block or drop the item to release it.
+
+## Exploring The Dry
+
+Fresh water, ice, snow, dirt and improved soils don't generate naturally here. Look for sewage lakes or bring water in a bucket. The Overworld keeps its vanilla soils.
+
+Follow the blowing sand to see how the wind shapes the terrain.
+
+- **Barren Desert** has curved dunes with long, gentle windward slopes and steep drops on the sheltered side. Flat stretches of sand separate the ridges. Use `/locate biome alkimicraft:barren_desert`.
+- **Yardang Fields** have long ridges of siltstone and calcareous sandstone. Their broad ends face the wind and their tails taper downwind. Walk through the channels between them to reach scattered hills and occasional mushroom rocks at the edges. Use `/locate biome alkimicraft:wind_erosion_land`.
+
+Other biomes include the Gobi, Rocky Desert, Barren Badlands, Desiccated Basin, Salt Flats, Ash Flats, Charred Forest and Shattered Lava Plains. Basalt Caves lie underground.
+
+### Dust storms
+
+A storm builds and fades over 90 to 180 seconds once every 15 minutes of play. Sleeping won't skip it. Head indoors or underground for shelter. Adjust **Weather** volume to control the wind or set **Particles** to **Minimal** to hide blowing sand.
+
+Use `/alkidust storm` or `/alkidust clear` to preview the weather. Run `/alkidust auto` to resume the natural cycle. Previews affect only your own view and sound and reset when you leave The Dry.
+
+## Development
+
+Set `JAVA_HOME` to your JDK 21 directory. The first build needs internet access to download Gradle, Minecraft and Fabric dependencies. Run these commands from the repository root. On macOS and Linux, replace `.\gradlew.bat` with `./gradlew`.
+
+| Windows PowerShell | Purpose |
 | --- | --- |
-| `.\gradlew.bat build` | 编译、运行 14 项服务端 GameTest 并生成 `build/libs/` 下的发布包 |
-| `.\gradlew.bat runClient` | 启动开发客户端，在 `run/` 下保存配置和世界 |
-| `.\gradlew.bat runGametest` | 单独运行测试，结果写入 `build/gametest-results.xml` |
-| `.\gradlew.bat runSmokeClient` | 在 `build/smoke-client/` 中自动新建临时世界，使用神秘立方体并退出，需要图形环境 |
+| `.\gradlew.bat build` | Compile, run the server GameTests and write JARs to `build/libs/` |
+| `.\gradlew.bat runClient` | Launch the development client with worlds and settings in `run/` |
+| `.\gradlew.bat runGametest` | Run server tests and write results to `build/gametest-results.xml` |
+| `.\gradlew.bat runSmokeClient` | Create a temporary world in `build/smoke-client/`, enter The Dry, test the guide and grow resurrection grass. Requires a graphical environment. |
 
-- 版本号集中在 `gradle.properties`。项目使用 Gradle 9.2.1、Loom 1.14.10 和 Yarn 1.21.1+build.3。
-- 注册入口在 `src/main/java/net/thenotfish/alkimicraft/init/`。维度、地形、植被、配方和掉落表在 `src/main/resources/data/alkimicraft/`。
-- `src/test/` 只供测试使用，发布包不含测试入口。测试覆盖两种木桶配方、满槽保护、打包台存档、铜龟子数据、污水、芦苇、小火堆和地形注册。
-- 本次迁移基于 [1.18.2 原始提交](https://github.com/theAfish/Alkimicraft/commit/34667ba5b456c704faa97d22f799591287ceb81e)。新版用 `worldgen/noise/yardang_fields.json` 的低频噪声把雅丹集中到大片区域。新旧区块交界处可能有高差。
-- `worldgen/density_function/wind/weight.json` 按 `dimension/the_dry.json` 中贫瘠沙漠和雅丹的共同外边界平缓地表，Y ≤ 24 保留原有洞穴密度。调整这两个群系的外边界时请同步修改权重。`WindLandforms` 在洞穴雕刻、湖泊和植被之前逐列生成沙丘和岩脊。
-- 本版以新世界为测试目标。没有验证 1.18.2 旧存档的跨版本升级，请保留原存档和原模组环境，只在副本上试验。显微镜等原有原型仍待完善。
+The project uses Gradle 9.2.1, Loom 1.14.10 and Yarn 1.21.1+build.3. See [gradle.properties](gradle.properties) for Minecraft, Fabric and mod versions.
 
-## 原项目截图
+- [Registration code](src/main/java/net/thenotfish/alkimicraft/init/) covers blocks, items and other game content.
+- [Data files](src/main/resources/data/alkimicraft/) define the dimension, terrain, vegetation, recipes and loot tables.
+- [Tests](src/test/) cover plant growth, soil changes, seed stocks, barrel recipes, inventory limits, packing table persistence, Coppoise data, sewage, reeds, fire and terrain registration. Test entry points are excluded from the release JAR.
+
+### Terrain generation
+
+This port builds on the [original 1.18.2 commit](https://github.com/theAfish/Alkimicraft/commit/34667ba5b456c704faa97d22f799591287ceb81e). Low-frequency noise in `worldgen/noise/yardang_fields.json` groups yardangs into large fields. `WindLandforms` generates dunes and ridges column by column before caves, lakes and vegetation.
+
+Keep `worldgen/density_function/wind/weight.json` in sync with the outer boundary of the Barren Desert and Yardang Fields in `dimension/the_dry.json`. The weight function smooths the surface along that boundary and preserves cave density at Y ≤ 24.
+
+Some prototypes, including the microscope, are still unfinished.
+
+## Screenshots from the original version
 
 ![330ade0e35bba057f1231b7462d95aa](https://user-images.githubusercontent.com/85424334/160396726-6214333e-f49a-44df-a4be-c2010217b0a2.png)
 ![ad7eb0e626f01656306c1d75d5f0033](https://user-images.githubusercontent.com/85424334/160396772-fe3a9a5b-c782-4f1d-bcd1-11fc83abd11a.png)
