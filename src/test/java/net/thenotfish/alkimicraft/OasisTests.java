@@ -253,7 +253,7 @@ public class OasisTests implements FabricGameTest {
         context.assertTrue(registries.get(RegistryKeys.BIOME).containsId(AlkimiCraft.id("gobi")), "Missing Gobi");
         long recipeCount = context.getWorld().getRecipeManager().values().stream()
                 .filter(entry -> entry.id().getNamespace().equals(AlkimiCraft.MOD_ID)).count();
-        context.assertTrue(recipeCount == 37, "Expected 37 recipes, got " + recipeCount);
+        context.assertTrue(recipeCount == 39, "Expected 39 recipes, got " + recipeCount);
         context.complete();
     }
 

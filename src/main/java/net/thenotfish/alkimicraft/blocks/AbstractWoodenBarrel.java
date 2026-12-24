@@ -1,6 +1,12 @@
 package net.thenotfish.alkimicraft.blocks;
 
 import java.util.Map;
+import net.minecraft.text.Text;
+import net.minecraft.world.GameRules;
+import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
+import net.thenotfish.alkimicraft.weather.DryClimate;
 import net.minecraft.block.*;
 import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.block.entity.BlockEntity;
@@ -41,6 +47,22 @@ public abstract class AbstractWoodenBarrel extends BlockWithEntity implements Bl
 
     public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
         ItemStack itemStack = player.getStackInHand(hand);
+        boolean collector = state.isOf(BlockInit.WOODEN_BARREL_SEWAGE)
+                || (state.isOf(BlockInit.WOODEN_BARREL) && world.getRegistryKey() == AlkimiCraft.WORLD_KEY);
+        boolean bucket = itemStack.isOf(ItemInit.WOODEN_BUCKET) || itemStack.isOf(net.minecraft.item.Items.BUCKET);
+        if (collector && (itemStack.isEmpty() || (bucket && !isFull(state)))
+                && world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel && barrel.isEmpty()) {
+            if (world instanceof ServerWorld server) {
+                var climate = DryClimate.get(server);
+                int level = getLevel(state);
+                String hint = level == 3 ? "full" : !DryClimate.exposed(server, pos) ? "roof"
+                        : !server.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE) ? "paused"
+                        : climate.minutesLeft() > 0 ? "early"
+                        : climate.sample(pos).rain() > .01f ? "wet" : "dry";
+                player.sendMessage(Text.translatable("rainbarrel." + hint, level, climate.minutesLeft()), true);
+            }
+            return ItemActionResult.success(world.isClient);
+        }
         if (!itemStack.isEmpty()){
             CauldronBehavior cauldronBehavior = this.behaviorMap.get(itemStack.getItem());
             if (cauldronBehavior == null) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

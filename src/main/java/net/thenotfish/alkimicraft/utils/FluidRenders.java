@@ -9,7 +9,7 @@ import net.thenotfish.alkimicraft.init.FluidInit;
 
 public class FluidRenders {
     public static void defineRenders() {
-        setupFluidRendering(FluidInit.TOXIC_SEWAGE_STILL, FluidInit.TOXIC_SEWAGE_FLOW, Identifier.of("alkimicraft", "toxic_sewage"), 0x8A8A6D);
+        setupFluidRendering(FluidInit.TOXIC_SEWAGE_STILL, FluidInit.TOXIC_SEWAGE_FLOW, Identifier.of("alkimicraft", "toxic_sewage"), 0xFFFFFF);
         BlockRenderLayerMap.INSTANCE.putFluids(RenderLayer.getTranslucent(), FluidInit.TOXIC_SEWAGE_STILL, FluidInit.TOXIC_SEWAGE_FLOW);
 
     }

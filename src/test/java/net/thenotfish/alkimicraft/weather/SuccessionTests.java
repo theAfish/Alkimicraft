@@ -5,6 +5,9 @@ import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.thenotfish.alkimicraft.blocks.entities.WoodenBarrelEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
 import net.minecraft.state.property.Properties;
@@ -267,5 +270,71 @@ public final class SuccessionTests implements FabricGameTest {
             c.assertTrue(w.getBlockState(p).get(Properties.AGE_3) == 0, "Indoor dew");
             c.complete();
         });
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void weatherOpening(TestContext c) {
+        var regs = c.getWorld().getRegistryManager();
+        var climate = new DryClimate();
+        c.assertTrue(climate.minutesLeft() == 10, "No opening window");
+        for (int tick = 0; tick < DryClimate.PREPARATION - 1; tick++) climate.tickPreparation();
+        var restored = DryClimate.read(climate.writeNbt(new NbtCompound(), regs), regs);
+        c.assertTrue(restored.minutesLeft() == 1, "Reload skipped preparation");
+        restored.tickPreparation();
+        c.assertTrue(restored.minutesLeft() == 0, "Reload restarted preparation");
+        c.assertTrue(DryClimate.read(new NbtCompound(), regs).minutesLeft() == 0, "Legacy climate reset");
+        var cell = SurfaceClimate.ASH;
+        for (int i = 0; i < 120; i++) {
+            cell = cell.evolve(1, 1, 0, 0, .1f, 30, 1, 0, false);
+            c.assertTrue(cell.rain() == 0, "Early rain");
+        }
+        c.assertTrue(cell.evolve(1, 1, 0, 0, .1f, 30, 1, 0, true).rain() > 0, "Humidity was discarded");
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void barrelUnderGlass(TestContext c) {
+        var w = c.getWorld();
+        var p = c.getAbsolutePos(new BlockPos(3, 12, 3));
+        // Place above the test structure barrier to allow real sky exposure.
+        w.setBlockState(p, BlockInit.WOODEN_BARREL.getDefaultState());
+        var barrel = (WoodenBarrelEntity) w.getBlockEntity(p);
+        barrel.setStack(0, Items.STICK.getDefaultStack());
+        for (int i = 0; i < 4; i++) DryClimate.collect(w, p, 1);
+        barrel.clear();
+        c.assertTrue(DryClimate.exposed(w, p), "Test fixture is roofed");
+        DryClimate.collect(w, p, .5f);
+        DryClimate.collect(w, p, .5f);
+        var data = barrel.createNbt(w.getRegistryManager());
+        c.assertTrue(data.getInt("wetSteps") == 2, "Missing wet steps");
+        w.removeBlock(p, false);
+        w.setBlockState(p, BlockInit.WOODEN_BARREL.getDefaultState());
+        ((WoodenBarrelEntity) w.getBlockEntity(p)).readNbt(data, w.getRegistryManager());
+        w.setBlockState(p.up(2), Blocks.GLASS.getDefaultState());
+        for (int i = 0; i < 10; i++) DryClimate.collect(w, p, 1);
+        w.removeBlock(p.up(2), false);
+        DryClimate.collect(w, p, 0);
+        c.assertTrue(w.getBlockState(p).isOf(BlockInit.WOODEN_BARREL), "Dry or roofed barrel filled");
+        DryClimate.collect(w, p, 1);
+        c.assertTrue(w.getBlockState(p).isOf(BlockInit.WOODEN_BARREL_SEWAGE), "Reload lost progress");
+        var player = c.createMockPlayer(GameMode.SURVIVAL);
+        player.setStackInHand(Hand.MAIN_HAND, ItemInit.WOODEN_BUCKET.getDefaultStack());
+        var use = BlockInit.SEWAGE_BARREL_BEHAVIOR.get(ItemInit.WOODEN_BUCKET);
+        use.interact(w.getBlockState(p), w, p, player, Hand.MAIN_HAND, player.getMainHandStack());
+        c.assertTrue(player.getMainHandStack().isOf(ItemInit.WOODEN_BUCKET), "Partial extraction");
+        for (int level = 1; level <= 3; level++) {
+            var state = w.getBlockState(p);
+            c.assertTrue(state.isOf(BlockInit.WOODEN_BARREL_SEWAGE)
+                    && state.get(Properties.LEVEL_3) == level, "Wrong stage " + level);
+            for (int i = 0; i < 3; i++) DryClimate.collect(w, p, 1);
+        }
+        use.interact(w.getBlockState(p), w, p, player, Hand.MAIN_HAND, player.getMainHandStack());
+        c.assertTrue(player.getMainHandStack().isOf(ItemInit.SEWAGE_WOODEN_BUCKET)
+                && w.getBlockState(p).isOf(BlockInit.WOODEN_BARREL), "Contamination lost");
+        w.setBlockState(p, BlockInit.WOODEN_BARREL_WATER.getDefaultState());
+        for (int i = 0; i < 5; i++) DryClimate.collect(w, p, 1);
+        c.assertTrue(w.getBlockState(p).equals(BlockInit.WOODEN_BARREL_WATER.getDefaultState()), "Clean water changed");
+        w.removeBlock(p, false);
+        c.complete();
     }
 }

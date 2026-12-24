@@ -1,0 +1,20 @@
+{
+  "criteria": {
+    "ash": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "alkimicraft:plant_ash"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "alkimicraft:ash_wooden_barrel",
+      "alkimicraft:ash_wooden_bucket"
+    ]
+  }
+}

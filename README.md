@@ -8,7 +8,7 @@ Alkimicraft is a Fabric mod for Minecraft Java Edition **1.21.1**. Travel to **T
 
 Use **Java 21** with Minecraft **1.21.1**. This preview was tested with Fabric Loader **0.18.3** and [Fabric API **0.116.7+1.21.1**](https://modrinth.com/mod/fabric-api/versions?g=1.21.1).
 
-1. Put `alkimicraft-0.1.0+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
+1. Put `alkimicraft-0.1.1+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
 2. For multiplayer, install matching versions of the mod and Fabric API on the client and server.
 3. **Start a new Creative world.** Find the Mysterious Cube in the AlkimiCraft tab. You can also use this command with cheats enabled.
 
@@ -42,7 +42,7 @@ You can walk through the plants. Aim at the leaves to check their growth or at t
 
 1. Find shelter behind a dune or dig a shallow hollow. Sow **emberbud** on ash. Wind below 30% lets the bud open. A mature plant gives off a little light and halves the wind within five blocks. Sow **cindermoss** on the ash beside it. The mat uncovers sand a little at a time. Near an open emberbud it works twice as fast and sends a daughter colony towards warmth. Lift the mat with an empty hand when its capsules turn gold.
 2. Grow **plumegrass** and **artemisia** together in sunlit sand. The grass needs a breeze. Its mature plumes shelter nearby plants downwind. Cut the stalks by hand for sticks, or leave them standing. With less dark ash and more plant cover the ground gradually cools and retains moisture.
-3. For a pool, dig one block down and grow moss on the exposed ash at the bottom. Lift the mature moss, leaving a sand floor with four solid walls and open sky. A cool, humid spell may bring **soot rain**. Only polluted water collects in these basins. Spread planting around the pit and observe how humidity changes with the wind and time of day.
+3. Dig ash for sticks and plant ash. In the 2×2 inventory grid, combine one plant ash with three sticks for a **wooden barrel**, or with two sticks for a **wooden bucket**. Set the barrel outdoors next to your grass. The first **soot rain** needs at least ten minutes in The Dry and cool, humid air. Check the barrel with an empty hand. A local shower adds one level per three wet observations (about 15 seconds). Even glass stops collection. At 3/3, use the bucket to draw polluted water. Dig one block down, turn the floor to sand with moss and pour the bucket into the pit. Sand alone cannot catch rain.
 4. Sow **reeds** in the polluted water by aiming at the sand below it. Leave two air blocks above. The three-block stand purifies the water at its roots. Nearby **frostbells** can now take root on clean sand or loam. Shelter them under open sky. Pick dew at night or later when a droplet is visible. Use four drops on the floor of a second sand basin to irrigate another site.
 
 ### From sand to loam
@@ -80,6 +80,8 @@ New terrain uses one Ash Flats biome. Wind-shaped dunes rise above shallow plain
 
 Toggle `/alkiwind` in The Dry to compare wind at your feet with open ground at the same elevation. The angle is measured south of east in the direction the ash travels. Wind strengthens at higher elevations. Try standing just east of a two-block-high wall, then walking away from it. The wind samples up to ten blocks upwind and falls to zero under a solid roof. The meter also shows local temperature, relative humidity and rain intensity. These are game readings. Visual previews leave actual weather intact.
 
+The ten-minute opening counts once per new dimension, shared by all players. It pauses when everyone leaves or the weather cycle is disabled. Sleeping changes daylight and temperature but cannot skip this timer. Progress survives reloads. Existing climate saves keep their weather. Only loaded areas within one chunk of a player in either horizontal direction collect rain.
+
 Each surface patch contributes to a continuous local climate. Shade, sand, moisture, lava, wind, elevation, passing fronts and the day cycle all affect it. Changes persist in the dimension save. Air dries again when vegetation disappears. Precipitation comes from excess moisture as the air cools. The simulation runs near players in loaded terrain and respects `doWeatherCycle`. It leaves biome registry IDs and Overworld weather alone.
 
 A storm builds and fades over 90 to 180 seconds once every 15 minutes of play. Sleeping won't skip it. Head indoors or underground for shelter. Adjust **Weather** volume to control the wind or set **Particles** to **Minimal** to hide blowing ash.
@@ -95,6 +97,7 @@ Set `JAVA_HOME` to your JDK 21 directory. The first build needs internet access 
 | `.\gradlew.bat build` | Compile, run the server GameTests and write JARs to `build/libs/` |
 | `.\gradlew.bat runClient` | Launch the development client with worlds and settings in `run/` |
 | `.\gradlew.bat runGametest` | Run server tests and write results to `build/gametest-results.xml` |
+| `./gradlew runSmokeClient -PrealTimeRain` | Observe automated survival in a fresh normal-difficulty world at default tick speed through clean water. The test supplies the entry cube, selects and levels the site, resolves ash loot and crafting, and operates the guide and buckets. |
 | `.\gradlew.bat runSmokeClient` | Create a temporary world in `build/smoke-client/`, enter The Dry, check every field-guide entry and seed withdrawals, grow resurrection grass and play through both sand routes, soot rain and dew collection. Requires a graphical environment. |
 
 The project uses Gradle 9.2.1, Loom 1.14.10 and Yarn 1.21.1+build.3. See [gradle.properties](gradle.properties) for Minecraft, Fabric and mod versions.

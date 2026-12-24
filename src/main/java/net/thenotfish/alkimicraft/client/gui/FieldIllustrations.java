@@ -249,7 +249,7 @@ final class FieldIllustrations {
 
     void basin(int x, int y, int w) {
         int cx = x + w / 2;
-        // Cross-section: fresh plant cover, open sky and one empty block over sand.
+        // The barrel needs open sky even when the player is under cover.
         g.fill(x + 1, y + 1, x + w - 1, y + 34, 0xffb0c4bc);
         for (int i = 0; i < 3; i++) {
             int dx = cx - 35 + 15 * i;
@@ -261,25 +261,12 @@ final class FieldIllustrations {
             g.fill(dx, top, dx + 1, top + 4, BLUE);
             g.fill(dx - 1, top + 3, dx, top + 6, BLUE);
         }
-        int r = 12;
-        earth(x + 1, y + 28, w - 2, 0xffc29868);
-        earth(x + 1, y + 37, w - 2, 0xffb18251);
-        earth(x + 1, y + 44, w - 2, 0xff856450);
-        earth(cx - r, y + 44, r * 2, 0xfff0d092);
-        g.fill(cx - r, y + 28, cx + r, y + 44, 0xffb0c4bc);
-        g.fill(cx - r, y + 33, cx + r, y + 44, DIRTY);
-        g.fill(cx - r, y + 33, cx + r, y + 35, 0xffc9bb72);
-        g.fill(cx - 8, y + 37, cx + 1, y + 38, 0xffb4a057);
-        sample(PLUME.full(), x + 21, y + 29, 27);
-        sample(ARTEMISIA.full(), x + w - 26, y + 29, 24);
-        sample(PLUME.samples[1], x + w - 43, y + 29, 18);
-        // Plan view of the four retaining blocks.
-        for (int i = 0; i < 5; i++) {
-            int xx = x + 21 + (i == 1 ? -7 : i == 2 ? 7 : 0);
-            int yy = y + 41 + (i == 3 ? -7 : i == 4 ? 7 : 0);
-            g.fill(xx - 3, yy - 3, xx + 4, yy + 4, 0xff755938);
-            g.fill(xx - 2, yy - 2, xx + 3, yy + 3, i == 0 ? DIRTY : 0xffefd292);
-        }
+        earth(x + 1, y + 40, w - 2, 0xffc29868);
+        earth(x + 1, y + 47, w - 2, 0xff856450);
+        sample(PLUME.full(), x + 21, y + 41, 27);
+        sample(PLUME.samples[1], x + 32, y + 41, 16);
+        sample(FieldEntry.item(ItemInit.WOODEN_BARREL), cx, y + 47, 26);
+        sample(FieldEntry.item(ItemInit.SEWAGE_WOODEN_BUCKET), x + w - 22, y + 41, 21);
     }
 
     void purify(int x, int y, int w) {

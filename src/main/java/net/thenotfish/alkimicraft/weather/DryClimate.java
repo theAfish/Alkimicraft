@@ -32,6 +32,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.blocks.AshBlock;
+import net.thenotfish.alkimicraft.blocks.entities.WoodenBarrelEntity;
 import net.thenotfish.alkimicraft.init.BlockInit;
 
 /** Local surface weather. The same overlapping footprints measure the landscape
@@ -39,6 +40,19 @@ import net.thenotfish.alkimicraft.init.BlockInit;
 public final class DryClimate extends PersistentState {
     private static final Type<DryClimate> TYPE = new Type<>(DryClimate::new, DryClimate::read, null);
     private final Long2ObjectMap<SurfaceClimate> cells = new Long2ObjectOpenHashMap<>();
+    // One shared opening per dimension. Only occupied, weather-enabled ticks count.
+    static final int PREPARATION = 10 * 60 * 20;
+    private int remaining = PREPARATION;
+
+    public int minutesLeft() { return (remaining + 1199) / 1200; }
+
+    void tickPreparation() {
+        if (remaining > 0) {
+            remaining--;
+            markDirty();
+        }
+    }
+
     private static final int STEP = 3;
     private static final int RADIUS = 2 * STEP;
     // Four neighboring nodes per axis. Both the weight sum and the sum of squares
@@ -60,7 +74,9 @@ public final class DryClimate extends PersistentState {
         PayloadTypeRegistry.playS2C().register(Report.ID, Report.CODEC);
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || world.getPlayers().isEmpty()) return;
-            if (world.getTime() % 100 == 0 && world.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE)) {
+            boolean running = world.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE);
+            if (running) get(world).tickPreparation();
+            if (running && world.getTime() % 100 == 0) {
                 var centers = new HashSet<ChunkPos>();
                 for (var player : world.getPlayers()) centers.add(player.getChunkPos());
                 get(world).advance(world, centers);
@@ -154,7 +170,7 @@ public final class DryClimate extends PersistentState {
         }
     }
 
-    private static void survey(Chunk chunk, Long2ObjectMap<Surface> nodes, List<BlockPos> potentialBasins) {
+    private static void survey(Chunk chunk, Long2ObjectMap<Surface> nodes, List<BlockPos> collectors) {
         var p = new BlockPos.Mutable();
         int x0 = chunk.getPos().getStartX(), z0 = chunk.getPos().getStartZ();
         for (int i = 0; i < 16; i++) {
@@ -165,7 +181,8 @@ public final class DryClimate extends PersistentState {
                 var top = chunk.getBlockState(p);
                 // A bare ash column contributes zero and is by far the common case.
                 if (top.isOf(BlockInit.ASH_BLOCK) && top.get(AshBlock.CLEANED) == 0) continue;
-                if (potentialBasins != null && top.isOf(Blocks.SAND)) potentialBasins.add(p.up());
+                if (collectors != null && (top.isOf(BlockInit.WOODEN_BARREL)
+                        || top.isOf(BlockInit.WOODEN_BARREL_SEWAGE))) collectors.add(p.toImmutable());
                 boolean wet = top.getFluidState().isIn(FluidTags.WATER);
                 boolean hot = top.isOf(Blocks.MAGMA_BLOCK) || top.getFluidState().isIn(FluidTags.LAVA);
                 float canopy = leaves(top);
@@ -207,10 +224,10 @@ public final class DryClimate extends PersistentState {
                 }
             }
         }
-        var basins = new ArrayList<BlockPos>();
+        var collectors = new ArrayList<BlockPos>();
         for (var c : chunks) {
             var chunk = world.getChunk(c.x, c.z, ChunkStatus.FULL, false);
-            if (chunk != null) survey(chunk, nodes, active.contains(c) ? basins : null);
+            if (chunk != null) survey(chunk, nodes, active.contains(c) ? collectors : null);
         }
         var weather = AshWind.forecast(world.getTime());
         for (var node : nodes.long2ObjectEntrySet()) {
@@ -226,21 +243,34 @@ public final class DryClimate extends PersistentState {
             float front = (float) Math.sin((world.getTime() - x * 2 - z) / 1800.0);
             var old = cells.getOrDefault(key, SurfaceClimate.ASH);
             var now = old.evolve(s.sand, s.plants, s.water, s.lava, wind,
-                    SurfaceClimate.baseline(world.getTimeOfDay(), y), front, weather.storm());
+                    SurfaceClimate.baseline(world.getTimeOfDay(), y), front, weather.storm(), remaining == 0);
             if (!old.equals(now)) {
                 if (now.equals(SurfaceClimate.ASH)) cells.remove(key);
                 else cells.put(key, now);
                 markDirty();
             }
         }
-        for (var target : basins) {
-            // Only a local shower can fill an open hollow. Never replace a crop or liquid.
-            float rate = sample(target).rain();
-            if (rate > 0 && basin(world, target) && world.random.nextFloat() < rate * .55f)
-                world.setBlockState(target, BlockInit.TOXIC_SEWAGE.getDefaultState());
+        for (var target : collectors) collect(world, target, sample(target).rain());
+    }
+
+    public static boolean exposed(ServerWorld world, BlockPos pos) {
+        // WORLD_SURFACE also stops collection under transparent roofs.
+        return world.getTopY(Heightmap.Type.WORLD_SURFACE, pos.getX(), pos.getZ()) == pos.getY() + 1;
+    }
+
+    static void collect(ServerWorld world, BlockPos pos, float rain) {
+        if (rain <= .01f || !exposed(world, pos)) return;
+        var state = world.getBlockState(pos);
+        if (!state.isOf(BlockInit.WOODEN_BARREL) && !state.isOf(BlockInit.WOODEN_BARREL_SEWAGE)) return;
+        int level = state.isOf(BlockInit.WOODEN_BARREL) ? 0 : state.get(Properties.LEVEL_3);
+        if (level < 3 && world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel
+                && barrel.isEmpty() && barrel.catchRain()) {
+            world.setBlockState(pos, BlockInit.WOODEN_BARREL_SEWAGE.getDefaultState()
+                    .with(Properties.LEVEL_3, level + 1));
         }
     }
 
+    // A prepared planting bed for deliberate irrigation with dew. Rain never fills it.
     public static boolean basin(ServerWorld world, BlockPos target) {
         if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !world.isChunkLoaded(target)
                 || !world.isAir(target) || !world.getBlockState(target.down()).isOf(Blocks.SAND)
@@ -266,11 +296,14 @@ public final class DryClimate extends PersistentState {
             entries.add(tag);
         });
         nbt.put("cells", entries);
+        nbt.putInt("preparation", remaining);
         return nbt;
     }
 
     static DryClimate read(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         var climate = new DryClimate();
+        // An existing climate file without a timer belongs to an established world.
+        climate.remaining = Math.clamp(nbt.getInt("preparation"), 0, PREPARATION);
         var entries = nbt.getList("cells", NbtCompound.COMPOUND_TYPE);
         for (int i = 0; i < entries.size(); i++) {
             var tag = entries.getCompound(i);

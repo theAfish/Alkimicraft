@@ -53,7 +53,7 @@ public class ClientSmokeTest implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
-        if (++ticks > 5400) throw new AssertionError("Client smoke test timed out at phase " + phase);
+        if (++ticks > (FirstRainTrial.REAL_TIME ? 72000 : 12000)) throw new AssertionError("Client smoke test timed out at phase " + phase);
         if (phase == 0 && client.isFinishedLoading() && client.getOverlay() == null
                 && client.currentScreen instanceof TitleScreen) {
             phase++;
@@ -61,7 +61,8 @@ public class ClientSmokeTest implements ClientModInitializer {
             client.options.getViewDistance().setValue(3);
             client.options.getSimulationDistance().setValue(5);
             client.options.getMaxFps().setValue(30);
-            var info = new LevelInfo("Oasis test", GameMode.CREATIVE, false, Difficulty.PEACEFUL, true,
+            var info = new LevelInfo("Oasis test", FirstRainTrial.REAL_TIME ? GameMode.SURVIVAL : GameMode.CREATIVE,
+                    false, FirstRainTrial.REAL_TIME ? Difficulty.NORMAL : Difficulty.PEACEFUL, !FirstRainTrial.REAL_TIME,
                     new GameRules(), DataConfiguration.SAFE_MODE);
             long seed = Long.getLong("alkimicraft.smokeSeed", 1066L);
             LOGGER.info("Creating a new Oasis smoke-test world with seed {}", seed);
@@ -70,7 +71,7 @@ public class ClientSmokeTest implements ClientModInitializer {
                     manager -> manager.get(RegistryKeys.WORLD_PRESET).getOrThrow(WorldPresets.DEFAULT)
                             .createDimensionsRegistryHolder(), client.currentScreen);
         } else if (phase == 1 && client.player != null && client.player.age > 15) {
-            phase++;
+            phase = FirstRainTrial.REAL_TIME ? 9 : 2;
             var server = client.getServer();
             var uuid = client.player.getUuid();
             server.execute(() -> {
@@ -79,6 +80,11 @@ public class ClientSmokeTest implements ClientModInitializer {
                 player.setStackInHand(Hand.MAIN_HAND, ItemInit.THE_DRY_TELEPORTER.getDefaultStack());
                 ItemInit.THE_DRY_TELEPORTER.use(player.getWorld(), player, Hand.MAIN_HAND);
                 if (dry == null || player.getWorld() != dry) throw new AssertionError("Cannot enter The Dry");
+                if (FirstRainTrial.REAL_TIME) {
+                    LOGGER.info("ENTRY tick {}", dry.getTime());
+                    trial.begin(player, new BlockPos(10000, 0, 10000));
+                    return;
+                }
                 checkTerrain(dry);
                 checkWind(dry);
                 var site = player.getBlockPos();
@@ -239,7 +245,9 @@ public class ClientSmokeTest implements ClientModInitializer {
             String name = trial.frame();
             net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                     name + ".png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
-            if (name.equals("second-pool")) {
+            if (FirstRainTrial.REAL_TIME && name.equals("first-water")) {
+                finish(client);
+            } else if (name.equals("second-pool")) {
                 preview(client, "clear");
                 var server = client.getServer();
                 var uuid = client.player.getUuid();
@@ -259,7 +267,8 @@ public class ClientSmokeTest implements ClientModInitializer {
             server.execute(() -> showColonies(server.getPlayerManager().getPlayer(uuid)));
             opened = ticks;
             phase++;
-        } else if (phase == 12 && ticks - opened > 42) {
+            // Let pending chunks from the final long teleport settle before disconnect.
+        } else if (phase == 12 && ticks - opened > 300) {
             net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                     "colonies.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
             finish(client);

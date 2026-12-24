@@ -1,6 +1,7 @@
 package net.thenotfish.alkimicraft.blocks.entities;
 
 import net.minecraft.block.BlockState;
+import net.thenotfish.alkimicraft.init.BlockInit;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
@@ -86,6 +87,7 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
     public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         Inventories.readNbt(nbt, this.inventory, registries);
+        wetSteps = Math.clamp(nbt.getInt("wetSteps"), 0, 2);
         this.mixingTime = nbt.getShort("MixingTime");
 //        this.maxTime = nbt.getShort("MaxTime");
     }
@@ -94,12 +96,23 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
     public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         Inventories.writeNbt(nbt, this.inventory, registries);
+        nbt.putInt("wetSteps", wetSteps);
         nbt.putShort("MixingTime", (short)this.mixingTime);
 //        nbt.putShort("MaxTime", (short)this.maxTime);
 //        return nbt;
     }
 
+    // Three wet five-second observations earn one visible level.
+    private int wetSteps;
+
+    public boolean catchRain() {
+        wetSteps = (wetSteps + 1) % 3;
+        markDirty();
+        return wetSteps == 0;
+    }
+
     public static void tick(World world, BlockPos pos, BlockState state, WoodenBarrelEntity barrel) {
+        if (!state.isOf(BlockInit.WOODEN_BARREL_WATER)) return;
         var input = CraftingRecipeInput.create(2, 2, barrel.inventory.subList(0, 4));
         var match = world.getRecipeManager().getFirstMatch(RecipeInit.MIXING_RECIPE, input, world);
         MixingRecipe recipe = match.map(net.minecraft.recipe.RecipeEntry::value).orElse(null);

@@ -57,8 +57,8 @@ public class BlockRenders {
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.MICROSCOPE, RenderLayer.getCutoutMipped());
 
-//        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.WOODEN_BARREL_SEWAGE, RenderLayer.getTranslucent());
-        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xB98747, BlockInit.WOODEN_BARREL_SEWAGE);
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.WOODEN_BARREL_SEWAGE, RenderLayer.getTranslucent());
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.WOODEN_BARREL_SEWAGE);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.SMALL_GOLD_BUD, RenderLayer.getCutoutMipped());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.MEDIUM_GOLD_BUD, RenderLayer.getCutoutMipped());

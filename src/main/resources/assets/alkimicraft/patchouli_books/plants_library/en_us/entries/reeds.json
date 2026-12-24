@@ -5,9 +5,9 @@
   "pages": [
     {
       "type": "patchouli:spotlight",
-      "item": "alkimicraft:plumegrass",
+      "item": "alkimicraft:wooden_barrel",
       "title": "Catch the Rain",
-      "text": "Plumegrass and artemisia cool and moisten the air.$(br2)Dig a small pit nearby. Give it four solid sides, sand below and open sky. Soot rain leaves sewage."
+      "text": "Dig ash for sticks. Mix ash with three sticks for a barrel or two for a bucket.$(br2)Set the barrel by grass outdoors. Check by hand. Scoop at 3/3 and pour into a shallow sand pit."
     },
     {
       "type": "patchouli:spotlight",

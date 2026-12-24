@@ -29,6 +29,7 @@ public class WoodenBarrel extends AbstractWoodenBarrel {
     }
 
     public static boolean canFillWithPrecipitation(World world, Biome.Precipitation precipitation) {
+        if (world.getRegistryKey() == net.thenotfish.alkimicraft.AlkimiCraft.WORLD_KEY) return false;
         if (precipitation == Biome.Precipitation.RAIN) {
             return world.getRandom().nextFloat() < 0.1F;
         } else {

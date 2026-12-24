@@ -68,8 +68,9 @@ loom {
             client()
             name 'AlkimiCraft Client Smoke Test'
             source sourceSets.test
-            runDir 'build/smoke-client'
+            runDir (project.hasProperty('realTimeRain') ? 'build/rain-client' : 'build/smoke-client')
             vmArg '-Dalkimicraft.smokeTest=true'
+            vmArg "-Dalkimicraft.realTimeRain=${project.hasProperty('realTimeRain')}"
             vmArg "-Dalkimicraft.smokeSeed=${project.findProperty('smokeSeed') ?: '1066'}"
             programArgs '--width', '854', '--height', '480'
         }
@@ -91,7 +92,7 @@ tasks.named('test') {
 }
 
 tasks.named('runSmokeClient') {
-    def options = layout.buildDirectory.file('smoke-client/options.txt').get().asFile
+    def options = layout.buildDirectory.file(project.hasProperty('realTimeRain') ? 'rain-client/options.txt' : 'smoke-client/options.txt').get().asFile
     doFirst {
         if (!options.exists()) {
             options.parentFile.mkdirs()

@@ -40,6 +40,7 @@ public class BlockInit {
     //WoodenBarrel Behaviors
     public static final Map<Item, CauldronBehavior> EMPTY_BARREL_BEHAVIOR = new java.util.HashMap<>();
     public static final Map<Item, CauldronBehavior> WATER_BARREL_BEHAVIOR = new java.util.HashMap<>();
+    public static final Map<Item, CauldronBehavior> SEWAGE_BARREL_BEHAVIOR = new java.util.HashMap<>();
     public static final CauldronBehavior BARREL_FILL_WITH_WATER = (state, world, pos, player, hand, stack) -> {
         return CauldronBehavior.fillCauldron(world, pos, player, hand, stack, BlockInit.WOODEN_BARREL_WATER.getDefaultState().with(LeveledCauldronBlock.LEVEL, 3), SoundEvents.ITEM_BUCKET_EMPTY);
     };
@@ -122,7 +123,7 @@ public class BlockInit {
 
     public static final Block WOODEN_BARREL = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID,"wooden_barrel"), new WoodenBarrel(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).burnable().strength(1.0f).sounds(BlockSoundGroup.WOOD)));
     public static final Block WOODEN_BARREL_WATER = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID,"wooden_barrel_water"), new LeveledBarrel(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).burnable().strength(1.0f).sounds(BlockSoundGroup.WOOD), LeveledBarrel.RAIN_PREDICATE, WATER_BARREL_BEHAVIOR));
-    public static final Block WOODEN_BARREL_SEWAGE = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID,"wooden_barrel_sewage"), new LeveledBarrel(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).burnable().strength(1.0f).sounds(BlockSoundGroup.WOOD), LeveledBarrel.RAIN_PREDICATE, WATER_BARREL_BEHAVIOR));
+    public static final Block WOODEN_BARREL_SEWAGE = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID,"wooden_barrel_sewage"), new LeveledBarrel(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).burnable().strength(1.0f).sounds(BlockSoundGroup.WOOD), LeveledBarrel.RAIN_PREDICATE, SEWAGE_BARREL_BEHAVIOR));
 
     public static Block SMALL_GOLD_BUD = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID,"small_gold_bud"), new AmethystClusterBlock(3, 3, AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(1.5f)));
     public static Block MEDIUM_GOLD_BUD = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID,"medium_gold_bud"), new AmethystClusterBlock(4, 3, AbstractBlock.Settings.create().mapColor(MapColor.IRON_GRAY).strength(1.5f)));
@@ -243,6 +244,12 @@ public class BlockInit {
                 return ItemActionResult.success(world.isClient);
             }
         });
+        SEWAGE_BARREL_BEHAVIOR.put(ItemInit.WOODEN_BUCKET, (state, world, pos, player, hand, stack) ->
+                emptyBarrel(state, world, pos, player, hand, stack, new ItemStack(ItemInit.SEWAGE_WOODEN_BUCKET),
+                        s -> s.get(LeveledBarrel.LEVEL) == 3, SoundEvents.ITEM_BUCKET_FILL));
+        SEWAGE_BARREL_BEHAVIOR.put(Items.BUCKET, (state, world, pos, player, hand, stack) ->
+                emptyBarrel(state, world, pos, player, hand, stack, new ItemStack(ItemInit.TOXIC_SEWAGE_BUCKET),
+                        s -> s.get(LeveledBarrel.LEVEL) == 3, SoundEvents.ITEM_BUCKET_FILL));
         WATER_BARREL_BEHAVIOR.put(ItemInit.WOODEN_BUCKET, (state, world, pos, player, hand, stack) -> {
             return emptyBarrel(state, world, pos, player, hand, stack, new ItemStack(ItemInit.WATER_WOODEN_BUCKET), (statex) -> {
                 return statex.get(LeveledCauldronBlock.LEVEL) == 3;

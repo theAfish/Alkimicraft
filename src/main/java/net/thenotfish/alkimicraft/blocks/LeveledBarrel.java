@@ -38,7 +38,7 @@ public class LeveledBarrel extends AbstractWoodenBarrel{
     }
 
     protected boolean canBeFilledByDripstone(Fluid fluid) {
-        return fluid == Fluids.WATER && this.precipitationPredicate == RAIN_PREDICATE;
+        return this != BlockInit.WOODEN_BARREL_SEWAGE && fluid == Fluids.WATER && this.precipitationPredicate == RAIN_PREDICATE;
     }
 
     protected double getFluidHeight(BlockState state) {
@@ -71,7 +71,7 @@ public class LeveledBarrel extends AbstractWoodenBarrel{
     }
 
     public void precipitationTick(BlockState state, World world, BlockPos pos, Biome.Precipitation precipitation) {
-        if (WoodenBarrel.canFillWithPrecipitation(world, precipitation) && state.get(LEVEL) != 3 && this.precipitationPredicate.test(precipitation)) {
+        if (this != BlockInit.WOODEN_BARREL_SEWAGE && WoodenBarrel.canFillWithPrecipitation(world, precipitation) && state.get(LEVEL) != 3 && this.precipitationPredicate.test(precipitation)) {
             world.setBlockState(pos, state.cycle(LEVEL));
         }
     }
