@@ -11,8 +11,7 @@ import net.thenotfish.alkimicraft.blocks.AshBlock;
 import net.minecraft.util.math.BlockPos;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
-import net.thenotfish.alkimicraft.client.gui.GuideBookScreen;
-import net.thenotfish.alkimicraft.items.PlantGuide;
+import net.thenotfish.alkimicraft.client.gui.FieldGuideTrial;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -35,6 +34,7 @@ import org.slf4j.LoggerFactory;
 public class ClientSmokeTest implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ClientSmokeTest.class);
     private final FirstRainTrial trial = new FirstRainTrial();
+    private final FieldGuideTrial guide = new FieldGuideTrial();
     private int phase;
     private int ticks;
     private int opened;
@@ -117,35 +117,7 @@ public class ClientSmokeTest implements ClientModInitializer {
             client.interactionManager.interactItem(client.player, Hand.MAIN_HAND);
             opened = ticks;
         } else if (phase == 3 && ticks - opened > 15) {
-            if (!(client.currentScreen instanceof GuideBookScreen screen)) throw new AssertionError("Guide did not open");
-            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
-                    "guide.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
-            int bookWidth = Math.min(screen.width - 4, 392);
-            int x = (screen.width - bookWidth) / 2;
-            int y = (screen.height - 234) / 2;
-            screen.mouseClicked(x + 30, y + 34, 0);
-            screen.mouseClicked(x + bookWidth / 2, y + 205, 0);
-            phase++;
-        } else if (phase == 4 && ticks - opened > 35) {
-            var seed = ItemInit.SEEDS.getFirst();
-            if (PlantGuide.remaining(client.player.getMainHandStack(), seed) != 9 || client.player.getInventory().count(seed) != 1)
-                throw new AssertionError("Seed withdrawal failed");
-            LOGGER.info("Guide book opened and seed withdrawn successfully");
-            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
-                    "specimen.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
-            var screen = (GuideBookScreen) client.currentScreen;
-            int width = Math.min(screen.width - 4, 392);
-            int x = (screen.width - width) / 2;
-            int y = (screen.height - 234) / 2;
-            screen.mouseClicked(x + 30, y + 216, 0);
-            screen.mouseClicked(x + 30, y + 34 + 4 * 18, 0);
-            screen.mouseClicked(x + width / 2, y + 205, 0);
-            phase++;
-        } else if (phase == 5 && ticks - opened > 55) {
-            if (client.player.getInventory().count(ItemInit.RESURRECTION_GRASS_SEEDS) != 1)
-                throw new AssertionError("Second guide page withdrawal failed");
-            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
-                    "pioneers.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+            if (!guide.tick(client)) return;
             client.currentScreen.close();
             var server = client.getServer();
             var uuid = client.player.getUuid();
@@ -177,7 +149,7 @@ public class ClientSmokeTest implements ClientModInitializer {
                 plot = p;
             });
             phase++;
-        } else if (phase == 6 && plot != null && client.world.getBlockState(plot.down()).isOf(BlockInit.SANDY_LOAM)) {
+        } else if (phase == 4 && plot != null && client.world.getBlockState(plot.down()).isOf(BlockInit.SANDY_LOAM)) {
             require(client.world.getBlockState(plot).get(net.minecraft.state.property.Properties.AGE_3) == 3, "No bloom");
             var server = client.getServer();
             var uuid = client.player.getUuid();
@@ -191,7 +163,7 @@ public class ClientSmokeTest implements ClientModInitializer {
             });
             opened = ticks;
             phase++;
-        } else if (phase == 7 && ticks - opened > 15) {
+        } else if (phase == 5 && ticks - opened > 15) {
             LOGGER.info("Resurrection grass bloomed in The Dry from seed using vanilla random ticks");
             net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                     "bloom.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
@@ -229,7 +201,7 @@ public class ClientSmokeTest implements ClientModInitializer {
                 }
                 player.setStackInHand(Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
             });
-        } else if (phase == 8) {
+        } else if (phase == 6) {
             for (int x : new int[]{-2,-1,1,2}) {
                 for (var p : java.util.List.of(plot.add(x,1,1), plot.add(x,2,0))) {
                     var state = client.world.getBlockState(p);
@@ -238,7 +210,7 @@ public class ClientSmokeTest implements ClientModInitializer {
             }
             opened = ticks;
             phase++;
-        } else if (phase == 9 && ticks - opened > 15) {
+        } else if (phase == 7 && ticks - opened > 15) {
             net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                     "lichen.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
             opened = ticks;
@@ -252,7 +224,7 @@ public class ClientSmokeTest implements ClientModInitializer {
                 player.teleport(world, crater.getX() + .5, crater.getY() + 19, crater.getZ() - 8.5,
                         java.util.Set.of(), 0, 59);
             });
-        } else if (phase == 10 && ticks - opened > 90) {
+        } else if (phase == 8 && ticks - opened > 90) {
             net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                     "crater.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
             preview(client, "auto");
@@ -260,10 +232,10 @@ public class ClientSmokeTest implements ClientModInitializer {
             var uuid = client.player.getUuid();
             server.execute(() -> trial.begin(server.getPlayerManager().getPlayer(uuid), plot));
             phase++;
-        } else if (phase == 11 && trial.frame() != null && !trial.frame().equals(captured)) {
+        } else if (phase == 9 && trial.frame() != null && !trial.frame().equals(captured)) {
             opened = ticks;
             phase++;
-        } else if (phase == 12 && ticks - opened > 45) {
+        } else if (phase == 10 && ticks - opened > 45) {
             String name = trial.frame();
             net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                     name + ".png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
@@ -277,13 +249,92 @@ public class ClientSmokeTest implements ClientModInitializer {
             } else {
                 captured = name;
                 client.getServer().execute(trial::resume);
-                phase = 11;
+                phase = 9;
             }
-        } else if (phase == 13 && ticks - opened > 75) {
+        } else if (phase == 11 && ticks - opened > 75) {
             net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                     "pioneer-garden.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+            var server = client.getServer();
+            var uuid = client.player.getUuid();
+            server.execute(() -> showColonies(server.getPlayerManager().getPlayer(uuid)));
+            opened = ticks;
+            phase++;
+        } else if (phase == 12 && ticks - opened > 42) {
+            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
+                    "colonies.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
             finish(client);
         }
+    }
+
+    /** Mature mats, young margins and holes on a ledge crossing the X chunk boundary. */
+    private static void showColonies(net.minecraft.server.network.ServerPlayerEntity player) {
+        var w = player.getServerWorld();
+        w.getGameRules().get(GameRules.RANDOM_TICK_SPEED).set(0, w.getServer());
+        // Keep the previous display and its show plants intact.
+        var site = player.getBlockPos().north(16);
+        var center = new BlockPos(((site.getX() + 8) & ~15) + 2, site.getY() + 1, site.getZ());
+        for (int x = -9; x <= 9; x++) {
+            for (int z = -6; z <= 6; z++) {
+                var p = center.add(x, 0, z);
+                int top = w.getTopY(Heightmap.Type.WORLD_SURFACE, p.getX(), p.getZ());
+                for (int y = top - 1; y >= p.getY(); y--) w.removeBlock(p.withY(y), false);
+                w.setBlockState(p.down(2), Blocks.STONE.getDefaultState());
+                w.setBlockState(p.down(), x <= 0 ? BlockInit.ASH_BLOCK.getDefaultState() : Blocks.SAND.getDefaultState());
+                if (z >= 3) {
+                    int rise = 2 + Math.floorMod(x * x + 7 * x + z, 4) + (z > 3 ? 1 : 0);
+                    for (int h = 0; h < rise; h++) w.setBlockState(p.up(h), Blocks.STONE.getDefaultState());
+                }
+            }
+        }
+
+        String[] ground = {
+                "..12......1..",
+                ".23332...233.",
+                ".333333..3332",
+                "..333...3333.",
+                "..13...2332.."
+        };
+        for (int z = 0; z < ground.length; z++) {
+            for (int i = 0; i < ground[z].length(); i++) {
+                int age = Character.digit(ground[z].charAt(i), 10);
+                if (age < 0) continue;
+                var p = center.add(i - 6, 0, z - 3);
+                if (i <= 6) {
+                    if (age == 3) w.setBlockState(p.down(), Blocks.SAND.getDefaultState());
+                    else w.setBlockState(p.down(), BlockInit.ASH_BLOCK.getDefaultState().with(AshBlock.CLEANED, age));
+                    specimen(w, p, BlockInit.CINDERMOSS, age);
+                } else {
+                    if (age == 3) w.setBlockState(p.down(), BlockInit.LOAMY_SAND.getDefaultState());
+                    specimen(w, p, BlockInit.SAND_CRUST, age);
+                }
+            }
+        }
+        for (int z = -2; z <= 0; z++) w.setBlockState(center.add(1, -1, z), Blocks.WATER.getDefaultState());
+        w.setBlockState(center.add(2, -1, -2), Blocks.WATER.getDefaultState());
+        String[] wall = {".13332..1233.", "..33333332...", "....12332...."};
+        for (int h = 0; h < wall.length; h++) {
+            for (int i = 0; i < wall[h].length(); i++) {
+                int age = Character.digit(wall[h].charAt(i), 10);
+                if (age < 0) continue;
+                var p = center.add(i - 6, h, 2);
+                w.setBlockState(p.south(), Blocks.STONE.getDefaultState());
+                w.setBlockState(p, BlockInit.ROCK_LICHEN.getDefaultState().with(Properties.AGE_3, age)
+                        .with(Properties.FACING, net.minecraft.util.math.Direction.NORTH));
+            }
+        }
+        specimen(w, center.west(), BlockInit.EMBERBUD, 3);
+        specimen(w, center.west(5).north(3), BlockInit.EMBERBUD, 3);
+        specimen(w, center.east(6).south(), BlockInit.PLUMEGRASS, 3);
+        specimen(w, center.west(5).south(), BlockInit.EMBERBUD, 2);
+        specimen(w, center.east().north(3), BlockInit.FROSTBELL, 3);
+        specimen(w, center.east(3).north(3), BlockInit.PLUMEGRASS, 3);
+        var seam = center.west(3).north();
+        var state = w.getBlockState(seam);
+        require((seam.getX() & 15) == 15 && (net.thenotfish.alkimicraft.blocks.MatConnections.read(w, seam, state) & 56) != 0,
+                "Cross-chunk link failed");
+        player.getAbilities().flying = true;
+        player.sendAbilitiesUpdate();
+        player.teleport(w, center.getX() + .5, center.getY() + 2.3, center.getZ() - 5.1, java.util.Set.of(), 0, 32);
     }
 
     /** A separate creative display for texture review, after the survival checks. */
