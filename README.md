@@ -22,7 +22,21 @@ Right-click the cube in the Overworld to make a **one-way trip** to The Dry. You
 
 ## Grow your first oasis
 
-The **First rain** tab opens to *Life in the Ash*. Click a plant on the left to read about it or take seeds. The guide holds ten of each of 20 kinds of seed, spore and cutting. The page button switches between the two lists. The **Soil** tab retains the later soil recipes. Stock belongs to each book and is saved by item ID. If necessary, operators can replace a missing book with `/give @s alkimicraft:plant_guide`.
+Right-click the **Dry Field Guide** to open the index. The left page holds 20 species across two spreads. The right page shows how to reach the **First rain** and make **Soil**. Click a row for a drawing of the method and links to its plants.
+
+- Select a plant and click a growth stage below its portrait. The diagram shows how it changes its surroundings. **Notes** opens the longer field observations. The small plant beside the arrow links to a related entry.
+- Use the arrows on the left page or the left and right arrow keys to turn pages. **Index** or Backspace takes you back to the catalogue.
+- **Take one** and **Take all** withdraw planting stock. Each guide starts with ten seeds, spores or cuttings of each species. Browsing never consumes them. Remaining stock is saved by item ID in each book. Operators can replace a missing book with `/give @s alkimicraft:plant_guide`.
+
+![A specimen plate with a habitat illustration, growth stages and a diagram of the plant's effect](docs/field-guide/plate.png)
+
+### Connected colonies
+
+Cindermoss, goldfleck lichen and sand crust form continuous patches. Open **Colony** on any of these three pages to see how the edges change with age. Place two of the same species side by side on the same plane. A young neighbor makes a narrow join. Four developed patches fill their shared corner. A diagonal pair stays separate. Lichen also connects across walls and ceilings.
+
+You can walk through the plants and aim at bare ground beside the leaves. Removing a patch opens its neighbors' edges. The mod reads nearby blocks to draw the connections, so existing patches join automatically. Fabric API provides the renderer.
+
+![Sand crust by water, cindermoss on ash and goldfleck lichen across a rock face](docs/field-guide/colonies.png)
 
 ### Life in the Ash
 
@@ -81,11 +95,12 @@ Set `JAVA_HOME` to your JDK 21 directory. The first build needs internet access 
 | `.\gradlew.bat build` | Compile, run the server GameTests and write JARs to `build/libs/` |
 | `.\gradlew.bat runClient` | Launch the development client with worlds and settings in `run/` |
 | `.\gradlew.bat runGametest` | Run server tests and write results to `build/gametest-results.xml` |
-| `.\gradlew.bat runSmokeClient` | Create a temporary world in `build/smoke-client/`, enter The Dry, test the guide, grow resurrection grass and play through both sand routes, soot rain and dew collection. Requires a graphical environment. |
+| `.\gradlew.bat runSmokeClient` | Create a temporary world in `build/smoke-client/`, enter The Dry, check every field-guide entry and seed withdrawals, grow resurrection grass and play through both sand routes, soot rain and dew collection. Requires a graphical environment. |
 
 The project uses Gradle 9.2.1, Loom 1.14.10 and Yarn 1.21.1+build.3. See [gradle.properties](gradle.properties) for Minecraft, Fabric and mod versions.
 
 - [Original 16-pixel artwork](art/pioneers.mjs) includes the five new species, seeds, cuttings, dew and ash. Regenerate the PNG files with `node art/pioneers.mjs` on Node 22 or later. All textures are included in the mod.
+- Run `node art/colonies.mjs` for the connected edges and `node art/fieldbook.mjs` for the stitched book, field lenses and habitat scenes. The guide and the in-world renderer use the same [connection rules](src/main/java/net/thenotfish/alkimicraft/blocks/MatConnections.java).
 - [Registration code](src/main/java/net/thenotfish/alkimicraft/init/) covers blocks, items and other game content.
 - [Data files](src/main/resources/data/alkimicraft/) define the dimension, terrain, vegetation, recipes and loot tables.
 - [Tests](src/test/) cover plant growth, soil changes, seed stocks, barrel recipes, inventory limits, packing table persistence, Coppoise data, sewage, reeds, fire and terrain registration. Test entry points are excluded from the release JAR.
