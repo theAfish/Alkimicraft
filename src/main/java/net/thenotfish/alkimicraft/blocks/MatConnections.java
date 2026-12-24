@@ -2,6 +2,7 @@ package net.thenotfish.alkimicraft.blocks;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.IntBinaryOperator;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.state.property.Properties;
@@ -44,24 +45,25 @@ public final class MatConnections {
         return 1 + Math.min(state.get(Properties.AGE_3), other.get(Properties.AGE_3));
     }
 
-    /** Four three-bit edge widths, then four diagonal fills. An isolated diagonal
-     * never joins and a missing diagonal leaves a notch on the inside of an L. */
     public static int read(BlockView view, BlockPos p, BlockState state) {
         var face = face(state);
         var u = uAxis(face);
         var v = vAxis(face);
         var cursor = new BlockPos.Mutable();
-        int links = link(view, cursor.set(p).move(u, -1), state, face)
-                | link(view, cursor.set(p).move(u), state, face) << 3
-                | link(view, cursor.set(p).move(v, -1), state, face) << 6
-                | link(view, cursor.set(p).move(v), state, face) << 9;
+        return pattern((du, dv) -> link(view, cursor.set(p).move(u, du).move(v, dv), state, face));
+    }
+
+    /** Four three-bit edge widths, then four diagonal fills. The guide can query
+     * the same rules on a specimen grid without needing to place real blocks. */
+    public static int pattern(IntBinaryOperator width) {
+        int links = width.applyAsInt(-1, 0) | width.applyAsInt(1, 0) << 3
+                | width.applyAsInt(0, -1) << 6 | width.applyAsInt(0, 1) << 9;
         if ((links & 63) == 0 || (links >> 6) == 0) return links;
         for (int q = 0; q < 4; q++) {
             int a = q & 1, b = q >> 1;
             // Thin new runners do not fill the middle of a two-by-two nursery.
             if (edge(links, a) < 3 || edge(links, b + 2) < 3) continue;
-            cursor.set(p).move(u, a * 2 - 1).move(v, b * 2 - 1);
-            if (link(view, cursor, state, face) >= 3) links |= 1 << (12 + q);
+            if (width.applyAsInt(a * 2 - 1, b * 2 - 1) >= 3) links |= 1 << (12 + q);
         }
         return links;
     }

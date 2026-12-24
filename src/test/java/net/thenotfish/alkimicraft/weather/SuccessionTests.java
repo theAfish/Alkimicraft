@@ -132,6 +132,18 @@ public final class SuccessionTests implements FabricGameTest {
         c.assertTrue(MatConnections.read(w, p, moss) != 0, "Moss did not join");
         w.removeBlock(p.east(), false);
         c.assertTrue(MatConnections.read(w, p, moss) == 0, "Link survived harvest");
+        w.removeBlock(p, false);
+        w.setBlockState(p.down(), Blocks.SAND.getDefaultState());
+        var crust = BlockInit.SAND_CRUST.getDefaultState().with(Properties.AGE_3, 3);
+        w.setBlockState(p, crust);
+        w.setBlockState(p.east(), crust.with(Properties.AGE_3, 1));
+        var seam = Vec3d.ofBottomCenter(p).add(.49, 1, 0);
+        var corner = seam.add(0, 0, .49);
+        var mat = crust.getOutlineShape(w, p);
+        c.assertTrue(crust.getCollisionShape(w, p).isEmpty(), "Crust blocked movement");
+        c.assertTrue(MatConnections.tile(MatConnections.read(w, p, crust), 1) == 10, "Wrong width for young crust");
+        c.assertTrue(mat.raycast(seam, seam.add(0, -1.5, 0), p) != null, "Missed runner");
+        c.assertTrue(mat.raycast(corner, corner.add(0, -1.5, 0), p) == null, "Corner blocked sand");
         c.complete();
     }
 
