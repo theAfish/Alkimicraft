@@ -39,7 +39,7 @@ enum FieldEntry {
     PENCIL(ItemInit.PENCIL_PLANT_SEEDS, "dune", ItemInit.DESERT_POPLAR_SEEDS,
             sample("pencil_plant"), sample("pencil_plant_mature"), sample("pencil_plant_top")),
     JUJUBE(ItemInit.JUJUBE, "grove", ItemInit.FERTILE_BEANS_SEEDS,
-            item(ItemInit.JUJUBE), item(ItemInit.JUJUBE_LOG), sample("jujube_sapling")),
+            item(ItemInit.JUJUBE), sample("jujube_sapling")),
     COPPER(ItemInit.COPPER_ELSHOLTZIA_SEEDS, "rock", ItemInit.IRON_ROOT_GRASS_SEED,
             copper(1), copper(2), copper(3)),
     LAUREL(ItemInit.STAR_LAUREL_SEEDS, "stars", ItemInit.GRASS_SEEDS,

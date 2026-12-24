@@ -1,16 +1,20 @@
 {
-  "name": "烬土初生",
+  "name": "从灰里取沙",
   "category": "alkimicraft:field",
   "icon": "alkimicraft:emberbud",
   "sortnum": -1,
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "在灰坡的背风面种下炉芽。风力低于 30% 时，它会展叶，照亮附近的灰烬。$(br2)在旁边撒炭苔孢子。它们沿着暖意蔓延，慢慢吃掉灰分。见到金色孢蒴时空手右击，下面就是沙子。"
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:cindermoss",
+      "title": "灰里的沙子",
+      "text": "在灰坡背风的一侧种下炉芽。要是四下都是平地，就挖一道浅沟。$(br2)在旁边撒些炭苔孢子。等苔上冒出金点，空手右击收走炭苔。灰被吃光了，底下只剩沙子。"
     },
     {
-      "type": "patchouli:text",
-      "text": "也可以挖开灰层，让石头见天。撒下金斑衣孢子，等岩石碎成沙砾，采走地衣。$(br2)在沙砾上种下赭石莲。花开时，厚叶下会露出细沙。干燥时生长较慢，清水能加快风化。"
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:rock_lichen",
+      "title": "石头也能变成沙",
+      "text": "挖开灰层，让阳光照到石头上，再撒下金斑衣孢子。$(br2)等石头碎成沙砾，打掉金斑衣，换种赭石莲。等花开了，空手右击采下它，就能看见细沙。"
     }
   ]
 }

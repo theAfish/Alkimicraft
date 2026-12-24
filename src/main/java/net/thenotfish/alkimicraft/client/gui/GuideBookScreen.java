@@ -4,19 +4,24 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
+import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
-import net.thenotfish.alkimicraft.AlkimiCraft;
-import net.thenotfish.alkimicraft.client.DustWeather;
 import net.thenotfish.alkimicraft.init.ItemInit;
 import net.thenotfish.alkimicraft.items.PlantGuide;
 import org.lwjgl.glfw.GLFW;
+
+import java.text.BreakIterator;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
 import static net.thenotfish.alkimicraft.client.gui.FieldEntry.*;
 import static net.thenotfish.alkimicraft.client.gui.FieldIllustrations.*;
@@ -33,6 +38,7 @@ public final class GuideBookScreen extends Screen {
     private int first, selected = -1, phase;
     private boolean notes, soil, colony;
     private FieldRoutes recipe;
+    private List<OrderedText> paragraph = List.of();
     private InkButton one, all;
 
     private GuideBookScreen(Hand hand) {
@@ -181,6 +187,7 @@ public final class GuideBookScreen extends Screen {
                 });
             }
         } else {
+            paragraph = wrapParagraph(textRenderer, recipe.details(), span - 4);
             int back = span / 4;
             button(right, 197, back, 21, label("back"), this::index, (a, b) -> {
                 if (b.isSelected()) b.highlight();
@@ -209,6 +216,7 @@ public final class GuideBookScreen extends Screen {
     }
 
     private void plantButtons(FieldEntry entry) {
+        paragraph = wrapParagraph(textRenderer, notes ? label(entry.key) : entry.caption("summary"), span - 4);
         button(left, 11, 54, 18, label("index"), this::index, (a, b) -> {
             if (b.isSelected()) b.highlight();
             a.arrow(left + 7, y + 20, RUST, -1);
@@ -303,27 +311,19 @@ public final class GuideBookScreen extends Screen {
         }
         if (recipe == null) {
             a.indexPicture(soil, right, y + 34, span);
-            if (!soil && client.world != null && client.world.getRegistryKey() == AlkimiCraft.WORLD_KEY) {
-                var conditions = DustWeather.conditions();
-                a.text(conditions, right, y + 206, span, TEAL, false);
-                if (textRenderer.getWidth(conditions) + 6 + textRenderer.getWidth("/alkiwind") <= span)
-                    g.drawText(textRenderer, "/alkiwind", right + span - textRenderer.getWidth("/alkiwind"), y + 206, RUST, false);
-            } else {
-                a.text(label("routeHint"), right + span / 2, y + 206, span, RUST, true);
-            }
+            a.text(label("routeHint"), right + span / 2, y + 206, span, RUST, true);
         } else {
             a.text(heading(recipe.title()), right + span / 2, y + 40, span, TEAL, true);
             g.fill(right, y + 54, right + span, y + 124, 0xfff1dfb5);
             g.drawBorder(right, y + 54, span, 70, LINE);
             recipe.plate(a, right + 1, y + 55, span - 2);
-            paragraph(g, recipe.details(), y + 130, y + 194);
+            drawParagraph(g, y + 130, y + 194);
         }
     }
 
     private void plantPage(DrawContext g, FieldIllustrations a, FieldEntry entry) {
         if (!entry.isMat()) {
-            var plate = label("plate", String.format("%02d", selected + 1));
-            a.text(plate, left + (span + 54) / 2, y + 15, span - 55, RUST, true);
+            a.text(entry.caption("soil"), left + (span + 54) / 2, y + 15, span - 55, RUST, true);
         }
         if (colony) a.colony(entry, phase, left, y + 34, span);
         else a.specimen(entry, phase, left, y + 34, span);
@@ -333,27 +333,20 @@ public final class GuideBookScreen extends Screen {
         a.text(heading(notes ? label("fieldNotes") : entry.caption("heading")), right, y + 15, span - 66, TEAL, false);
         if (notes) {
             int top = y + 35;
-            for (var line : textRenderer.wrapLines(entry.caption("soil"), span - 4)) {
-                g.drawText(textRenderer, line, right + 2, top, RUST, false);
-                top += 10;
+            if (entry.isMat()) {
+                a.text(entry.caption("soil"), right + 2, top, span - 4, RUST, false);
+                top += 14;
             }
-            g.fill(right, top + 2, right + span, top + 3, LINE);
-            paragraph(g, label(entry.key), top + 8, y + 151);
+            g.fill(right, top, right + span, top + 1, LINE);
+            drawParagraph(g, top + 8, y + 151);
         } else {
             a.diagram(entry, right, y + 35, span);
-            String[] facts = entry.caption("facts").getString().split("[|]");
-            for (int i = 0; i < Math.min(3, facts.length); i++) {
-                int top = y + 110 + 15 * i;
-                int color = i == 2 ? RUST : TEAL;
-                g.fill(right + 2, top + 3, right + 7, top + 6, color);
-                g.fill(right + 3, top + 2, right + 6, top + 7, color);
-                a.text(Text.literal(facts[i]), right + 11, top, span - 11, INK, false);
-            }
+            drawParagraph(g, y + 110, y + 151);
         }
         g.fill(right, y + 173, right + span, y + 174, LINE);
         a.item(entry.seed, right + 8, y + 185, 16);
         int count = stock[selected], cap = PlantGuide.CAPACITY;
-        var amount = label("seedStore").copy().append(" " + count + "/" + cap);
+        var amount = label("seedStore", count);
         int edge = right + span, space = Math.min(8, (span - 70) / cap);
         a.text(amount, right + 18, y + 180, span - space * cap - 21, TEAL, false);
         for (int i = 0; i < cap; i++) {
@@ -366,10 +359,32 @@ public final class GuideBookScreen extends Screen {
         }
     }
 
-    private void paragraph(DrawContext g, Text text, int top, int bottom) {
-        var lines = textRenderer.wrapLines(text, span - 4);
-        int lineHeight = Math.min(13, (bottom - top) / Math.max(1, lines.size()));
-        for (var line : lines) {
+    static List<OrderedText> wrapParagraph(TextRenderer font, Text text, int width) {
+        String value = text.getString();
+        if (value.codePoints().noneMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN))
+            return font.wrapLines(text, width);
+
+        // Keep closing punctuation with the preceding character. Lay out once per page.
+        var breaks = BreakIterator.getLineInstance(Locale.CHINESE);
+        breaks.setText(value);
+        var lines = new ArrayList<OrderedText>();
+        for (int start = 0; start < value.length();) {
+            int end = start + font.trimToWidth(value.substring(start), width).length();
+            if (end < value.length()) {
+                // Leave a few characters for the final line instead of a single orphan.
+                if (end - start >= 4) end = Math.min(end, value.length() - 4);
+                end = breaks.preceding(end + 1);
+                if (end <= start) return font.wrapLines(text, width);
+            }
+            lines.add(Text.literal(value.substring(start, end)).asOrderedText());
+            start = end;
+        }
+        return lines;
+    }
+
+    private void drawParagraph(DrawContext g, int top, int bottom) {
+        int lineHeight = Math.min(13, (bottom - top) / Math.max(1, paragraph.size()));
+        for (var line : paragraph) {
             g.drawText(textRenderer, line, right + 2, top, INK, false);
             top += lineHeight;
         }

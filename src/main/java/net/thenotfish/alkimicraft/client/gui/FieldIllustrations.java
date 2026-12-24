@@ -11,8 +11,7 @@ import net.thenotfish.alkimicraft.init.ItemInit;
 
 import static net.thenotfish.alkimicraft.client.gui.FieldEntry.*;
 
-/** Pixel illustrations drawn with the current resource pack's plant sprites.
- * Each plate uses its own diagram. Distances and percentages are also in the notes. */
+/** Field sketches and growth stages drawn with the current resource pack's plant sprites. */
 final class FieldIllustrations {
     static final int INK = 0xff3e3226, TEAL = 0xff224f46, RUST = 0xff904125;
     static final int LINE = 0xffc8ae7a, FAINT = 0xffe3cfa2, PAPER = 0xfffff0cd;
@@ -103,9 +102,7 @@ final class FieldIllustrations {
     private static final Identifier SAND_LENS = art("lens_sand");
     private static final Identifier ROCK_LENS = art("lens_rock");
 
-    // The upper right patch touches only a corner. The lower group includes a
-    // two-by-two square so the player can see young runners close up as they grow.
-    private static final String[] BED = {"..##.#", ".####.", "##.##."};
+    private static final String[] BED = {"..###.", ".#####", "###.#."};
     private static final int[][] BED_MASKS = previewMasks();
     private static final Identifier ASH_BED = art("bed_ash");
     private static final Identifier ROCK_BED = art("bed_rock");
@@ -129,11 +126,11 @@ final class FieldIllustrations {
     void colony(FieldEntry entry, int phase, int x, int y, int w) {
         var bed = entry == MOSS ? ASH_BED : entry == LICHEN ? ROCK_BED : SAND_BED;
         g.drawTexture(bed, x, y, w, 88, 0, 0, 176, 88, 176, 88);
-        int half = Math.min(11, (w - 4) / 12);
+        int half = Math.min(13, (w - 4) / 12);
         for (int i = 0; i < 18; i++) {
             int col = i % 6, row = i / 6;
             if (BED[row].charAt(col) == '.') continue;
-            int cx = x + w / 2 + (2 * col - 5) * half, cy = y + 37 + (row - 1) * 2 * half;
+            int cx = x + w / 2 + (2 * col - 5) * half, cy = y + 44 + (row - 1) * 2 * half;
             int links = BED_MASKS[phase][i];
             for (int q = 0; q < 4; q++) {
                 int tile = MatConnections.tile(links, q);
@@ -151,8 +148,6 @@ final class FieldIllustrations {
             sample(entry.samples[phase], 0, half, half * 2);
             m.pop();
         }
-        g.fill(x, y + 73, x + w, y + 88, 0xbf33281e);
-        text(label("edgeNote"), x + w / 2, y + 76, w - 4, PAPER, true);
         frame(x, y, w, 88);
     }
 
@@ -237,18 +232,18 @@ final class FieldIllustrations {
 
     private void clean(int x, int y, int w) {
         int step = (w - 10) / 5;
+        int start = x + (w - 5 * step) / 2;
         for (int i = 0; i < 5; i++) {
-            int left = x + 5 + i * step;
+            int left = start + i * step;
             if (i < 4) {
-                sprite(ASH_LAYERS[i], left, y + 13, step - 1, 24);
+                sprite(ASH_LAYERS[i], left, y + 18, step - 1, 26);
             } else {
-                earth(left, y + 13, step, 0xffebd79d);
-                earth(left, y + 23, step, 0xffebd79d);
-                g.fill(left, y + 33, left + step, y + 37, 0xffdeca94);
+                earth(left, y + 18, step, 0xffebd79d);
+                earth(left, y + 28, step, 0xffebd79d);
+                g.fill(left, y + 38, left + step, y + 44, 0xffdeca94);
             }
             // Gold capsules only appear when the last ash is gone.
-            sprite(MOSS.samples[i == 4 ? 3 : Math.min(2, i)].sprite(), left, y + 6, step - 1, 12);
-            text(Text.literal(i * 25 + "%"), left + step / 2, y + 39, step - 1, INK, true);
+            sprite(MOSS.samples[i == 4 ? 3 : Math.min(2, i)].sprite(), left, y + 8, step - 1, 15);
         }
     }
 
@@ -374,13 +369,11 @@ final class FieldIllustrations {
             case JUJUBE -> trio(x, y, w, FieldEntry.item(ItemInit.JUJUBE), JUJUBE.full(), FieldEntry.item(ItemInit.JUJUBE_LEAVES));
             case COPPER -> trio(x, y, w, FieldEntry.item(Items.GRAVEL), COPPER.full(), FieldEntry.item(ItemInit.COPPOISE_IN_BAG));
             case LAUREL -> {
-                sample(LAUREL.samples[2], x + w / 6, y + 40, 31);
-                for (int i = 0; i < 2; i++) {
-                    int cy = y + 15 + i * 23;
-                    arrow(x + w / 3, cy, RUST, 1);
-                    text(Text.literal(i == 0 ? "20%" : "80%"), cx, cy - 4, 29, INK, true);
-                    sample(i == 0 ? LAUREL.full() : FieldEntry.sample("snow_lantern_plant"), x + w * 5 / 6, cy + 11, 22);
-                }
+                sample(LAUREL.samples[2], cx, y + 42, 32);
+                arrow(x + w / 3, y + 26, RUST, -1);
+                arrow(x + w * 2 / 3, y + 26, RUST, 1);
+                sample(LAUREL.full(), x + w / 6, y + 43, 36);
+                sample(FieldEntry.sample("snow_lantern_plant"), x + w * 5 / 6, y + 43, 36);
             }
             case IRON -> trio(x, y, w, FieldEntry.item(Items.COBBLESTONE), FieldEntry.item(ItemInit.ITEM_POROUS_STONE),
                     FieldEntry.item(ItemInit.ITEM_IRON_COBBLESTONE));

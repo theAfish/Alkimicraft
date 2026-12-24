@@ -227,13 +227,11 @@ public final class AshPioneer extends PlantBlock {
         var need = condition(world, pos, age);
         String key = "ashplant." + need.name().toLowerCase(Locale.ROOT);
         if (need == Need.READY) key += "." + kind.name().toLowerCase(Locale.ROOT);
-        var message = Text.translatable("pioneer.stage", age, Text.translatable(key));
-        var soil = world.getBlockState(pos.down());
-        if (kind == Kind.CINDERMOSS && soil.isOf(BlockInit.ASH_BLOCK) && need == Need.GROW)
-            message.append(Text.translatable("ashplant.sand", soil.get(AshBlock.CLEANED) * 25, delay(world, pos)));
-        if (world.getRegistryKey() == AlkimiCraft.WORLD_KEY)
-            message.append(Text.translatable("ashplant.windValue", Math.round(100 * AshWind.strength(world, pos))));
-        player.sendMessage(message, true);
+        if (kind == Kind.CINDERMOSS && need == Need.GROW) {
+            var soil = world.getBlockState(pos.down());
+            if (soil.isOf(BlockInit.ASH_BLOCK)) key = "ashplant.sand." + soil.get(AshBlock.CLEANED);
+        }
+        player.sendMessage(Text.translatable("pioneer.status", getName(), Text.translatable(key)), true);
     }
 
     @Override protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {

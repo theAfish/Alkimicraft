@@ -1,11 +1,19 @@
 {
-  "name": "从沙地到泥土",
+  "name": "从沙子到泥土",
   "category": "alkimicraft:field",
   "icon": "alkimicraft:artemisia_arenaria_seeds",
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "把白沙蒿种在沙子上，保持光照，等它自然成熟。根部的沙子会变成壤质沙土。$(br2)用两份植物灰、一份壤质沙土和一份沙砾合成砂质壤土。在上面种植富饶豆，有机会得到贫瘠壤土。$(br2)给木桶加水，空手打开，分别放入贫瘠壤土和骨粉，等待混合成泥土。"
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:plant_ash",
+      "title": "拌进草木灰",
+      "text": "把白沙蒿种在向阳的沙地上。等它自己长熟，底下就有了壤质沙土。$(br2)把一块壤质沙土、一块沙砾和两份草木灰放进合成栏，能做出两块砂质壤土。缺沙砾的话，在石头上种些金斑衣。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:wooden_barrel",
+      "title": "用木桶拌土",
+      "text": "把富饶豆种在砂质壤土上。收豆时看看根下的土，没变就再种一茬。等地里有了贫瘠壤土，撒上草籽就能长草。$(br2)想要泥土，先给木桶装上水，空手右击打开。把贫瘠壤土和骨粉各放一格，等它们拌成泥土。"
     }
   ]
 }

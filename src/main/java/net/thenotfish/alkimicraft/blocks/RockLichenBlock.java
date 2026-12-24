@@ -146,7 +146,7 @@ public final class RockLichenBlock extends Block {
     }
 
     private void inspect(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-        if (!world.isClient) player.sendMessage(Text.translatable("pioneer.stage", state.get(AGE_3),
+        if (!world.isClient) player.sendMessage(Text.translatable("pioneer.status", getName(),
                 Text.translatable("pioneer." + condition(world, pos, state).name().toLowerCase(java.util.Locale.ROOT))), true);
     }
 

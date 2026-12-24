@@ -89,7 +89,7 @@ public class BlockReed extends PlantBlock implements Waterloggable {
             } else if (base.get(FLUIDLOGGED) == LoggableFluidsEnum.TOXIC_SEWAGE) {
                 int height = height(world, root);
                 String key = height == 3 ? "filter" : world.isAir(root.up(height)) ? "grow" : "blocked";
-                player.sendMessage(Text.translatable("ashplant.reed." + key, height), true);
+                player.sendMessage(Text.translatable("ashplant.reed." + key), true);
             }
         }
         return ActionResult.success(world.isClient());

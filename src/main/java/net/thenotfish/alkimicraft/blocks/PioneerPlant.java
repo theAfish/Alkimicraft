@@ -112,7 +112,7 @@ public final class PioneerPlant extends PlantBlock {
     }
 
     private void showGrowth(BlockState state, World world, BlockPos pos, PlayerEntity player) {
-        player.sendMessage(Text.translatable("pioneer.stage", state.get(Properties.AGE_3),
+        player.sendMessage(Text.translatable("pioneer.status", getName(),
                 Text.translatable("pioneer." + condition(state, world, pos).name().toLowerCase(java.util.Locale.ROOT))), true);
     }
 

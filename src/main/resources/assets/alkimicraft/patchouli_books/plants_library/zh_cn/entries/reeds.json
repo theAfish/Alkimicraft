@@ -1,19 +1,31 @@
 {
-  "name": "用芦苇净水",
+  "name": "第一坑清水",
   "category": "alkimicraft:field",
   "icon": "alkimicraft:reed_seeds",
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "在沙地上种绒穗草和白沙蒿。植被让地面逐渐降温，空气也会变湿。输入 /alkiwind 观察天候。$(br2)挖一格露天浅坑，沙底，四壁围实。凉湿的天气里，污染雨会在坑中积成污水。"
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:plumegrass",
+      "title": "接住第一场雨",
+      "text": "在沙地上种绒穗草和白沙蒿。草木多了，周围会慢慢凉下来，空气也会湿润些。$(br2)在附近挖个一格深的坑。四周围好，坑底铺沙，头顶留空。下起污染雨，坑里就能积下污水。"
     },
     {
-      "type": "patchouli:text",
-      "text": "找一处只有一格深的污水，底部需要泥土、沙子或红沙。把芦苇种在里面，上方至少留出两格空气。$(br2)芦苇长到三格高后再等一阵，根部的污水就会变成清水。"
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:reed_seeds",
+      "title": "让污水变清",
+      "text": "拿着芦苇种子，右击污水底下的沙子。芦苇得往上长，记得给它留两格空地。$(br2)长到三节以后再等一阵。想知道水清了没有，空手右击芦苇看看。"
     },
     {
-      "type": "patchouli:text",
-      "text": "两格内有清水且没有污水，霜铃才能在岸边扎根。把它种在露天背风处。$(br2)凉湿的夜里，铃尖会挂露。空手采集，攒满四滴就能在另一处浅坑蓄水。瞄准坑底的沙子右击。"
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:frostbell",
+      "title": "铃尖上的露珠",
+      "text": "等水清了，在岸边找块背风的沙地种霜铃。两格以内得有清水，也不能混着污水。$(br2)霜铃喜欢露天的凉夜。等铃尖挂上露珠，空手右击就能收下来。"
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:dewdrop",
+      "title": "再添一坑清水",
+      "text": "再挖个一格深的坑。把四周围好，坑底铺上沙子，头顶留空。$(br2)这回不用等雨。攒够四滴霜铃露，拿在手里右击坑底的沙子，就有了第二坑清水。"
     }
   ]
 }

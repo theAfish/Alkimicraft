@@ -1,19 +1,31 @@
 {
-  "name": "Purifying Sewage",
+  "name": "The First Pool",
   "category": "alkimicraft:field",
   "icon": "alkimicraft:reed_seeds",
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "Grow plumegrass and artemisia on the sand to shade the ground and hold moisture. Check conditions with /alkiwind.$(br2)Dig an open pit with a sand floor and four solid walls. On cool, damp days, soot rain may leave a pool of sewage."
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:plumegrass",
+      "title": "Catch the Rain",
+      "text": "Plumegrass and artemisia cool and moisten the air.$(br2)Dig a small pit nearby. Give it four solid sides, sand below and open sky. Soot rain leaves sewage."
     },
     {
-      "type": "patchouli:text",
-      "text": "Plant reeds in one block of sewage over dirt, sand or red sand. Leave at least two air blocks above the surface.$(br2)Once the reeds are three blocks tall, keep them growing a little longer. The sewage at the roots will turn into clean water."
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:reed_seeds",
+      "title": "Clear the Water",
+      "text": "Plant reeds on the sand under sewage. Leave two blocks free above.$(br2)Once the reeds are three blocks tall, give them time. Use an empty hand on a reed to check the water."
     },
     {
-      "type": "patchouli:text",
-      "text": "Frostbell needs fresh water within two blocks and no sewage nearby. Shelter the flowers from wind under open sky.$(br2)Dew gathers on cool nights. Pick four drops by hand. Use them on the sand floor of another open pit."
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:frostbell",
+      "title": "Dew on the Bells",
+      "text": "Plant frostbells out of the wind under open sky. Keep fresh water within two blocks and sewage away.$(br2)On cool nights, pick the dew by hand."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:dewdrop",
+      "title": "A Second Pool",
+      "text": "Dig another pit with a sand floor, four solid sides and open sky.$(br2)You can fill this one without rain. Use four drops of dew on the sand to make a fresh pool."
     }
   ]
 }

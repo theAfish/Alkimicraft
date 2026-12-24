@@ -4,8 +4,16 @@
   "icon": "alkimicraft:artemisia_arenaria_seeds",
   "pages": [
     {
-      "type": "patchouli:text",
-      "text": "Plant Artemisia on sand in good light. When it matures naturally, the sand becomes loamy sand.$(br2)Craft loamy sand and gravel with two plant ash to make sandy loam. Fertile beans can turn it into barren loam.$(br2)Fill a barrel with water. Open it with an empty hand and mix barren loam and bone meal in separate slots to make dirt."
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:plant_ash",
+      "title": "Mix in Plant Ash",
+      "text": "Let artemisia ripen in sunny sand to make loamy sand.$(br2)Mix one loamy sand, one gravel and two plant ash to make two sandy loam."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:wooden_barrel",
+      "title": "A Barrel of Dirt",
+      "text": "Grow beans in sandy loam. Keep planting until you get barren loam.$(br2)Fill a barrel with water. Open it with an empty hand. Mix the loam with bone meal to make dirt."
     }
   ]
 }

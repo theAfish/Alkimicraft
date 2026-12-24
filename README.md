@@ -22,19 +22,19 @@ Right-click the cube in the Overworld to make a **one-way trip** to The Dry. You
 
 ## Grow your first oasis
 
-Right-click the **Dry Field Guide** to open the index. The left page holds 20 species across two spreads. The right page shows how to reach the **First rain** and make **Soil**. Click a row for a drawing of the method and links to its plants.
+Right-click the **Dry Field Guide** to open the index. The left page lists 20 plants across two spreads. On the right, **First rain** shows how to get clean water and **Soil** explains how to turn sand into dirt. Click a step to see a drawing and jump to the plants you need.
 
-- Select a plant and click a growth stage below its portrait. The diagram shows how it changes its surroundings. **Notes** opens the longer field observations. The small plant beside the arrow links to a related entry.
+- Select a plant and click the pictures below it to see how it grows. Look for signs such as gold tips on cindermoss or white plumes on ripe grass. Open **Notes** for planting tips and help with problems like reeds that stop growing. Click the plant beside the arrow to read about it.
 - Use the arrows on the left page or the left and right arrow keys to turn pages. **Index** or Backspace takes you back to the catalogue.
-- **Take one** and **Take all** withdraw planting stock. Each guide starts with ten seeds, spores or cuttings of each species. Browsing never consumes them. Remaining stock is saved by item ID in each book. Operators can replace a missing book with `/give @s alkimicraft:plant_guide`.
+- Each guide holds ten seeds, spores or cuttings of each species. Use **Take one** or **Take all** to put them in your inventory. You can browse freely without using any up. Operators can replace a missing book with `/give @s alkimicraft:plant_guide`.
 
-![A specimen plate with a habitat illustration, growth stages and a diagram of the plant's effect](docs/field-guide/plate.png)
+![A patch of ripe cindermoss with gold tips and the sand it uncovers](docs/field-guide/plate.png)
 
 ### Connected colonies
 
-Cindermoss, goldfleck lichen and sand crust form continuous patches. Open **Colony** on any of these three pages to see how the edges change with age. Place two of the same species side by side on the same plane. A young neighbor makes a narrow join. Four developed patches fill their shared corner. A diagonal pair stays separate. Lichen also connects across walls and ceilings.
+Sow cindermoss close together and watch the little red tufts grow into a carpet. Sand crust spreads along a wet bank, and goldfleck lichen can cover a cave wall or ceiling. Select **Colony** on any of these three pages to see a whole patch at different ages.
 
-You can walk through the plants and aim at bare ground beside the leaves. Removing a patch opens its neighbors' edges. The mod reads nearby blocks to draw the connections, so existing patches join automatically. Fabric API provides the renderer.
+You can walk through the plants. Aim at the leaves to check their growth or at the bare ground beside them to plant more.
 
 ![Sand crust by water, cindermoss on ash and goldfleck lichen across a rock face](docs/field-guide/colonies.png)
 
