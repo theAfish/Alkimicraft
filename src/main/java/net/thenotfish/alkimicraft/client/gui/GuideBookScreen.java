@@ -14,6 +14,7 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Identifier;
 import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.client.DustWeather;
 import net.thenotfish.alkimicraft.init.ItemInit;
 import net.thenotfish.alkimicraft.items.PlantGuide;
 
@@ -24,6 +25,11 @@ public class GuideBookScreen extends Screen {
     private static final int INK = 0xff493524, GREEN = 0xff235444, RUST = 0xff99411f;
     private static final int PAPER = 0xfffff1cc, LINE = 0xffcbb383, GOLD = 0xffe8b960;
     private static final Map<Item, String> SPECIMENS = Map.ofEntries(
+            Map.entry(ItemInit.EMBERBUD, "emberbud_3"),
+            Map.entry(ItemInit.CINDERMOSS, "cindermoss_3"),
+            Map.entry(ItemInit.PLUMEGRASS, "plumegrass_3"),
+            Map.entry(ItemInit.OCHRE_ROSETTE, "ochre_rosette_3"),
+            Map.entry(ItemInit.FROSTBELL, "frostbell_3"),
             Map.entry(ItemInit.ARTEMISIA_ARENARIA_SEEDS, "artemisia_arenaria_4"),
             Map.entry(ItemInit.SEA_BUCKTHORN_FRUITS, "sea_buckthorn_4"),
             Map.entry(ItemInit.REED_SEEDS, "reed"),
@@ -42,7 +48,11 @@ public class GuideBookScreen extends Screen {
     private final Hand hand;
     private static final int PAGE_SIZE = 10;
     private int first;
-    private int selected = -1;
+    private static final int START = -2, SOIL = -1;
+    private static final Item[] FIRST_STEPS = {
+            ItemInit.EMBERBUD, ItemInit.PLUMEGRASS, Items.SAND, ItemInit.REED_SEEDS
+    };
+    private int selected = START;
     private int x, y, spine, right, page, span;
     private ButtonWidget one, all;
 
@@ -71,7 +81,9 @@ public class GuideBookScreen extends Screen {
         right = x + bookWidth;
         page = spine + 12;
         span = right - 13 - page;
-        addDrawableChild(new Tab(x + 5, y + 7, spine - x - 12, 19, label("soil"), GREEN, b -> select(-1)));
+        int half = (spine - x - 17) / 2;
+        addDrawableChild(new Tab(x + 6, y + 7, half, 19, label("start"), RUST, b -> select(START)));
+        addDrawableChild(new Tab(x + 9 + half, y + 7, half, 19, label("soilTab"), GREEN, b -> select(SOIL)));
         addDrawableChild(new Tab(right - 27, y + 3, 16, 17, Text.literal("×"), RUST, b -> close()));
         for (int i = first; i < Math.min(first + PAGE_SIZE, ItemInit.SEEDS.size()); i++) addDrawableChild(new Entry(i));
         int pages = (ItemInit.SEEDS.size() + PAGE_SIZE - 1) / PAGE_SIZE;
@@ -179,8 +191,37 @@ public class GuideBookScreen extends Screen {
             g.fill(spine - 4, i, spine + 5, i + 3, INK);
             g.fill(spine - 3, i, spine + 4, i + 2, GOLD);
         }
-        if (selected < 0) soilPage(g);
+        if (selected == START) firstRainPage(g);
+        else if (selected == SOIL) soilPage(g);
         else plantPage(g, ItemInit.SEEDS.get(selected));
+    }
+
+    private void firstRainPage(DrawContext g) {
+        int edge = page + span;
+        g.fill(page, y + 11, edge, y + 44, 0xff494247);
+        g.fill(page, y + 27, edge, y + 44, 0xff705453);
+        for (int i = 0; i < span; i += 3) {
+            int end = Math.min(edge, page + i + 3);
+            int ridge = (int) (3 * Math.sin(i * .081) + 2 * Math.sin(i * .15));
+            g.fill(page + i, y + 33 + ridge, end, y + 44, 0xff423939);
+            g.fill(page + i, y + 39 + (int) (3 * Math.cos(i * .08)), end, y + 44, 0xff28272e);
+        }
+        g.drawTexture(AlkimiCraft.id("textures/block/emberbud_3.png"), edge - 50, y + 9, 32, 32, 0, 0, 16, 16, 16, 16);
+        g.drawText(textRenderer, label("chapter").copy().styled(s -> s.withBold(true)), page + 7, y + 19, PAPER, false);
+        for (int i = 0; i < FIRST_STEPS.length; i++) {
+            int top = y + 50 + i * 40;
+            g.fill(page, top + 1, page + 19, top + 21, LINE);
+            g.fill(page + 1, top + 2, page + 18, top + 20, 0xfff4dfad);
+            g.drawItem(FIRST_STEPS[i].getDefaultStack(), page + 2, top + 3);
+            g.drawText(textRenderer, label("rainStep" + i), page + 24, top, GREEN, false);
+            paragraph(g, label("rainMethod" + i), page + 24, top + 12, span - 24, INK);
+        }
+        g.fill(page, y + 207, edge, y + 208, LINE);
+        var note = client.world.getRegistryKey() == AlkimiCraft.WORLD_KEY ? DustWeather.conditions() : label("hint");
+        g.drawText(textRenderer, note, page, y + 212, RUST, false);
+        if (client.world.getRegistryKey() == AlkimiCraft.WORLD_KEY
+                && textRenderer.getWidth(note) + 5 + textRenderer.getWidth("/alkiwind") <= span)
+            g.drawText(textRenderer, "/alkiwind", edge - textRenderer.getWidth("/alkiwind"), y + 212, GREEN, false);
     }
 
     private void soilPage(DrawContext g) {
@@ -250,9 +291,12 @@ public class GuideBookScreen extends Screen {
     }
 
     private int paragraph(DrawContext g, Text text, int left, int top, int maxWidth, int color) {
-        for (var line : textRenderer.wrapLines(text, maxWidth)) {
+        var lines = textRenderer.wrapLines(text, maxWidth);
+        // Narrow windows can wrap a two-line instruction onto a third line.
+        int step = lines.size() > 2 && (selected == START || selected == SOIL) ? 9 : 11;
+        for (var line : lines) {
             g.drawText(textRenderer, line, left, top, color, false);
-            top += 11;
+            top += step;
         }
         return top;
     }

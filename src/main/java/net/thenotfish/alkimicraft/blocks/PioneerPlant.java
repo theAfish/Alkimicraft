@@ -22,7 +22,7 @@ import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.FluidInit;
 
 public final class PioneerPlant extends PlantBlock {
-    public enum Kind { LICHEN, CRUST, GLASSWORT, RESURRECTION }
+    public enum Kind { CRUST, GLASSWORT, RESURRECTION }
     public static final BooleanProperty SPENT = BooleanProperty.of("spent");
     // Only undo soil improvements created by this stand.
     public static final BooleanProperty IMPROVED = BooleanProperty.of("improved");
@@ -47,20 +47,19 @@ public final class PioneerPlant extends PlantBlock {
     }
 
     @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return kind == Kind.CRUST || kind == Kind.LICHEN ? createCuboidShape(0, 0, 0, 16, 1, 16)
+        return kind == Kind.CRUST ? createCuboidShape(0, 0, 0, 16, 1, 16)
                 : createCuboidShape(2, 0, 2, 14, 4 + 3 * state.get(Properties.AGE_3), 14);
     }
 
     @Override protected boolean canPlantOnTop(BlockState soil, BlockView world, BlockPos pos) {
         return switch (kind) {
-            case LICHEN -> soil.isOf(Blocks.COBBLESTONE) || soil.isOf(Blocks.STONE) || soil.isOf(Blocks.GRAVEL);
             case CRUST -> soil.isOf(Blocks.SAND) || soil.isOf(Blocks.GRAVEL) || soil.isOf(BlockInit.SALINE_SAND) || soil.isOf(BlockInit.LOAMY_SAND);
             case GLASSWORT -> soil.isOf(Blocks.SAND) || soil.isOf(BlockInit.SALINE_SAND);
             case RESURRECTION -> soil.isOf(BlockInit.LOAMY_SAND) || soil.isOf(BlockInit.SANDY_LOAM);
         };
     }
 
-    private enum Condition { GROW, BRACKISH, DARK, DRY, BRINE, SALT, SHELTER, ROCK, SUPPORT, FLUSH, READY, ROOTS, EDGE }
+    private enum Condition { GROW, BRACKISH, DARK, DRY, BRINE, SALT, SHELTER, FLUSH, READY, ROOTS, EDGE }
 
     private Condition inspect(World world, BlockPos pos, BlockState soil, int age) {
         boolean fresh = false, brine = false, shelter = false;
@@ -72,10 +71,6 @@ public final class PioneerPlant extends PlantBlock {
             brine |= fluid == FluidInit.TOXIC_SEWAGE_STILL || fluid == FluidInit.TOXIC_SEWAGE_FLOW;
             shelter |= neighbor.isOf(BlockInit.DESERT_POPLAR_LOG)
                     || neighbor.isOf(BlockInit.SEA_BUCKTHORN) && neighbor.get(SeaBuckthorn.AGE) >= 4;
-        }
-        if (kind == Kind.LICHEN) {
-            if (soil.isOf(Blocks.GRAVEL)) return Condition.ROCK;
-            if (FallingBlock.canFallThrough(world.getBlockState(pos.down(2)))) return Condition.SUPPORT;
         }
         if (kind == Kind.GLASSWORT) {
             if (!brine && !soil.isOf(BlockInit.SALINE_SAND)) return Condition.SALT;
@@ -94,7 +89,6 @@ public final class PioneerPlant extends PlantBlock {
         var soil = world.getBlockState(pos.down());
         var result = inspect(world, pos, soil, state.get(Properties.AGE_3));
         if (state.get(Properties.AGE_3) == 3) {
-            if (kind == Kind.LICHEN && result == Condition.ROCK) return Condition.READY;
             if (kind == Kind.GLASSWORT && result == Condition.SALT) return Condition.READY;
             if (result == Condition.GROW) {
                 if (kind == Kind.GLASSWORT) return Condition.FLUSH;
@@ -124,7 +118,7 @@ public final class PioneerPlant extends PlantBlock {
         var soil = world.getBlockState(soilPos);
         int age = state.get(Properties.AGE_3);
         var status = condition(state, world, pos);
-        if (status == Condition.EDGE || status == Condition.ROOTS || status == Condition.SUPPORT) return;
+        if (status == Condition.EDGE || status == Condition.ROOTS) return;
         if (status == Condition.READY || (status == Condition.SHELTER && age == 2)) return;
         if (status == Condition.FLUSH) {
             world.setBlockState(soilPos, Blocks.SAND.getDefaultState());
@@ -149,7 +143,6 @@ public final class PioneerPlant extends PlantBlock {
             world.setBlockState(soilPos, BlockInit.SALINE_SAND.getDefaultState());
         if (age == 2) {
             switch (kind) {
-                case LICHEN -> world.setBlockState(soilPos, Blocks.GRAVEL.getDefaultState());
                 case CRUST -> {
                     if (!soil.isOf(BlockInit.LOAMY_SAND)) {
                         next = next.with(IMPROVED, true);

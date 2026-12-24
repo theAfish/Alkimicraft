@@ -5,7 +5,8 @@
   "version": "1.0.0",
   "entrypoints": {
     "fabric-gametest": [
-      "net.thenotfish.alkimicraft.OasisTests"
+      "net.thenotfish.alkimicraft.OasisTests",
+      "net.thenotfish.alkimicraft.weather.SuccessionTests"
     ],
     "client": [
       "net.thenotfish.alkimicraft.ClientSmokeTest"

@@ -16,6 +16,7 @@ public abstract class DustSkyMixin {
     private float alkimicraft$veilSun(float rain) {
         var world = MinecraftClient.getInstance().world;
         if (world == null || world.getRegistryKey() != AlkimiCraft.WORLD_KEY) return rain;
-        return Math.max(rain, .86f * DustWeather.storm() * DustWeather.exposure());
+        float veil = .52f - .3f * DustWeather.clarity() + .38f * DustWeather.storm() + .4f * DustWeather.rain();
+        return Math.max(rain, Math.min(.95f, veil) * DustWeather.exposure());
     }
 }

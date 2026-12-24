@@ -2,7 +2,7 @@
 
 ![title-en](https://user-images.githubusercontent.com/85424334/160587665-08f871e2-a43c-4adb-8982-5478d1a17d90.png)
 
-Alkimicraft is a Fabric mod for Minecraft Java Edition **1.21.1**. Travel to **The Dry**, a desert dimension where even clean water takes work. Plant reeds to purify sewage, grow artemisia to hold the sand in place, and turn bare rock into soil that can support crops.
+Alkimicraft is a Fabric mod for Minecraft Java Edition **1.21.1**. Travel to **The Dry**, a volcanic wasteland blanketed in charcoal-black ash. Plant reeds to purify sewage, grow artemisia to hold the sand in place, and turn bare rock into soil that can support crops.
 
 ## Getting started
 
@@ -16,23 +16,30 @@ Use **Java 21** with Minecraft **1.21.1**. This preview was tested with Fabric L
 /give @s alkimicraft:the_dry_teleporter
 ```
 
-Right-click the cube in the Overworld to make a **one-way trip** to The Dry. You arrive at the same X and Z coordinates with Slow Falling. The cube turns into the **Dry Field Guide**. The cube has no Survival recipe yet. Operators can switch between dimensions with `/fabric_dimension_test`.
+Right-click the cube in the Overworld to make a **one-way trip** to The Dry. You arrive above a nearby ash surface with Slow Falling. The cube turns into the **Dry Field Guide**. The cube has no Survival recipe yet. Operators can switch between dimensions with `/fabric_dimension_test`.
 
 **Playing an older version?** The [1.18.2 branch](https://github.com/theAfish/Alkimicraft/tree/legacy/1.18.2) is still available. Upgrading a 1.18.2 save is untested. Keep the original save and mod setup intact and only experiment on a copy. Previously generated terrain stays in place, so you may see sharp changes in elevation where old and new chunks meet.
 
 ## Grow your first oasis
 
-Right-click the guide to open **Soil upgrades**. Select a plant on the left to see where it grows and what it does. Use the arrows at the bottom to turn the page. Each guide starts with 10 of each of 15 seed and spore types. Take one or all at once. Anything that won't fit in your inventory stays in the book. To replace a missing guide, use `/give @s alkimicraft:plant_guide`.
+The **First rain** tab opens to *Life in the Ash*. Click a plant on the left to read about it or take seeds. The guide holds ten of each of 20 kinds of seed, spore and cutting. The page button switches between the two lists. The **Soil** tab retains the later soil recipes. Stock belongs to each book and is saved by item ID. If necessary, operators can replace a missing book with `/give @s alkimicraft:plant_guide`.
 
-### Start with sand
+### Life in the Ash
+
+1. Find shelter behind a dune or dig a shallow hollow. Sow **emberbud** on ash. Wind below 30% lets the bud open. A mature plant gives off a little light and halves the wind within five blocks. Sow **cindermoss** on the ash beside it. The mat uncovers sand a little at a time. Near an open emberbud it works twice as fast and sends a daughter colony towards warmth. Lift the mat with an empty hand when its capsules turn gold.
+2. Grow **plumegrass** and **artemisia** together in sunlit sand. The grass needs a breeze. Its mature plumes shelter nearby plants downwind. Cut the stalks by hand for sticks, or leave them standing. With less dark ash and more plant cover the ground gradually cools and retains moisture.
+3. For a pool, dig one block down and grow moss on the exposed ash at the bottom. Lift the mature moss, leaving a sand floor with four solid walls and open sky. A cool, humid spell may bring **soot rain**. Only polluted water collects in these basins. Spread planting around the pit and observe how humidity changes with the wind and time of day.
+4. Sow **reeds** in the polluted water by aiming at the sand below it. Leave two air blocks above. The three-block stand purifies the water at its roots. Nearby **frostbells** can now take root on clean sand or loam. Shelter them under open sky. Pick dew at night or later when a droplet is visible. Use four drops on the floor of a second sand basin to irrigate another site.
+
+### From sand to loam
 
 Plant **artemisia** on sunlit sand. When it matures, the sand becomes loamy sand. Plant a **desert poplar** there. Its roots spread down and out, improving nearby sand one block at a time. Right-click rooted soil with a hoe to remove the roots and keep the loamy sand.
 
 ### Start with rock
 
-Pick a sunny spot near fresh water and turn to the second page of the guide. Right-click a plant with an empty hand to see what it needs.
+Dig through the ash to expose a sunny patch of stone and turn to the first page of the guide. Right-click a plant with an empty hand to see what it needs.
 
-1. Sow **rock lichen spores** on stone or cobblestone with a solid block underneath. Harvest the lichen once the rock turns to gravel.
+1. Sow **goldfleck lichen spores** on any face of stone, cobblestone, sandstone or yardang rock. In The Dry, open sky lets lichen and rosettes grow slowly even before the first rain. Humidity and wind speed up weathering. Fresh water nearby helps them grow faster. In caves, provide light and clean water within two blocks. Harvest spores when the patch matures. Supported rock turns to gravel, while overhangs and ceilings stay intact. Lift the mature lichen and plant an **ochre rosette** on the gravel to turn it into sand. Once clean water is available, sand crust is another option.
 2. Sow **sand crust spores** on gravel or sand. The crust creates loamy sand and can spread to one adjacent block. The new patch won't spread further.
 3. Sow **resurrection grass seeds** on loamy sand. Sunlight and fresh water within two blocks let the seedlings turn green. To get flowers, clear any roots beneath the plant and keep a fruiting sea buckthorn bush or a desert poplar log within two blocks. Once the grass blooms, harvest it and plant **fertile beans** in the sandy loam.
 
@@ -51,18 +58,17 @@ Plant **glasswort** on saline sand. When it turns red, replace nearby sewage wit
 
 ## Exploring The Dry
 
-Fresh water, ice, snow, dirt and improved soils don't generate naturally here. Look for sewage lakes or bring water in a bucket. The Overworld keeps its vanilla soils.
+The field guide is enough to reach the first clean pool. Dig through ash on a flat stretch to expose stone. Goldfleck lichen can colonize exposed stone. It cannot take root on basalt or blackstone.
 
-Follow the blowing sand to see how the wind shapes the terrain.
+New terrain uses one Ash Flats biome. Wind-shaped dunes rise above shallow plains. Basalt mountains have blackstone bands, magma blocks, lava-filled craters and hillside springs. Below the stone roof, caves cut through deepslate and basalt, with lava below Y = -48. No ores, soil, vegetation, sewage or fresh water generate here. Use a new world to avoid abrupt boundaries with old chunks.
 
-- **Barren Desert** has curved dunes with long, gentle windward slopes and steep drops on the sheltered side. Flat stretches of sand separate the ridges. Use `/locate biome alkimicraft:barren_desert`.
-- **Yardang Fields** have long ridges of siltstone and calcareous sandstone. Their broad ends face the wind and their tails taper downwind. Walk through the channels between them to reach scattered hills and occasional mushroom rocks at the edges. Use `/locate biome alkimicraft:wind_erosion_land`.
+### Wind and ash storms
 
-Other biomes include the Gobi, Rocky Desert, Barren Badlands, Desiccated Basin, Salt Flats, Ash Flats, Charred Forest and Shattered Lava Plains. Basalt Caves lie underground.
+Toggle `/alkiwind` in The Dry to compare wind at your feet with open ground at the same elevation. The angle is measured south of east in the direction the ash travels. Wind strengthens at higher elevations. Try standing just east of a two-block-high wall, then walking away from it. The wind samples up to ten blocks upwind and falls to zero under a solid roof. The meter also shows local temperature, relative humidity and rain intensity. These are game readings. Visual previews leave actual weather intact.
 
-### Dust storms
+Each surface patch contributes to a continuous local climate. Shade, sand, moisture, lava, wind, elevation, passing fronts and the day cycle all affect it. Changes persist in the dimension save. Air dries again when vegetation disappears. Precipitation comes from excess moisture as the air cools. The simulation runs near players in loaded terrain and respects `doWeatherCycle`. It leaves biome registry IDs and Overworld weather alone.
 
-A storm builds and fades over 90 to 180 seconds once every 15 minutes of play. Sleeping won't skip it. Head indoors or underground for shelter. Adjust **Weather** volume to control the wind or set **Particles** to **Minimal** to hide blowing sand.
+A storm builds and fades over 90 to 180 seconds once every 15 minutes of play. Sleeping won't skip it. Head indoors or underground for shelter. Adjust **Weather** volume to control the wind or set **Particles** to **Minimal** to hide blowing ash.
 
 Use `/alkidust storm` or `/alkidust clear` to preview the weather. Run `/alkidust auto` to resume the natural cycle. Previews affect only your own view and sound and reset when you leave The Dry.
 
@@ -75,19 +81,18 @@ Set `JAVA_HOME` to your JDK 21 directory. The first build needs internet access 
 | `.\gradlew.bat build` | Compile, run the server GameTests and write JARs to `build/libs/` |
 | `.\gradlew.bat runClient` | Launch the development client with worlds and settings in `run/` |
 | `.\gradlew.bat runGametest` | Run server tests and write results to `build/gametest-results.xml` |
-| `.\gradlew.bat runSmokeClient` | Create a temporary world in `build/smoke-client/`, enter The Dry, test the guide and grow resurrection grass. Requires a graphical environment. |
+| `.\gradlew.bat runSmokeClient` | Create a temporary world in `build/smoke-client/`, enter The Dry, test the guide, grow resurrection grass and play through both sand routes, soot rain and dew collection. Requires a graphical environment. |
 
 The project uses Gradle 9.2.1, Loom 1.14.10 and Yarn 1.21.1+build.3. See [gradle.properties](gradle.properties) for Minecraft, Fabric and mod versions.
 
+- [Original 16-pixel artwork](art/pioneers.mjs) includes the five new species, seeds, cuttings, dew and ash. Regenerate the PNG files with `node art/pioneers.mjs` on Node 22 or later. All textures are included in the mod.
 - [Registration code](src/main/java/net/thenotfish/alkimicraft/init/) covers blocks, items and other game content.
 - [Data files](src/main/resources/data/alkimicraft/) define the dimension, terrain, vegetation, recipes and loot tables.
 - [Tests](src/test/) cover plant growth, soil changes, seed stocks, barrel recipes, inventory limits, packing table persistence, Coppoise data, sewage, reeds, fire and terrain registration. Test entry points are excluded from the release JAR.
 
 ### Terrain generation
 
-This port builds on the [original 1.18.2 commit](https://github.com/theAfish/Alkimicraft/commit/34667ba5b456c704faa97d22f799591287ceb81e). Low-frequency noise in `worldgen/noise/yardang_fields.json` groups yardangs into large fields. `WindLandforms` generates dunes and ridges column by column before caves, lakes and vegetation.
-
-Keep `worldgen/density_function/wind/weight.json` in sync with the outer boundary of the Barren Desert and Yardang Fields in `dimension/the_dry.json`. The weight function smooths the surface along that boundary and preserves cave density at Y ≤ 24.
+This port builds on the [original 1.18.2 commit](https://github.com/theAfish/Alkimicraft/commit/34667ba5b456c704faa97d22f799591287ceb81e). The Dry uses a fixed biome and a dedicated noise router for its caves. The surface pass in `AshLandforms` uses `WindRelief` for the dunes and places volcanoes in seeded, chunk-aligned cells. The older desert biomes remain registered for existing saves.
 
 Some prototypes, including the microscope, are still unfinished.
 

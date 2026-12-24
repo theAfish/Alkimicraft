@@ -1,6 +1,7 @@
 package net.thenotfish.alkimicraft;
 
 import net.minecraft.state.property.Properties;
+import net.thenotfish.alkimicraft.weather.AshWind;
 import net.thenotfish.alkimicraft.blocks.LoamySandBlock;
 import net.thenotfish.alkimicraft.init.StructureInit;
 import net.thenotfish.alkimicraft.blocks.entities.TipiFireEntity;
@@ -38,6 +39,80 @@ public class OasisTests implements FabricGameTest {
             c.assertTrue(state.hasRandomTicks(), "Plant should receive random ticks");
             state.randomTick(w, p, w.random);
         }
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void windCycle(TestContext c) {
+        int peak = 0;
+        float lowest = 1;
+        for (int tick = 0; tick < 18000; tick++) {
+            var weather = AshWind.forecast(tick);
+            float speed = weather.openWind(64);
+            lowest = Math.min(lowest, speed);
+            c.assertTrue(speed > 0 && speed <= weather.openWind(180) && weather.openWind(180) <= 1,
+                    "Wind out of range");
+            if (weather.storm() == 1) peak++;
+        }
+        c.assertTrue(peak > 0 && lowest < .3f, "Missing gale or calm spell");
+        c.assertTrue(AshWind.strength(c.getWorld(), c.getAbsolutePos(BlockPos.ORIGIN)) == 0, "Overworld wind");
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void rockFaces(TestContext c) {
+        var w = c.getWorld();
+        var player = c.createMockPlayer(net.minecraft.world.GameMode.SURVIVAL);
+        var rock = c.getAbsolutePos(new BlockPos(3, 3, 3));
+        w.setBlockState(rock.north().east(), Blocks.WATER.getDefaultState());
+        for (var face : net.minecraft.util.math.Direction.values()) {
+            var p = rock.offset(face);
+            w.setBlockState(rock, BlockInit.SILTSTONE.getDefaultState());
+            if (p.equals(rock.down())) w.setBlockState(p, Blocks.AIR.getDefaultState());
+            else w.setBlockState(rock.down(), Blocks.STONE.getDefaultState());
+            var hit = new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(rock)
+                    .offset(face, .5), face, rock, false);
+            player.setStackInHand(Hand.MAIN_HAND, ItemInit.ROCK_LICHEN_SPORES.getDefaultStack());
+            player.getMainHandStack().useOnBlock(new net.minecraft.item.ItemUsageContext(player, Hand.MAIN_HAND, hit));
+            c.assertTrue(w.getBlockState(p).isOf(BlockInit.ROCK_LICHEN)
+                    && w.getBlockState(p).get(Properties.FACING) == face, "Failed placement " + face);
+            randomTicks(c, p, 3);
+            c.assertTrue(w.getBlockState(p).get(Properties.AGE_3) == 3, "Growth " + face);
+            c.assertTrue(w.getBlockState(rock).isOf(p.equals(rock.down()) ? BlockInit.SILTSTONE : Blocks.GRAVEL),
+                    "Wrong weathering " + face);
+            w.setBlockState(rock, Blocks.AIR.getDefaultState());
+            c.assertTrue(w.isAir(p), "Detached patch " + face);
+        }
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void lichenAfterPurification(TestContext c) {
+        var w = c.getWorld();
+        var p = c.getAbsolutePos(new BlockPos(3, 3, 3));
+        var wall = p.north();
+        var pool = p.south().down(2);
+        w.setBlockState(wall, BlockInit.CALCAREOUS_SANDSTONE.getDefaultState());
+        w.setBlockState(p, BlockInit.ROCK_LICHEN.getDefaultState()
+                .with(Properties.FACING, net.minecraft.util.math.Direction.SOUTH));
+        randomTicks(c, p, 3);
+        c.assertTrue(w.getBlockState(p).get(Properties.AGE_3) == 0, "Dry lichen grew");
+        w.setBlockState(pool.down(), Blocks.SAND.getDefaultState());
+        var reed = BlockInit.BLOCK_REED.getDefaultState();
+        w.setBlockState(pool, reed.with(BlockProperties.fluidLogged, LoggableFluidsEnum.TOXIC_SEWAGE));
+        w.setBlockState(pool.up(), reed);
+        w.setBlockState(pool.up(2), reed);
+        randomTicks(c, p, 3);
+        c.assertTrue(w.getBlockState(p).get(Properties.AGE_3) == 0, "Sewage fed lichen");
+        randomTicks(c, pool.up(2), 1);
+        randomTicks(c, p, 3);
+        c.assertTrue(w.getBlockState(p).get(Properties.AGE_3) == 3, "No growth after purification");
+        c.assertTrue(w.getBlockState(wall).isOf(BlockInit.CALCAREOUS_SANDSTONE), "Overhang collapsed");
+        var drops = net.minecraft.block.Block.getDroppedStacks(w.getBlockState(p), w, p, null);
+        c.assertTrue(drops.stream().filter(stack -> stack.isOf(ItemInit.ROCK_LICHEN_SPORES))
+                .mapToInt(ItemStack::getCount).sum() == 2, "Wrong wall harvest");
+        w.breakBlock(p, true);
+        c.assertTrue(w.isAir(p) && w.getBlockState(wall).isOf(BlockInit.CALCAREOUS_SANDSTONE), "Harvest damaged wall");
+        c.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

@@ -1,6 +1,7 @@
 package net.thenotfish.alkimicraft.blocks;
 
 import net.minecraft.block.*;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.fluid.Fluids;
@@ -13,12 +14,17 @@ import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.EnumProperty;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
+import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.minecraft.world.WorldView;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.FluidInit;
@@ -70,10 +76,60 @@ public class BlockReed extends PlantBlock implements Waterloggable {
         return Defaults.tryDrainFluid(this, world, pos, state);
     }
 
-    public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+    @Override protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player,
+                                           BlockHitResult hit) {
+        if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !player.getMainHandStack().isEmpty())
+            return ActionResult.PASS;
+        if (!world.isClient()) {
+            var root = pos;
+            for (int i = 0; i < 2 && world.getBlockState(root.down()).isOf(this); i++) root = root.down();
+            var base = world.getBlockState(root);
+            if (base.get(WATERLOGGED)) {
+                player.sendMessage(Text.translatable("ashplant.reed.clean"), true);
+            } else if (base.get(FLUIDLOGGED) == LoggableFluidsEnum.TOXIC_SEWAGE) {
+                int height = height(world, root);
+                String key = height == 3 ? "filter" : world.isAir(root.up(height)) ? "grow" : "blocked";
+                player.sendMessage(Text.translatable("ashplant.reed." + key, height), true);
+            }
+        }
+        return ActionResult.success(world.isClient());
+    }
+
+    private int height(World world, BlockPos root) {
+        int height = 1;
+        while (height < 3 && world.getBlockState(root.up(height)).isOf(this)) height++;
+        return height;
+    }
+
+    // A newly planted polluted reed bed grows from its root every 40 seconds.
+    // Other reed beds retain their original random-tick behavior.
+    @Override protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState previous, boolean notify) {
+        super.onBlockAdded(state, world, pos, previous, notify);
+        if (!world.isClient() && world.getRegistryKey() == AlkimiCraft.WORLD_KEY
+                && state.get(FLUIDLOGGED) == LoggableFluidsEnum.TOXIC_SEWAGE)
+            world.scheduleBlockTick(pos, this, 800);
+    }
+
+    @Override public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (!state.canPlaceAt(world, pos)) {
             world.breakBlock(pos, true);
+            return;
         }
+        if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY
+                || state.get(FLUIDLOGGED) != LoggableFluidsEnum.TOXIC_SEWAGE) return;
+        int height = height(world, pos);
+        if (height == 3) {
+            purify(world, pos);
+            return;
+        }
+        if (world.isAir(pos.up(height))) world.setBlockState(pos.up(height), getDefaultState());
+        world.scheduleBlockTick(pos, this, 800);
+    }
+
+    private void purify(ServerWorld world, BlockPos root) {
+        var state = world.getBlockState(root);
+        if (state.isOf(this) && state.get(FLUIDLOGGED) == LoggableFluidsEnum.TOXIC_SEWAGE)
+            world.setBlockState(root, getDefaultState().with(WATERLOGGED, true));
     }
 
     public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
@@ -90,9 +146,7 @@ public class BlockReed extends PlantBlock implements Waterloggable {
                     world.setBlockState(pos, state.with(AGE, j + 1), Block.NO_REDRAW);
                 }
             }else {
-                if (!world.getBlockState(pos.down(i-1)).get(WATERLOGGED)) {
-                    world.setBlockState(pos.down(i - 1), this.getDefaultState().with(WATERLOGGED, true));
-                }
+                purify(world, pos.down(i - 1));
             }
         }
 

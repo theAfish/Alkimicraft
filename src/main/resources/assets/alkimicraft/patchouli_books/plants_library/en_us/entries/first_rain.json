@@ -1,0 +1,16 @@
+{
+  "name": "Life in the Ash",
+  "category": "alkimicraft:field",
+  "icon": "alkimicraft:emberbud",
+  "sortnum": -1,
+  "pages": [
+    {
+      "type": "patchouli:text",
+      "text": "Sow emberbud on sheltered ash. The bud opens below 30% wind.$(br2)Sow cindermoss beside it. The moss follows the warmth and feeds on the ash. When golden capsules appear, lift the mat with an empty hand to uncover sand."
+    },
+    {
+      "type": "patchouli:text",
+      "text": "Dig through the ash. Sow goldfleck lichen on exposed stone. When it crumbles to gravel, harvest the lichen.$(br2)Plant an ochre rosette there to make sand. Open sky is enough in The Dry. Fresh water speeds growth."
+    }
+  ]
+}

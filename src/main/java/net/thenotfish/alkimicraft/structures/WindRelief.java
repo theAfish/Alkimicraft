@@ -1,14 +1,15 @@
 package net.thenotfish.alkimicraft.structures;
 
 import net.minecraft.util.math.MathHelper;
+import net.thenotfish.alkimicraft.weather.AshWind;
 import net.minecraft.util.math.noise.SimplexNoiseSampler;
 import net.minecraft.util.math.random.Random;
 
 /** Sample in world coordinates so that a crest does not depend on chunk borders or generation order. */
 final class WindRelief {
-    // Same prevailing wind as the airborne sand in DustWeather.
-    static final double WIND_X = 1.0 / Math.hypot(1, .28);
-    static final double WIND_Z = .28 * WIND_X;
+    // Same prevailing wind as the airborne ash in DustWeather.
+    static final double WIND_X = Math.cos(AshWind.PREVAILING);
+    static final double WIND_Z = Math.sin(AshWind.PREVAILING);
     private final SimplexNoiseSampler noise;
 
     WindRelief(long seed) {

@@ -58,7 +58,7 @@ public class BlockInit {
     public static Block SEDIMENTARY_ROCK = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "sedimentary_rock"), new Block(AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(1.5F, 6.0F).sounds(BlockSoundGroup.STONE).requiresTool()));
     public static final Block CALCAREOUS_SANDSTONE = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "calcareous_sandstone"), new Block(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(1.8F, 6.0F).sounds(BlockSoundGroup.STONE).requiresTool()));
     public static final Block SILTSTONE = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "siltstone"), new Block(AbstractBlock.Settings.create().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.9F, 4.0F).sounds(BlockSoundGroup.STONE).requiresTool()));
-    public static Block ASH_BLOCK = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "ash_block"), new Block(AbstractBlock.Settings.create().mapColor(MapColor.DIRT_BROWN).strength(0.5F).sounds(BlockSoundGroup.SAND)));
+    public static Block ASH_BLOCK = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "ash_block"), new AshBlock(AbstractBlock.Settings.create().mapColor(MapColor.BLACK).strength(0.5F).sounds(BlockSoundGroup.SAND)));
     public static Block CHARRED_LOG = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID,"charred_log"), createLogBlock(MapColor.BLACK, MapColor.SPRUCE_BROWN));
 
     public static Block SPARSE_GRASS_BLOCK = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "sparse_grass_block"), new SparseGrassBlock(AbstractBlock.Settings.create().mapColor(MapColor.PALE_GREEN).ticksRandomly().strength(0.9F).sounds(BlockSoundGroup.GRAVEL)));
@@ -135,7 +135,12 @@ public class BlockInit {
     public static Block MICROSCOPE = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID,"microscope"), new Microscope(AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(0.2f).sounds(BlockSoundGroup.ANCIENT_DEBRIS).nonOpaque()));
 
     public static final Block SALINE_SAND = Registry.register(Registries.BLOCK, AlkimiCraft.id("saline_sand"), new Block(AbstractBlock.Settings.create().strength(0.6f).sounds(BlockSoundGroup.SAND)));
-    public static final Block ROCK_LICHEN = Registry.register(Registries.BLOCK, AlkimiCraft.id("rock_lichen"), new PioneerPlant(PioneerPlant.Kind.LICHEN));
+    public static final Block EMBERBUD = Registry.register(Registries.BLOCK, AlkimiCraft.id("emberbud"), new AshPioneer(AshPioneer.Kind.EMBERBUD));
+    public static final Block CINDERMOSS = Registry.register(Registries.BLOCK, AlkimiCraft.id("cindermoss"), new AshPioneer(AshPioneer.Kind.CINDERMOSS));
+    public static final Block PLUMEGRASS = Registry.register(Registries.BLOCK, AlkimiCraft.id("plumegrass"), new AshPioneer(AshPioneer.Kind.PLUMEGRASS));
+    public static final Block OCHRE_ROSETTE = Registry.register(Registries.BLOCK, AlkimiCraft.id("ochre_rosette"), new AshPioneer(AshPioneer.Kind.OCHRE_ROSETTE));
+    public static final Block FROSTBELL = Registry.register(Registries.BLOCK, AlkimiCraft.id("frostbell"), new AshPioneer(AshPioneer.Kind.FROSTBELL));
+    public static final Block ROCK_LICHEN = Registry.register(Registries.BLOCK, AlkimiCraft.id("rock_lichen"), new RockLichenBlock());
     public static final Block SAND_CRUST = Registry.register(Registries.BLOCK, AlkimiCraft.id("sand_crust"), new PioneerPlant(PioneerPlant.Kind.CRUST));
     public static final Block GLASSWORT = Registry.register(Registries.BLOCK, AlkimiCraft.id("glasswort"), new PioneerPlant(PioneerPlant.Kind.GLASSWORT));
     public static final Block RESURRECTION_GRASS = Registry.register(Registries.BLOCK, AlkimiCraft.id("resurrection_grass"), new PioneerPlant(PioneerPlant.Kind.RESURRECTION));

@@ -9,6 +9,8 @@ import net.thenotfish.alkimicraft.init.BlockInit;
 public class BlockRenders {
 
     public static void defineRenders() {
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), BlockInit.EMBERBUD, BlockInit.CINDERMOSS,
+                BlockInit.PLUMEGRASS, BlockInit.OCHRE_ROSETTE, BlockInit.FROSTBELL);
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.ROCK_LICHEN, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.SAND_CRUST, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.GLASSWORT, RenderLayer.getCutout());

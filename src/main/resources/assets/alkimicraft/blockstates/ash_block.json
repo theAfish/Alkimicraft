@@ -1,8 +1,9 @@
 {
   "variants": {
-    "": [
+    "cleaned=0": [
       {
-        "model": "alkimicraft:block/ash_block"
+        "model": "alkimicraft:block/ash_block",
+        "y": 0
       },
       {
         "model": "alkimicraft:block/ash_block",
@@ -14,6 +15,252 @@
       },
       {
         "model": "alkimicraft:block/ash_block",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3",
+        "y": 270
+      }
+    ],
+    "cleaned=1": [
+      {
+        "model": "alkimicraft:block/ash_block_clean_1",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_1",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_1",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_1",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_1",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_1",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_1",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_1",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_1",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_1",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_1",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_1",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_1",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_1",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_1",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_1",
+        "y": 270
+      }
+    ],
+    "cleaned=2": [
+      {
+        "model": "alkimicraft:block/ash_block_clean_2",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_2",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_2",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_2",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_2",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_2",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_2",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_2",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_2",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_2",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_2",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_2",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_2",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_2",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_2",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_2",
+        "y": 270
+      }
+    ],
+    "cleaned=3": [
+      {
+        "model": "alkimicraft:block/ash_block_clean_3",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_3",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_3",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_clean_3",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_3",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_3",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_3",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_1_clean_3",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_3",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_3",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_3",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_2_clean_3",
+        "y": 270
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_3",
+        "y": 0
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_3",
+        "y": 90
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_3",
+        "y": 180
+      },
+      {
+        "model": "alkimicraft:block/ash_block_3_clean_3",
         "y": 270
       }
     ]

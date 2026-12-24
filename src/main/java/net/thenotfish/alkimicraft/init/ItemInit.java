@@ -142,6 +142,20 @@ public class ItemInit {
     public static final Item STAR_LAUREL_SEEDS = Registry.register(Registries.ITEM, Identifier.of(AlkimiCraft.MOD_ID, "star_laurel/star_laurel_seeds"), new AliasedBlockItem(BlockInit.STAR_LAUREL_SEEDLING, new Item.Settings()){
         @Override public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {tooltip.add( Text.translatable("star_laurel_seeds.tooltips").formatted(Formatting.GREEN));}});
 
+    private static Item pioneerSeed(String id, net.minecraft.block.Block plant) {
+        return Registry.register(Registries.ITEM, AlkimiCraft.id(id), new AliasedBlockItem(plant, new Item.Settings()) {
+            @Override public void appendTooltip(ItemStack stack, TooltipContext ctx, List<Text> lines, TooltipType type) {
+                lines.add(Text.translatable("guide.alkimicraft." + id + ".soil").formatted(Formatting.GREEN));
+            }
+        });
+    }
+
+    public static final Item EMBERBUD = pioneerSeed("emberbud", BlockInit.EMBERBUD);
+    public static final Item CINDERMOSS = pioneerSeed("cindermoss", BlockInit.CINDERMOSS);
+    public static final Item PLUMEGRASS = pioneerSeed("plumegrass", BlockInit.PLUMEGRASS);
+    public static final Item OCHRE_ROSETTE = pioneerSeed("ochre_rosette", BlockInit.OCHRE_ROSETTE);
+    public static final Item FROSTBELL = pioneerSeed("frostbell", BlockInit.FROSTBELL);
+    public static final Item DEWDROP = Registry.register(Registries.ITEM, AlkimiCraft.id("dewdrop"), new Dewdrop());
     public static final Item ROCK_LICHEN_SPORES = Registry.register(Registries.ITEM, AlkimiCraft.id("rock_lichen"), new AliasedBlockItem(BlockInit.ROCK_LICHEN, new Item.Settings()));
     public static final Item SAND_CRUST_SPORES = Registry.register(Registries.ITEM, AlkimiCraft.id("sand_crust"), new AliasedBlockItem(BlockInit.SAND_CRUST, new Item.Settings()));
     public static final Item GLASSWORT_SEEDS = Registry.register(Registries.ITEM, AlkimiCraft.id("glasswort"), new AliasedBlockItem(BlockInit.GLASSWORT, new Item.Settings()));
@@ -149,17 +163,12 @@ public class ItemInit {
     public static final Item SALINE_SAND = Registry.register(Registries.ITEM, AlkimiCraft.id("saline_sand"), new BlockItem(BlockInit.SALINE_SAND, new Item.Settings()));
 
     public static final java.util.List<Item> SEEDS = java.util.List.of(
-            ARTEMISIA_ARENARIA_SEEDS,
-            SEA_BUCKTHORN_FRUITS,
-            REED_SEEDS,
-            DESERT_POPLAR_SEEDS,
-            PENCIL_PLANT_SEEDS,
-            FERTILE_BEANS_SEEDS,
-            JUJUBE,
-            COPPER_ELSHOLTZIA_SEEDS,
-            GRASS_SEEDS,
-            STAR_LAUREL_SEEDS,
-            IRON_ROOT_GRASS_SEED, ROCK_LICHEN_SPORES, SAND_CRUST_SPORES, GLASSWORT_SEEDS, RESURRECTION_GRASS_SEEDS);
+            // Ash, first rain and the two paths to sand.
+            EMBERBUD, CINDERMOSS, PLUMEGRASS, ARTEMISIA_ARENARIA_SEEDS, REED_SEEDS,
+            ROCK_LICHEN_SPORES, OCHRE_ROSETTE, SAND_CRUST_SPORES, SEA_BUCKTHORN_FRUITS, DESERT_POPLAR_SEEDS,
+            // Established oases. Stock is keyed by item ID, never the page position.
+            FROSTBELL, GLASSWORT_SEEDS, FERTILE_BEANS_SEEDS, GRASS_SEEDS, RESURRECTION_GRASS_SEEDS,
+            PENCIL_PLANT_SEEDS, JUJUBE, COPPER_ELSHOLTZIA_SEEDS, STAR_LAUREL_SEEDS, IRON_ROOT_GRASS_SEED);
 
     public static void init(){
         addFuel();

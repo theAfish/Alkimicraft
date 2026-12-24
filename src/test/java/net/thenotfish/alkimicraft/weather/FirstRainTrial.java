@@ -1,0 +1,278 @@
+package net.thenotfish.alkimicraft.weather;
+
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.block.Blocks;
+import net.minecraft.fluid.Fluids;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ItemUsageContext;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
+import net.minecraft.world.Heightmap;
+import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.FluidInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
+import net.thenotfish.alkimicraft.items.PlantGuide;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/** Isolated integrated world only. Dig in generated ash and take all propagules
+ * from a single unmodified book. Sprint real server ticks, never inject water,
+ * force a shower, or advance a plant by hand. */
+public final class FirstRainTrial {
+    private static final Logger LOG = LoggerFactory.getLogger("FirstRainTrial");
+    private final List<BlockPos> patch = new ArrayList<>();
+    private final List<BlockPos> bells = new ArrayList<>();
+    private ServerPlayerEntity player;
+    private BlockPos center, pit, bud, rockBed;
+    private boolean stoneRouteComplete;
+    private long start;
+    private int stage;
+    private volatile String frame;
+
+    public String frame() { return frame; }
+
+    private static void check(boolean ok, String failure) {
+        if (!ok) throw new AssertionError(failure);
+    }
+
+    private static BlockHitResult hit(BlockPos p) {
+        return new BlockHitResult(Vec3d.ofBottomCenter(p), Direction.UP, p.down(), false);
+    }
+
+    private void sow(Item type, BlockPos p) {
+        var inventory = player.getInventory();
+        player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        new PlantGuide.Take(true, ItemInit.SEEDS.indexOf(type), false).apply(player);
+        int slot = inventory.getSlotWithStack(type.getDefaultStack());
+        check(slot >= 0, "Book did not supply " + type);
+        player.setStackInHand(Hand.MAIN_HAND, inventory.removeStack(slot, 1));
+        var item = player.getMainHandStack();
+        item.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit(p)));
+        check(item.isEmpty(), "Failed to sow " + type + " at " + p + " on " + player.getWorld().getBlockState(p.down()));
+    }
+
+    private static int surface(ServerWorld world, int x, int z) {
+        world.getChunk(x >> 4, z >> 4);
+        return world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z);
+    }
+
+    private static BlockPos findSite(ServerWorld world, BlockPos earlierPlot) {
+        // The second smoke seed samples an off-grid site in negative coordinates.
+        int offset = world.getSeed() == 1066L ? 0 : -6;
+        for (int k = 0; k < 32; k++) {
+            int x = offset + (k % 2 == 0 ? k : -k - 1) * 8;
+            if (Math.abs(x - earlierPlot.getX()) < 64 && Math.abs(offset - earlierPlot.getZ()) < 64) continue;
+            int y = surface(world, x, offset);
+            if (y < 63 || y > 78) continue;
+            boolean usable = true;
+            for (int i = -3; i <= 4; i++) {
+                for (int j = offset - 5; j <= offset + 4; j++) {
+                    int height = surface(world, x + i, j);
+                    if (height < y - 1 || height > y + 2
+                            || !world.getBlockState(new BlockPos(x + i, height - 1, j)).isOf(BlockInit.ASH_BLOCK))
+                        usable = false;
+                }
+            }
+            var floor = new BlockPos(x + 4, y - 2, offset + 3);
+            while (world.getBlockState(floor).isOf(BlockInit.ASH_BLOCK)) floor = floor.down();
+            if (usable && world.getBlockState(floor).isOf(Blocks.STONE)
+                    && world.getBlockState(floor.down()).isFullCube(world, floor.down())
+                    && world.getBlockState(new BlockPos(x, y - 3, offset)).isOf(BlockInit.ASH_BLOCK))
+                return new BlockPos(x, y - 1, offset);
+        }
+        throw new AssertionError("No ash outcrop for the trial");
+    }
+
+    public void begin(ServerPlayerEntity entrant, BlockPos earlierPlot) {
+        var world = entrant.getServerWorld();
+        check(world.getRegistryKey() == AlkimiCraft.WORLD_KEY, "Wrong dimension");
+        world.getGameRules().get(GameRules.RANDOM_TICK_SPEED).set(3, world.getServer());
+        center = findSite(world, earlierPlot);
+        pit = center.down();
+        bud = center.west(2);
+        // Level a shallow hollow. The undisturbed western bank provides shelter.
+        for (int i = -2; i <= 4; i++) {
+            for (int j = -5; j <= 4; j++) {
+                var pos = center.add(i, 0, j);
+                for (int y = surface(world, pos.getX(), pos.getZ()) - 1; y >= center.getY(); y--) {
+                    var target = pos.withY(y);
+                    check(world.getBlockState(target).isOf(BlockInit.ASH_BLOCK), "Not ash");
+                    world.breakBlock(target, false);
+                }
+            }
+        }
+        world.breakBlock(pit, false);
+        player = entrant;
+        player.teleport(world, center.getX() + 2.7, center.getY(), center.getZ() - 2.5, java.util.Set.of(), 44, 24);
+        player.changeGameMode(GameMode.SURVIVAL);
+        player.getInventory().clear();
+        player.setStackInHand(Hand.OFF_HAND, ItemInit.PLANT_GUIDE.getDefaultStack());
+        // Independent mineral route outside both the pool and the bud's shelter.
+        rockBed = center.add(4, 0, 3);
+        while (world.getBlockState(rockBed.down()).isOf(BlockInit.ASH_BLOCK)) {
+            rockBed = rockBed.down();
+            world.breakBlock(rockBed, false);
+        }
+        check(world.getBlockState(rockBed.down()).isOf(Blocks.STONE), "Missing exposed stone");
+        sow(ItemInit.ROCK_LICHEN_SPORES, rockBed);
+        sow(ItemInit.EMBERBUD, bud);
+        sow(ItemInit.CINDERMOSS, pit);
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                if (i == 0 && j == 0) continue;
+                var pos = center.add(i, 0, j);
+                sow(ItemInit.CINDERMOSS, pos);
+                patch.add(pos);
+            }
+        }
+        check(!DryClimate.basin(world, pit), "Moss was mistaken for a basin");
+        start = world.getTime();
+        LOG.info("DRY_START {} at {} wind {} climate {}", center, start, AshWind.strength(world, bud),
+                DryClimate.get(world).report(world, center));
+        world.getServer().getTickManager().startSprint(60000);
+    }
+
+    private void capture(ServerWorld world, String name) {
+        world.getServer().getTickManager().stopSprinting();
+        if (name.equals("second-pool"))
+            player.teleport(world, center.getX() + 1.5, center.getY(), center.getZ() - 1.85, java.util.Set.of(), 0, 34);
+        if (name.equals("first-rain"))
+            player.teleport(world, center.getX() + 1.8, center.getY(), center.getZ() - .85, java.util.Set.of(), 45, 45);
+        if (name.equals("first-water") || name.equals("first-dew"))
+            player.teleport(world, center.getX() + 2.7, center.getY(), center.getZ() - 2.5, java.util.Set.of(), 42, 18);
+        LOG.info("Field observation {} at {} s, {}", name, (world.getTime() - start) / 20,
+                DryClimate.get(world).report(world, center));
+        frame = name;
+    }
+
+    private void lift(ServerWorld world, BlockPos p) {
+        player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+        world.getBlockState(p).onUse(world, player, new BlockHitResult(Vec3d.ofCenter(p), Direction.UP, p, false));
+        check(world.isAir(p) && world.getBlockState(p.down()).isOf(Blocks.SAND), "Moss did not yield sand");
+    }
+
+    public void resume() {
+        var world = player.getServerWorld();
+        if (stage == 1) {
+            lift(world, pit);
+            check(DryClimate.basin(world, pit), "Prepared sand basin rejected");
+            world.setBlockState(pit.up(3), Blocks.GLASS.getDefaultState());
+            check(!DryClimate.basin(world, pit), "Glass roof let rain through");
+            world.removeBlock(pit.up(3), false);
+            check(DryClimate.basin(world, pit), "Removing the roof did not reopen the basin");
+            for (var p : patch) {
+                lift(world, p);
+                sow(ItemInit.PLUMEGRASS, p);
+            }
+        } else if (stage == 2) {
+            check(world.getFluidState(pit).isOf(FluidInit.TOXIC_SEWAGE_STILL), "Polluted water vanished");
+            sow(ItemInit.REED_SEEDS, pit);
+            check(world.getFluidState(pit).isOf(FluidInit.TOXIC_SEWAGE_STILL), "Reed purified too early");
+        } else if (stage == 3) {
+            for (var dir : Direction.Type.HORIZONTAL) {
+                var p = center.offset(dir);
+                check(world.getBlockState(p).isOf(BlockInit.PLUMEGRASS), "Missing grass on the bank");
+                world.breakBlock(p, false, player);
+                sow(ItemInit.FROSTBELL, p);
+                bells.add(p);
+            }
+        } else if (stage == 4) {
+            for (var p : bells) {
+                if (player.getMainHandStack().isOf(ItemInit.DEWDROP))
+                    player.getInventory().selectedSlot = (player.getInventory().selectedSlot + 1) % 9;
+                player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+                world.getBlockState(p).onUse(world, player,
+                        new BlockHitResult(Vec3d.ofCenter(p), Direction.UP, p, false));
+                check(world.getBlockState(p).get(Properties.AGE_3) == 1, "Bell did not reset");
+            }
+            var inventory = player.getInventory();
+            int slot = inventory.getSlotWithStack(ItemInit.DEWDROP.getDefaultStack());
+            check(slot >= 0 && inventory.getStack(slot).getCount() == 4, "Four bells did not yield four drops");
+            // Move a patch of sand to the bottom of a second pit.
+            var second = pit.east(2);
+            var sand = pit.add(-1, 0, 1);
+            check(world.getBlockState(sand).isOf(Blocks.SAND), "No sand to carry");
+            world.breakBlock(sand.up(), false);
+            world.breakBlock(sand, false);
+            world.breakBlock(second.up(), false);
+            var spoil = world.getBlockState(second).getBlock().getDefaultState();
+            world.breakBlock(second, false);
+            world.setBlockState(sand, spoil);
+            world.setBlockState(second.down(), Blocks.SAND.getDefaultState());
+            check(DryClimate.basin(world, second), "Bad second pool");
+            player.setStackInHand(Hand.MAIN_HAND, inventory.removeStack(slot, 3));
+            player.getMainHandStack().useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit(second)));
+            check(world.isAir(second) && player.getMainHandStack().getCount() == 3, "Partial stack irrigated or lost");
+            inventory.getStack(slot).increment(player.getMainHandStack().getCount());
+            player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            player.setStackInHand(Hand.MAIN_HAND, inventory.removeStack(slot, 4));
+            player.getMainHandStack().useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit(second)));
+            check(player.getMainHandStack().isEmpty() && world.getFluidState(second).isOf(Fluids.WATER),
+                    "Four drops failed to irrigate the second pool");
+            LOG.info("FROSTBELL_PASS: collected dew and irrigated a new pool");
+            stage++;
+            capture(world, "second-pool");
+            return;
+        }
+        frame = null;
+        world.getServer().getTickManager().startSprint(60000);
+    }
+
+    public void tick(ServerWorld world) {
+        if (player == null || player.getServerWorld() != world || frame != null || stage == 5) return;
+        long elapsed = world.getTime() - start;
+        if (elapsed % 20 != 0) return;
+        var climate = DryClimate.get(world);
+        if (elapsed % 2400 == 0)
+            LOG.info("Field {} s, {}, pit {}, bud {}", elapsed / 20, climate.report(world, center),
+                    world.getBlockState(pit), world.getBlockState(bud));
+        check(elapsed < 59000, "Opening trial stalled at stage " + stage);
+        if (!stoneRouteComplete) {
+            if (world.getBlockState(rockBed.down()).isOf(Blocks.GRAVEL)
+                    && world.getBlockState(rockBed).isOf(BlockInit.ROCK_LICHEN)) {
+                LOG.info("Exposed stone became gravel at {} s", elapsed / 20);
+                world.breakBlock(rockBed, false, player);
+                sow(ItemInit.OCHRE_ROSETTE, rockBed);
+            }
+            if (world.getBlockState(rockBed.down()).isOf(Blocks.SAND)) {
+                check(world.getBlockState(rockBed).isOf(BlockInit.OCHRE_ROSETTE), "No flowering rosette");
+                check(world.getBlockState(rockBed).get(Properties.AGE_3) == 3, "Immature rosette changed gravel");
+                stoneRouteComplete = true;
+                LOG.info("DRY_ROCK_PASS: exposed stone to gravel to sand at {} s", elapsed / 20);
+            }
+        }
+        if (stage == 0 && world.getBlockState(bud).get(Properties.AGE_3) == 3
+                && world.getBlockState(pit.down()).isOf(Blocks.SAND)
+                && patch.stream().allMatch(p -> world.getBlockState(p.down()).isOf(Blocks.SAND))) {
+            check(AshWind.emberScore(world, center) >= 30, "No windbreak across chunk border");
+            stage = 1;
+            capture(world, "first-moss");
+        } else if (stage == 1 && world.getFluidState(pit).isOf(FluidInit.TOXIC_SEWAGE_STILL)) {
+            var saved = climate.writeNbt(new NbtCompound(), world.getRegistryManager());
+            var restored = DryClimate.read(saved, world.getRegistryManager());
+            check(restored.sample(center).equals(climate.sample(center)), "Climate persistence mismatch");
+            stage = 2;
+            capture(world, "first-rain");
+        } else if (stage == 2 && world.getFluidState(pit).isOf(Fluids.WATER)) {
+            check(world.getBlockState(pit.up(2)).isOf(BlockInit.BLOCK_REED), "Purified before three reeds");
+            stage = 3;
+            capture(world, "first-water");
+            LOG.info("FIRST_RAIN_PASS: guide-only survival at {}, {} s", center, elapsed / 20);
+        } else if (stage == 3 && stoneRouteComplete && bells.stream().allMatch(p -> world.getBlockState(p).get(Properties.AGE_3) == 3)) {
+            stage = 4;
+            capture(world, "first-dew");
+        }
+    }
+}

@@ -33,6 +33,7 @@ public class AlkimiCraft implements ModInitializer {
         BlockInit.init();
         ItemInit.init();
         net.thenotfish.alkimicraft.items.PlantGuide.init();
+        net.thenotfish.alkimicraft.weather.DryClimate.init();
         BlockEntityInit.init();
         RecipeInit.init();
         EntityInit.init();
@@ -64,9 +65,30 @@ public class AlkimiCraft implements ModInitializer {
 
     public static boolean teleport(ServerPlayerEntity player, ServerWorld target) {
         if (target == null) return false;
+        double x = player.getX(), z = player.getZ();
+        if (target.getRegistryKey() == WORLD_KEY) {
+            // Keep the original destination on ash. Search outward if it crosses a vent or ridge.
+            boolean found = false;
+            for (int r = 0; r <= 192 && !found; r += 24) {
+                for (var direction : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+                    int bx = player.getBlockX() + r * direction.getOffsetX();
+                    int bz = player.getBlockZ() + r * direction.getOffsetZ();
+                    if (!target.getWorldBorder().contains(new net.minecraft.util.math.BlockPos(bx, 0, bz))) continue;
+                    target.getChunk(bx >> 4, bz >> 4);
+                    var ground = target.getTopPosition(Heightmap.Type.WORLD_SURFACE,
+                            new net.minecraft.util.math.BlockPos(bx, 0, bz)).down();
+                    if (!target.getBlockState(ground).isOf(BlockInit.ASH_BLOCK)) continue;
+                    x = bx + .5;
+                    z = bz + .5;
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) return false;
+        }
         double y = Math.max(150, target.getTopY(Heightmap.Type.MOTION_BLOCKING,
-                player.getBlockX(), player.getBlockZ()) + 2);
-        if (!player.teleport(target, player.getX(), y, player.getZ(), Set.of(),
+                (int) Math.floor(x), (int) Math.floor(z)) + 2);
+        if (!player.teleport(target, x, y, z, Set.of(),
                 player.getYaw(), player.getPitch())) return false;
         player.fallDistance = 0;
         player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOW_FALLING, 500));

@@ -1,6 +1,8 @@
 package net.thenotfish.alkimicraft.mixin;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.block.enums.CameraSubmersionType;
 import net.minecraft.client.render.BackgroundRenderer;
 import net.minecraft.client.render.Camera;
@@ -16,6 +18,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BackgroundRenderer.class)
 public abstract class DustFogMixin {
+    @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/util/CubicSampler;sampleColor(Lnet/minecraft/util/math/Vec3d;Lnet/minecraft/util/CubicSampler$RgbFetcher;)Lnet/minecraft/util/math/Vec3d;"))
+    private static Vec3d alkimicraft$air(Vec3d fog) {
+        return DustWeather.tint(fog, true);
+    }
+
     @Inject(method = "applyFog", at = @At("TAIL"))
     private static void alkimicraft$dust(Camera camera, BackgroundRenderer.FogType type, float distance,
                                          boolean thick, float delta, CallbackInfo ci) {
@@ -34,7 +42,8 @@ public abstract class DustFogMixin {
             return;
         }
         float start = RenderSystem.getShaderFogStart();
-        float haze = Math.min(122, end * .98f);
+        float haze = Math.min(122 + 52 * DustWeather.clarity(), end * .98f);
+        haze = MathHelper.lerp(DustWeather.rain(), haze, Math.min(haze, 60));
         float visibility = MathHelper.lerp(storm, haze, Math.min(haze, 23));
         float near = MathHelper.lerp(storm, Math.min(24, haze * .32f), 1.5f);
         RenderSystem.setShaderFogStart(MathHelper.lerp(exposure, start, Math.min(start, near)));

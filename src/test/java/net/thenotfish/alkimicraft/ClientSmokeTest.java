@@ -1,7 +1,13 @@
 package net.thenotfish.alkimicraft;
 
 import net.minecraft.util.Hand;
+import net.thenotfish.alkimicraft.weather.AshWind;
+import net.thenotfish.alkimicraft.weather.FirstRainTrial;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.state.property.Properties;
+import net.thenotfish.alkimicraft.blocks.AshBlock;
 import net.minecraft.util.math.BlockPos;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
@@ -15,8 +21,6 @@ import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
@@ -30,22 +34,26 @@ import org.slf4j.LoggerFactory;
 /** Opt-in integration test. Uses only the isolated Loom smoke-client run directory. */
 public class ClientSmokeTest implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ClientSmokeTest.class);
+    private final FirstRainTrial trial = new FirstRainTrial();
     private int phase;
     private int ticks;
     private int opened;
+    private String captured;
     private volatile boolean terrainVerified;
     private int dustStart;
     private volatile BlockPos plot;
+    private static volatile BlockPos crater;
 
     @Override
     public void onInitializeClient() {
         if (Boolean.getBoolean("alkimicraft.smokeTest")) {
+            ServerTickEvents.END_WORLD_TICK.register(trial::tick);
             ClientTickEvents.END_CLIENT_TICK.register(this::tick);
         }
     }
 
     private void tick(MinecraftClient client) {
-        if (++ticks > 2400) throw new AssertionError("Client smoke test timed out at phase " + phase);
+        if (++ticks > 5400) throw new AssertionError("Client smoke test timed out at phase " + phase);
         if (phase == 0 && client.isFinishedLoading() && client.getOverlay() == null
                 && client.currentScreen instanceof TitleScreen) {
             phase++;
@@ -72,6 +80,7 @@ public class ClientSmokeTest implements ClientModInitializer {
                 ItemInit.THE_DRY_TELEPORTER.use(player.getWorld(), player, Hand.MAIN_HAND);
                 if (dry == null || player.getWorld() != dry) throw new AssertionError("Cannot enter The Dry");
                 checkTerrain(dry);
+                checkWind(dry);
                 var site = player.getBlockPos();
                 int surface = dry.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, site.getX(), site.getZ());
                 player.getAbilities().flying = true;
@@ -91,10 +100,14 @@ public class ClientSmokeTest implements ClientModInitializer {
             int elapsed = ticks - dustStart;
             if (elapsed == 75 || elapsed == 155) {
                 boolean storm = elapsed == 155;
-                require(net.thenotfish.alkimicraft.client.DustWeather.exposure() > .9f, "Camera not outdoors");
+                var forecast = AshWind.forecast(client.world.getTime());
+                float expected = AshWind.exposure(client.world, client.gameRenderer.getCamera().getBlockPos(), forecast);
+                require(Math.abs(net.thenotfish.alkimicraft.client.DustWeather.exposure() - expected) < .12f,
+                        "Camera wind differs from local terrain");
                 require(net.thenotfish.alkimicraft.client.DustWeather.storm() == (storm ? 1f : 0f), "Dust preview failed");
                 net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                         storm ? "storm.png" : "haze.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+                client.options.hudHidden = storm;
                 preview(client, storm ? "auto" : "storm");
             }
             if (elapsed < 175) return;
@@ -139,7 +152,13 @@ public class ClientSmokeTest implements ClientModInitializer {
             server.execute(() -> {
                 var player = server.getPlayerManager().getPlayer(uuid);
                 var world = server.getWorld(AlkimiCraft.WORLD_KEY);
-                var p = player.getBlockPos().south(3).down();
+                // Keep the wall and its exposed faces clear of nearby cliffs, including
+                // when a new spawn lands at the foot of a basalt ridge.
+                var anchor = player.getBlockPos().south(3).down();
+                int y = anchor.getY();
+                for (var column : BlockPos.iterate(anchor.add(-3, 0, -2), anchor.add(3, 0, 2)))
+                    y = Math.max(y, world.getTopY(Heightmap.Type.WORLD_SURFACE, column.getX(), column.getZ()) + 1);
+                var p = anchor.withY(y);
                 player.teleport(world, p.getX() + .5, p.getY() + 1, p.getZ() - 2.5, java.util.Set.of(), 0, 32);
                 for (var floor : BlockPos.iterate(p.add(-3,-2,-2), p.add(3,-1,2))) {
                     world.setBlockState(floor, BlockInit.LOAMY_SAND.getDefaultState());
@@ -176,8 +195,150 @@ public class ClientSmokeTest implements ClientModInitializer {
             LOGGER.info("Resurrection grass bloomed in The Dry from seed using vanilla random ticks");
             net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
                     "bloom.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+            phase++;
+            client.options.hudHidden = true;
+            var server = client.getServer();
+            var uuid = client.player.getUuid();
+            server.execute(() -> {
+                var player = server.getPlayerManager().getPlayer(uuid);
+                var world = server.getWorld(AlkimiCraft.WORLD_KEY);
+                var wall = plot.south(2);
+                player.teleport(world, plot.getX() + .5, plot.getY(), plot.getZ() - 2.5,
+                        java.util.Set.of(), 0, -9);
+                for (int x = -3; x <= 3; x++) {
+                    for (int y = 0; y <= 3; y++) {
+                        world.setBlockState(wall.add(x,y,0), BlockInit.SILTSTONE.getDefaultState());
+                    }
+                    world.setBlockState(wall.add(x,3,-1), BlockInit.CALCAREOUS_SANDSTONE.getDefaultState());
+                    world.setBlockState(wall.add(x,3,-2), BlockInit.CALCAREOUS_SANDSTONE.getDefaultState());
+                }
+                world.setBlockState(wall.add(0,2,0), Blocks.SEA_LANTERN.getDefaultState());
+                world.setBlockState(wall.add(0,1,-1), Blocks.GLASS.getDefaultState());
+                world.setBlockState(wall.add(0,1,1), Blocks.STONE.getDefaultState());
+                world.setBlockState(wall.add(0,1,0), Blocks.WATER.getDefaultState());
+                for (int x : new int[]{-2,-1,1,2}) {
+                    for (var face : java.util.List.of(net.minecraft.util.math.Direction.NORTH,
+                            net.minecraft.util.math.Direction.DOWN)) {
+                        var rock = face == net.minecraft.util.math.Direction.NORTH ? wall.add(x,1,0) : wall.add(x,3,-2);
+                        var hit = new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofCenter(rock)
+                                .offset(face, .5), face, rock, false);
+                        player.setStackInHand(Hand.MAIN_HAND, ItemInit.ROCK_LICHEN_SPORES.getDefaultStack());
+                        player.getMainHandStack().useOnBlock(new net.minecraft.item.ItemUsageContext(player, Hand.MAIN_HAND, hit));
+                        require(world.getBlockState(rock.offset(face)).isOf(BlockInit.ROCK_LICHEN), "Spore failed " + face);
+                    }
+                }
+                player.setStackInHand(Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
+            });
+        } else if (phase == 8) {
+            for (int x : new int[]{-2,-1,1,2}) {
+                for (var p : java.util.List.of(plot.add(x,1,1), plot.add(x,2,0))) {
+                    var state = client.world.getBlockState(p);
+                    if (!state.isOf(BlockInit.ROCK_LICHEN) || state.get(net.minecraft.state.property.Properties.AGE_3) < 3) return;
+                }
+            }
+            opened = ticks;
+            phase++;
+        } else if (phase == 9 && ticks - opened > 15) {
+            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
+                    "lichen.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+            opened = ticks;
+            phase++;
+            preview(client, "clear");
+            var server = client.getServer();
+            var uuid = client.player.getUuid();
+            server.execute(() -> {
+                var player = server.getPlayerManager().getPlayer(uuid);
+                var world = server.getWorld(AlkimiCraft.WORLD_KEY);
+                player.teleport(world, crater.getX() + .5, crater.getY() + 19, crater.getZ() - 8.5,
+                        java.util.Set.of(), 0, 59);
+            });
+        } else if (phase == 10 && ticks - opened > 90) {
+            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
+                    "crater.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+            preview(client, "auto");
+            var server = client.getServer();
+            var uuid = client.player.getUuid();
+            server.execute(() -> trial.begin(server.getPlayerManager().getPlayer(uuid), plot));
+            phase++;
+        } else if (phase == 11 && trial.frame() != null && !trial.frame().equals(captured)) {
+            opened = ticks;
+            phase++;
+        } else if (phase == 12 && ticks - opened > 45) {
+            String name = trial.frame();
+            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
+                    name + ".png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+            if (name.equals("second-pool")) {
+                preview(client, "clear");
+                var server = client.getServer();
+                var uuid = client.player.getUuid();
+                server.execute(() -> showSpecimens(server.getPlayerManager().getPlayer(uuid)));
+                opened = ticks;
+                phase++;
+            } else {
+                captured = name;
+                client.getServer().execute(trial::resume);
+                phase = 11;
+            }
+        } else if (phase == 13 && ticks - opened > 75) {
+            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
+                    "pioneer-garden.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
             finish(client);
         }
+    }
+
+    /** A separate creative display for texture review, after the survival checks. */
+    private static void showSpecimens(net.minecraft.server.network.ServerPlayerEntity player) {
+        var w = player.getServerWorld();
+        player.changeGameMode(GameMode.CREATIVE);
+        w.getServer().getOverworld().setTimeOfDay(5100);
+        var start = crater.north(70);
+        for (int i = 0; i < 75; i++) {
+            start = start.north();
+            w.getChunk(start);
+            int y = w.getTopY(Heightmap.Type.WORLD_SURFACE, start.getX(), start.getZ());
+            start = start.withY(y);
+            if (w.getBlockState(start.down()).isOf(BlockInit.ASH_BLOCK) && y < 80) break;
+        }
+        var origin = start.north(5);
+        for (int i = -5; i <= 5; i++) {
+            for (int k = -4; k <= 4; k++) {
+                var p = origin.add(i, 0, k);
+                w.getChunk(p);
+                int top = w.getTopY(Heightmap.Type.WORLD_SURFACE, p.getX(), p.getZ());
+                for (int y = top - 1; y >= p.getY(); y--) w.removeBlock(p.withY(y), false);
+                for (int y = Math.min(top, p.getY() - 2); y < p.getY(); y++)
+                    w.setBlockState(p.withY(y), BlockInit.ASH_BLOCK.getDefaultState());
+                if (i * i + k * k < 8 && i <= 1) w.setBlockState(p.down(), Blocks.SAND.getDefaultState());
+            }
+        }
+        for (var p : new BlockPos[]{origin.west(), origin.west().south(), origin.west(2).south()})
+            w.setBlockState(p.down(), Blocks.WATER.getDefaultState());
+        specimen(w, origin.east(2), BlockInit.EMBERBUD, 3);
+        specimen(w, origin.east(3).south(2), BlockInit.EMBERBUD, 2);
+        specimen(w, origin.east(), BlockInit.CINDERMOSS, 3);
+        specimen(w, origin.east().north(), BlockInit.CINDERMOSS, 3);
+        var partly = origin.east(2).north();
+        w.setBlockState(partly.down(), BlockInit.ASH_BLOCK.getDefaultState().with(AshBlock.CLEANED, 2));
+        specimen(w, partly, BlockInit.CINDERMOSS, 2);
+        specimen(w, origin.east(3), BlockInit.CINDERMOSS, 1);
+        specimen(w, origin.south().east(), BlockInit.PLUMEGRASS, 3);
+        specimen(w, origin.south(2), BlockInit.PLUMEGRASS, 2);
+        specimen(w, origin.south(2).west(), BlockInit.PLUMEGRASS, 3);
+        specimen(w, origin.north(), BlockInit.OCHRE_ROSETTE, 3);
+        w.setBlockState(origin.down(), Blocks.WATER.getDefaultState());
+        w.setBlockState(origin.south().down(), Blocks.WATER.getDefaultState());
+        w.setBlockState(origin.west(2).south(2).down(), Blocks.GRAVEL.getDefaultState());
+        specimen(w, origin.west(2).south(2), BlockInit.OCHRE_ROSETTE, 2);
+        specimen(w, origin.west(2), BlockInit.FROSTBELL, 3);
+        specimen(w, origin.west().north(), BlockInit.FROSTBELL, 3);
+        player.teleport(w, origin.getX() + 1.55, origin.getY(), origin.getZ() - 3.15,
+                java.util.Set.of(), 17, 19);
+    }
+
+    private static void specimen(ServerWorld w, BlockPos p, Block block, int age) {
+        var state = block.getDefaultState().with(Properties.AGE_3, age);
+        require(state.canPlaceAt(w, p), "Bad specimen " + block);
+        w.setBlockState(p, state);
     }
 
     private static void preview(MinecraftClient client, String mode) {
@@ -186,6 +347,9 @@ public class ClientSmokeTest implements ClientModInitializer {
             var source = (net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource)
                     client.getNetworkHandler().getCommandSource();
             require(dispatcher.execute("alkidust " + mode, source) == 1, "Dust command failed");
+            if (mode.equals("storm") || mode.equals("auto")) {
+                require(dispatcher.execute("alkiwind", source) == 1, "Wind meter toggle failed");
+            }
         } catch (com.mojang.brigadier.exceptions.CommandSyntaxException error) {
             throw new AssertionError(error);
         }
@@ -195,71 +359,72 @@ public class ClientSmokeTest implements ClientModInitializer {
         if (!condition) throw new AssertionError(message);
     }
 
+    private static void checkWind(ServerWorld dry) {
+        var p = new BlockPos(12, 210, 8);
+        var wind = new AshWind.Weather(0, .4f, 0);
+        dry.getChunk(0, 0);
+        float open = AshWind.strength(dry, p, wind);
+        require(open == wind.openWind(p.getY()), "Unexpected wind in open air");
+        try {
+            for (int z = -2; z <= 2; z++) dry.setBlockState(p.west().add(0, 0, z), Blocks.STONE.getDefaultState());
+            float low = AshWind.strength(dry, p, wind);
+            for (int z = -2; z <= 2; z++) dry.setBlockState(p.west().add(0, 1, z), Blocks.STONE.getDefaultState());
+            float lee = AshWind.strength(dry, p, wind);
+            require(lee < low && low < open, "Wall height should affect shelter");
+            require(AshWind.strength(dry, p.west(2), wind) == open, "Wall sheltered its upwind side");
+            require(AshWind.strength(dry, p.east(2), wind) > lee, "No recovery beyond wall");
+            dry.setBlockState(p.up(2), Blocks.STONE.getDefaultState());
+            require(AshWind.strength(dry, p, wind) == 0, "Wind under a roof");
+            LOGGER.info("WIND_PASS open {} low wall {} high wall {}", open, low, lee);
+        } finally {
+            dry.removeBlock(p.up(2), false);
+            for (int z = -2; z <= 2; z++) {
+                dry.removeBlock(p.west().add(0, 0, z), false);
+                dry.removeBlock(p.west().add(0, 1, z), false);
+            }
+        }
+    }
+
     private static void checkTerrain(ServerWorld dry) {
         var biomes = dry.getChunkManager().getChunkGenerator().getBiomeSource().getBiomes();
-        var expected = java.util.Set.of("barren_desert", "wind_erosion_land", "barren_badland", "rocky_desert",
-                "gobi", "charred_forest", "ash_flats", "shattered_lava_plains", "dried_deep_ocean",
-                "salty_ocean", "basalt_cave");
-        var ids = biomes.stream().map(b -> b.getKey().orElseThrow().getValue()).collect(java.util.stream.Collectors.toSet());
-        require(ids.equals(expected.stream().map(AlkimiCraft::id).collect(java.util.stream.Collectors.toSet())),
-                "Unexpected dry biome set " + ids);
-
-        // Query climate first, then generate representative chunks all the way to bedrock.
-        var sites = new java.util.TreeMap<String, BlockPos>();
-        var surfaceCounts = new java.util.TreeMap<String, Integer>();
-        var interiors = new java.util.TreeMap<String, BlockPos>();
-        java.util.function.BinaryOperator<BlockPos> closest = (a, b) ->
-                a.getSquaredDistance(BlockPos.ORIGIN) < b.getSquaredDistance(BlockPos.ORIGIN) ? a : b;
-        for (int x = -2048; x <= 2048; x += 96) {
-            for (int z = -2048; z <= 2048; z += 96) {
-                for (int y = 64; y >= -32; y -= 96) {
-                    var id = dry.getGeneratorStoredBiome(x >> 2, y >> 2, z >> 2).getKey().orElseThrow().getValue();
-                    if (y == 64) surfaceCounts.merge(id.getPath(), 1, Integer::sum);
-                    if ((y < 0) != id.getPath().equals("basalt_cave")) continue;
-                    var pos = new BlockPos(x, y, z);
-                    sites.merge(id.getPath(), pos, closest);
-                    if (y == 64 && (id.equals(AlkimiCraft.id("barren_desert"))
-                            || id.equals(AlkimiCraft.id("wind_erosion_land"))) && isInterior(dry, pos, id)) {
-                        interiors.merge(id.getPath(), pos, closest);
-                    }
+        require(biomes.size() == 1 && biomes.iterator().next().matchesId(AlkimiCraft.id("ash_flats")),
+                "Unexpected dry biomes " + biomes);
+        var allowed = java.util.Set.of(Blocks.AIR, Blocks.CAVE_AIR, Blocks.BEDROCK, Blocks.STONE,
+                Blocks.DEEPSLATE, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.MAGMA_BLOCK, Blocks.LAVA,
+                BlockInit.ASH_BLOCK);
+        int flats = 0, dunes = 0, peaks = 0, lakes = 0, caves = 0, deepLava = 0;
+        var random = net.minecraft.util.math.random.Random.create(dry.getSeed()
+                ^ net.minecraft.util.math.MathHelper.hashCode(0, 79, 0));
+        int cx = 180 + random.nextInt(121), cz = 180 + random.nextInt(121);
+        for (int i = 0; i < 18; i++) {
+            int bx = i < 3 ? cx + i * 16 : i * 64 - 640;
+            int bz = i < 3 ? cz : 0;
+            var chunk = dry.getChunk(bx >> 4, bz >> 4);
+            for (var section : chunk.getSectionArray()) {
+                require(!section.hasAny(state -> !allowed.contains(state.getBlock())),
+                        "Unexpected natural block in " + chunk.getPos());
+            }
+            for (int x = 0; x < 16; x++) {
+                for (int z = 0; z < 16; z++) {
+                    var top = new BlockPos(chunk.getPos().getStartX() + x,
+                            chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x, z), chunk.getPos().getStartZ() + z);
+                    var state = chunk.getBlockState(top);
+                    if (state.isOf(BlockInit.ASH_BLOCK)) {
+                        if (chunk.getBlockState(top.down(7)).isOf(BlockInit.ASH_BLOCK)) dunes++;
+                        else flats++;
+                    } else if (state.isOf(Blocks.LAVA)) lakes++;
+                    else if (state.isOf(Blocks.BASALT) && top.getY() > 99) peaks++;
+                    if (chunk.getBlockState(top.withY(-20)).isAir()) caves++;
+                    if (chunk.getBlockState(top.withY(-51)).isOf(Blocks.LAVA)) deepLava++;
                 }
             }
         }
-        LOGGER.info("Dry climate samples at Y=64: {}", surfaceCounts);
-        int samples = surfaceCounts.values().stream().mapToInt(Integer::intValue).sum();
-        int volcanic = surfaceCounts.getOrDefault("ash_flats", 0)
-                + surfaceCounts.getOrDefault("charred_forest", 0)
-                + surfaceCounts.getOrDefault("shattered_lava_plains", 0);
-        require(surfaceCounts.getOrDefault("barren_desert", 0) * 2 > samples && volcanic * 5 < samples,
-                "Expected a desert majority with sparse volcanic terrain: " + surfaceCounts);
-        // Rare surface biomes can lie beyond the local survey. Keep their search separate from the counts.
-        for (int x = -6144; x <= 6144 && !sites.keySet().containsAll(expected); x += 128) {
-            for (int z = -6144; z <= 6144; z += 128) {
-                if (Math.max(Math.abs(x), Math.abs(z)) <= 2048) continue;
-                var id = dry.getGeneratorStoredBiome(x >> 2, 16, z >> 2).getKey().orElseThrow().getValue();
-                if (!id.getPath().equals("basalt_cave")) sites.putIfAbsent(id.getPath(), new BlockPos(x, 64, z));
-            }
-        }
-        require(sites.keySet().equals(expected), "Unreachable dry biomes, sampled " + sites.keySet());
-        sites.putAll(interiors);
-        var checked = new java.util.HashSet<ChunkPos>();
-        for (var pos : sites.values()) {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    var chunk = dry.getChunk((pos.getX() >> 4) + dx, (pos.getZ() >> 4) + dz);
-                    if (!checked.add(chunk.getPos())) continue;
-                    for (var section : chunk.getSectionArray()) {
-                        require(!section.hasAny(state -> state.isIn(net.minecraft.registry.tag.BlockTags.ICE)
-                                || state.isIn(net.minecraft.registry.tag.BlockTags.SNOW)
-                                || net.minecraft.fluid.Fluids.WATER.matchesType(state.getFluidState().getFluid())),
-                                "Generated fresh water, ice or snow in " + chunk.getPos());
-                        require(!section.hasAny(ClientSmokeTest::isImprovedSoil), "Generated soil in " + chunk.getPos());
-                    }
-                }
-            }
-        }
-        checkLandforms(dry, checked, interiors.keySet());
-        var probe = sites.get("barren_desert").withY(dry.getTopY() - 2);
+        crater = new BlockPos(cx, dry.getTopY(Heightmap.Type.WORLD_SURFACE, cx, cz), cz);
+        LOGGER.info("Crater {},{} flats {} dunes {} peaks {} lake {} cave {} deep lava {}",
+                cx, cz, flats, dunes, peaks, lakes, caves, deepLava);
+        require(flats > 0 && dunes > 0 && peaks > 0 && lakes > 0 && caves > 0 && deepLava > 0,
+                "Missing terrain in survey");
+        var probe = new BlockPos(0, dry.getTopY() - 2, 0);
         var previous = dry.getBlockState(probe);
         try {
             dry.setBlockState(probe, Blocks.WATER.getDefaultState(), 2);
@@ -267,49 +432,7 @@ public class ClientSmokeTest implements ClientModInitializer {
         } finally {
             dry.setBlockState(probe, previous, 2);
         }
-        LOGGER.info("DRY_TERRAIN_PASS: checked {} full-height chunks at {}", checked.size(), sites);
-    }
-
-    private static void checkLandforms(ServerWorld dry, java.util.Set<ChunkPos> chunks, java.util.Set<String> interiors) {
-        var desert = AlkimiCraft.id("barren_desert");
-        var yardang = AlkimiCraft.id("wind_erosion_land");
-        int deepSand = 0;
-        int caprock = 0;
-        for (var pos : chunks) {
-            var chunk = dry.getChunk(pos.x, pos.z);
-            for (int x = pos.getStartX(); x <= pos.getEndX(); x++) {
-                for (int z = pos.getStartZ(); z <= pos.getEndZ(); z++) {
-                    var top = new BlockPos(x, chunk.sampleHeightmap(Heightmap.Type.WORLD_SURFACE, x & 15, z & 15), z);
-                    var state = chunk.getBlockState(top);
-                    if (state.isOf(BlockInit.CALCAREOUS_SANDSTONE)) {
-                        require(dry.getBiome(top).matchesId(yardang), "Rock outside yardangs at " + top);
-                        caprock++;
-                    } else if (state.isOf(Blocks.SAND) && chunk.getBlockState(top.down(7)).isOf(Blocks.SAND)
-                            && dry.getBiome(top).matchesId(desert)) {
-                        deepSand++;
-                    }
-                }
-            }
-        }
-        LOGGER.info("WIND_LANDFORMS: deep sand {} caprock {}", deepSand, caprock);
-        if (interiors.contains(desert.getPath())) require(deepSand > 0, "No dunes generated");
-        if (interiors.contains(yardang.getPath())) require(caprock > 0, "No yardang ridges generated");
-    }
-
-    private static boolean isInterior(ServerWorld dry, BlockPos pos, Identifier id) {
-        for (int dx = -48; dx <= 48; dx += 24) {
-            for (int dz = -48; dz <= 48; dz += 24) {
-                if (!dry.getGeneratorStoredBiome((pos.getX() + dx) >> 2, pos.getY() >> 2, (pos.getZ() + dz) >> 2).matchesId(id)) return false;
-            }
-        }
-        return true;
-    }
-
-    private static boolean isImprovedSoil(net.minecraft.block.BlockState state) {
-        return state.isIn(net.minecraft.registry.tag.BlockTags.DIRT) || state.isOf(Blocks.FARMLAND)
-                || state.isOf(Blocks.DIRT_PATH) || state.isOf(Blocks.MUD) || state.isOf(BlockInit.LOAMY_SAND)
-                || state.isOf(BlockInit.SANDY_LOAM) || state.isOf(BlockInit.BARREN_LOAM)
-                || state.isOf(BlockInit.SPARSE_GRASS_BLOCK) || state.isOf(BlockInit.POPLAR_ROOT);
+        LOGGER.info("DRY_TERRAIN_PASS: checked 18 full-height chunks");
     }
 
     private void finish(MinecraftClient client) {
