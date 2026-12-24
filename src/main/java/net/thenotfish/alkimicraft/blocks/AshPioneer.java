@@ -64,9 +64,11 @@ public final class AshPioneer extends PlantBlock {
     @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext ctx) {
         int age = state.get(AGE_3);
         return switch (kind) {
-            case CINDERMOSS -> createCuboidShape(0, 0, 0, 16, 1, 16);
-            case OCHRE_ROSETTE, EMBERBUD -> createCuboidShape(2, 0, 2, 14, 4 + 2 * age, 14);
-            case FROSTBELL, PLUMEGRASS -> createCuboidShape(2, 0, 2, 14, 4 + 4 * age, 14);
+            case CINDERMOSS -> MatConnections.outline(world, pos, state);
+            case EMBERBUD -> PlantOutlines.EMBERBUD[age];
+            case OCHRE_ROSETTE -> PlantOutlines.ROSETTE[age];
+            case FROSTBELL -> PlantOutlines.FROSTBELL[age];
+            case PLUMEGRASS -> PlantOutlines.PLUMEGRASS[age];
         };
     }
 

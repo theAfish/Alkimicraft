@@ -17,6 +17,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.thenotfish.alkimicraft.blocks.AshBlock;
+import net.thenotfish.alkimicraft.blocks.MatConnections;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 
@@ -33,6 +34,87 @@ public final class SuccessionTests implements FabricGameTest {
     private static void step(TestContext c, BlockPos pos, int n) {
         var world = c.getWorld();
         for (int i = 0; i < n; i++) world.getBlockState(pos).scheduledTick(world, pos, world.random);
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void plantSelection(TestContext c) {
+        var w = c.getWorld();
+        var p = c.getAbsolutePos(new BlockPos(3, 3, 3));
+        var plants = new Block[] {BlockInit.EMBERBUD, BlockInit.PLUMEGRASS, BlockInit.OCHRE_ROSETTE,
+                BlockInit.FROSTBELL, BlockInit.GLASSWORT, BlockInit.RESURRECTION_GRASS};
+        int[][] heights = {{4, 6, 8, 11}, {4, 7, 12, 15}, {3, 5, 8, 13},
+                {3, 6, 10, 15}, {5, 8, 11, 14}, {5, 6, 10, 14}};
+        for (int i = 0; i < plants.length; i++) {
+            for (int age = 0; age < 4; age++) {
+                var state = plants[i].getDefaultState().with(Properties.AGE_3, age);
+                var shape = state.getOutlineShape(w, p);
+                c.assertTrue(state.getCollisionShape(w, p).isEmpty(), "Plant blocked movement " + state);
+                c.assertTrue(shape.getMax(Direction.Axis.Y) * 16 == heights[i][age], "Wrong height " + state);
+                c.assertTrue(shape.getMin(Direction.Axis.X) > 0, "Overwide outline " + state);
+                var top = Vec3d.ofBottomCenter(p).add(0, 1.25, 0);
+                c.assertTrue(shape.raycast(top, top.add(0, -1.5, 0), p) != null, "Missed centre " + state);
+                c.assertTrue(shape.raycast(top.add(.48, 0, .48), top.add(.48, -1.5, .48), p) == null,
+                        "Invisible corner intercepted click " + state);
+            }
+        }
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void matEdges(TestContext c) {
+        var w = c.getWorld();
+        var p = c.getAbsolutePos(new BlockPos(3, 3, 3));
+        for (var face : Direction.values()) {
+            var state = BlockInit.ROCK_LICHEN.getDefaultState().with(Properties.FACING, face);
+            var u = MatConnections.uAxis(face);
+            var v = MatConnections.vAxis(face);
+            var right = p.offset(u);
+            var bottom = p.offset(v);
+            var diagonal = right.offset(v);
+            for (var cell : new BlockPos[]{p, right, bottom, diagonal})
+                w.setBlockState(cell.offset(face.getOpposite()), Blocks.STONE.getDefaultState());
+            w.setBlockState(p, state);
+            var solo = state.getOutlineShape(w, p);
+            c.assertTrue(solo.getMax(u.getAxis()) < 1 && solo.getMax(v.getAxis()) < 1, "Single lichen too large");
+            var normal = face.getAxis();
+            c.assertTrue(solo.getMax(normal) - solo.getMin(normal) < 1 / 16d, "Lichen not flush");
+            c.assertTrue(face.getDirection() == Direction.AxisDirection.POSITIVE
+                    ? solo.getMin(normal) == 0 : solo.getMax(normal) == 1, "Lichen on wrong side " + face);
+            c.assertTrue(state.getCollisionShape(w, p).isEmpty(), "Lichen blocked movement");
+            w.setBlockState(diagonal, state);
+            c.assertTrue(MatConnections.read(w, p, state) == 0, "Diagonal-only join " + face);
+            w.setBlockState(right, state.with(Properties.AGE_3, 3));
+            int links = MatConnections.read(w, p, state);
+            c.assertTrue(links == 8 && MatConnections.tile(links, 1) == 5, "Join to mature neighbor " + face);
+            c.assertTrue((MatConnections.read(w, right, w.getBlockState(right)) & 7) == 1, "Asymmetric seam");
+            c.assertTrue(state.getOutlineShape(w, p).getMax(u.getAxis()) == 1, "Short outline " + face);
+            w.setBlockState(bottom, state);
+            c.assertTrue(MatConnections.tile(MatConnections.read(w, p, state), 3) == 6, "Young runners hid the rock");
+            state = state.with(Properties.AGE_3, 3);
+            for (var cell : new BlockPos[]{p, right, bottom, diagonal}) w.setBlockState(cell, state);
+            c.assertTrue(MatConnections.tile(MatConnections.read(w, p, state), 3) == MatConnections.FILLED_CORNER,
+                    "Missing inner corner " + face);
+            w.removeBlock(diagonal, false);
+            c.assertTrue(MatConnections.tile(MatConnections.read(w, p, state), 3) == 24, "Missing notch " + face);
+            w.removeBlock(bottom, false);
+            w.setBlockState(right, state.with(Properties.FACING, face.getOpposite()), Block.FORCE_STATE);
+            c.assertTrue(MatConnections.read(w, p, state) == 0, "Connected through a wall");
+            for (var cell : new BlockPos[]{p, right, bottom, diagonal}) {
+                w.removeBlock(cell, false);
+                w.removeBlock(cell.offset(face.getOpposite()), false);
+            }
+        }
+        var moss = BlockInit.CINDERMOSS.getDefaultState();
+        w.setBlockState(p.down(), BlockInit.ASH_BLOCK.getDefaultState());
+        w.setBlockState(p.east().down(), Blocks.SAND.getDefaultState());
+        w.setBlockState(p, moss);
+        w.setBlockState(p.east(), BlockInit.SAND_CRUST.getDefaultState());
+        c.assertTrue(MatConnections.read(w, p, moss) == 0, "Mixed species joined");
+        w.setBlockState(p.east(), moss);
+        c.assertTrue(MatConnections.read(w, p, moss) != 0, "Moss did not join");
+        w.removeBlock(p.east(), false);
+        c.assertTrue(MatConnections.read(w, p, moss) == 0, "Link survived harvest");
+        c.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

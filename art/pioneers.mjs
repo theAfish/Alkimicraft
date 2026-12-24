@@ -1,34 +1,6 @@
 // Original 16px block sprites. Run from anywhere with Node 22+.
 // Coordinates are in texture pixels, so the last plant row sits exactly on the ground.
-import { mkdirSync, writeFileSync } from 'node:fs'
-import { crc32, deflateSync } from 'node:zlib'
-import { fileURLToPath } from 'node:url'
-import { dirname, join } from 'node:path'
-const textures = fileURLToPath(new URL('../src/main/resources/assets/alkimicraft/textures/', import.meta.url))
-const num = v => { const b = Buffer.alloc(4); b.writeUInt32BE(v); return b }
-function chunk(tag, data) {
-  const body = Buffer.concat([Buffer.from(tag), data])
-  return Buffer.concat([num(data.length), body, num(crc32(body))])
-}
-function encode(name, palette, rows) {
-  const colors = palette.split(' ').map(c => parseInt(c + 'ff',16))
-  const pixels = Buffer.alloc(16 * 65)
-  if (rows.length !== 16) throw Error(name)
-  rows.forEach((row,y) => {
-    if (row.length !== 16) throw Error(name + ': ' + row)
-    for (let x=0; x<16; x++) {
-      if (row[x] === '.') continue
-      const index = parseInt(row[x],36)
-      if (!colors[index]) throw Error(name + ': ' + row[x])
-      pixels.writeUInt32BE(colors[index], 65*y + 1 + 4*x)
-    }
-  })
-  const file = join(textures, name + '.png')
-  mkdirSync(dirname(file), {recursive:true})
-  writeFileSync(file,Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),
-    chunk('IHDR',Buffer.concat([num(16),num(16),Buffer.from([8,6,0,0,0])])),
-    chunk('IDAT',deflateSync(pixels)),chunk('IEND',Buffer.alloc(0))]))
-}
+import { encode } from './pixels.mjs'
 const grid = () => Array.from({length:16},()=>Array(16).fill('.'))
 function sprite(path, colors, design, position='bottom') {
   const map = grid(), rows = design.trim().split(/\s+/)

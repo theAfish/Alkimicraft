@@ -47,8 +47,11 @@ public final class PioneerPlant extends PlantBlock {
     }
 
     @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return kind == Kind.CRUST ? createCuboidShape(0, 0, 0, 16, 1, 16)
-                : createCuboidShape(2, 0, 2, 14, 4 + 3 * state.get(Properties.AGE_3), 14);
+        return switch (kind) {
+            case CRUST -> MatConnections.outline(world, pos, state);
+            case GLASSWORT -> PlantOutlines.GLASSWORT[state.get(Properties.AGE_3)];
+            case RESURRECTION -> PlantOutlines.RESURRECTION[state.get(Properties.AGE_3)];
+        };
     }
 
     @Override protected boolean canPlantOnTop(BlockState soil, BlockView world, BlockPos pos) {

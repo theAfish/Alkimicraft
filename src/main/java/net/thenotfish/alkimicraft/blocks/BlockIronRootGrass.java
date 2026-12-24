@@ -11,6 +11,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Formatting;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockView;
 import net.thenotfish.alkimicraft.init.BlockInit;
@@ -18,6 +19,10 @@ import net.thenotfish.alkimicraft.init.ItemInit;
 import static net.thenotfish.alkimicraft.blocks.BlockProperties.fluidLogged;
 
 public class BlockIronRootGrass extends CropBlock {
+    @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext ctx) {
+        return PlantOutlines.IRON_ROOT[getAge(state)];
+    }
+
 
     public BlockIronRootGrass(Settings builder) {
         super(builder);

@@ -34,8 +34,6 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
     private static final float field_31260 = 0.003F;
     public static final int MAX_AGE = 5;
     public static final IntProperty AGE;
-    private static final VoxelShape SMALL_SHAPE;
-    private static final VoxelShape LARGE_SHAPE;
 
     public SeaBuckthorn(AbstractBlock.Settings settings) {
         super(settings);
@@ -47,11 +45,7 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
     }
 
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        if (state.get(AGE) < 3) {
-            return SMALL_SHAPE;
-        } else {
-            return LARGE_SHAPE;
-        }
+        return PlantOutlines.BUCKTHORN[state.get(AGE)];
     }
 
     public boolean hasRandomTicks(BlockState state) {
@@ -120,7 +114,5 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
 
     static {
         AGE = Properties.AGE_5;
-        SMALL_SHAPE = Block.createCuboidShape(5.0D, 0.0D, 5.0D, 11.0D, 8.0D, 11.0D);
-        LARGE_SHAPE = Block.createCuboidShape(3.0D, 0.0D, 3.0D, 13.0D, 13.0D, 13.0D);
     }
 }

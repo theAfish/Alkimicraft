@@ -81,14 +81,7 @@ public final class RockLichenBlock extends Block {
     }
 
     @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return switch (state.get(FACING)) {
-            case UP -> createCuboidShape(0, 0, 0, 16, 1, 16);
-            case DOWN -> createCuboidShape(0, 15, 0, 16, 16, 16);
-            case EAST -> createCuboidShape(0, 0, 0, 1, 16, 16);
-            case WEST -> createCuboidShape(15, 0, 0, 16, 16, 16);
-            case SOUTH -> createCuboidShape(0, 0, 0, 16, 16, 1);
-            case NORTH -> createCuboidShape(0, 0, 15, 16, 16, 16);
-        };
+        return MatConnections.outline(world, pos, state);
     }
 
     @Override public boolean hasRandomTicks(BlockState state) {

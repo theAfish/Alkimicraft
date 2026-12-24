@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.minecraft.util.Identifier;
+import net.thenotfish.alkimicraft.client.model.ColonyModel;
 import net.thenotfish.alkimicraft.client.model.CoppoiseEntityModel;
 import net.thenotfish.alkimicraft.client.model.StarryBodyEntityModel;
 import net.thenotfish.alkimicraft.client.renderer.CoppoiseEntityRenderer;
@@ -29,6 +30,7 @@ public class AlkimiCraftClient implements ClientModInitializer {
     public void onInitializeClient() {
         net.thenotfish.alkimicraft.client.DustWeather.init();
 
+        ColonyModel.init();
         BlockRenders.defineRenders();
         ItemRenders.defineRenders();
         FluidRenders.defineRenders();
