@@ -12,7 +12,6 @@ import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 
 public class CopperElsholtzia extends CropBlock {
-    private static final VoxelShape[] AGE_TO_SHAPE;
 
     public CopperElsholtzia(Settings builder) {
         super(builder);
@@ -23,8 +22,9 @@ public class CopperElsholtzia extends CropBlock {
         return 7;
     }
 
+    @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return AGE_TO_SHAPE[state.get(this.getAgeProperty())];
+        return PlantOutlines.COPPER[state.get(getAgeProperty())];
     }
 
     @Override
@@ -45,17 +45,5 @@ public class CopperElsholtzia extends CropBlock {
 
     public ItemConvertible getSeedsItem() {
         return ItemInit.COPPER_ELSHOLTZIA_SEEDS;
-    }
-
-    static {
-        AGE_TO_SHAPE = new VoxelShape[]{Block.createCuboidShape(6.0D, 0.0D, 6.0D, 10.0D, 1.0D, 10.0D),
-                Block.createCuboidShape(6.0D, 0.0D, 6.0D, 10.0D, 2.0D, 10.0D),
-                Block.createCuboidShape(4.0D, 0.0D, 4.0D, 12.0D, 3.0D, 12.0D),
-                Block.createCuboidShape(4.0D, 0.0D, 4.0D, 12.0D, 4.0D, 12.0D),
-                Block.createCuboidShape(4.0D, 0.0D, 4.0D, 12.0D, 5.0D, 12.0D),
-                Block.createCuboidShape(4.0D, 0.0D, 4.0D, 12.0D, 6.0D, 12.0D),
-                Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 7.0D, 14.0D),
-                Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 8.0D, 14.0D)};
-
     }
 }

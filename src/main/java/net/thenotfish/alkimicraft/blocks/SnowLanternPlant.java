@@ -18,7 +18,6 @@ public class SnowLanternPlant extends PlantBlock {
     }
 
     public static final BooleanProperty LIT;
-    protected static final VoxelShape SHAPE = Block.createCuboidShape(5.0D, 0.0D, 5.0D, 11.0D, 10.0D, 11.0D);
 
     public SnowLanternPlant(Settings settings) {
         super(settings);
@@ -36,7 +35,7 @@ public class SnowLanternPlant extends PlantBlock {
 
     public VoxelShape getOutlineShape(BlockState blockState, BlockView blockView, BlockPos blockPos, ShapeContext shapeContext) {
         Vec3d vec3d = blockState.getModelOffset(blockView, blockPos);
-        return SHAPE.offset(vec3d.x, vec3d.y, vec3d.z);
+        return PlantOutlines.LANTERN.offset(vec3d.x, vec3d.y, vec3d.z);
     }
 
     public OffsetType getOffsetType() {

@@ -38,26 +38,44 @@ public final class SuccessionTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void plantSelection(TestContext c) {
-        var w = c.getWorld();
         var p = c.getAbsolutePos(new BlockPos(3, 3, 3));
-        var plants = new Block[] {BlockInit.EMBERBUD, BlockInit.PLUMEGRASS, BlockInit.OCHRE_ROSETTE,
-                BlockInit.FROSTBELL, BlockInit.GLASSWORT, BlockInit.RESURRECTION_GRASS};
-        int[][] heights = {{4, 6, 8, 11}, {4, 7, 12, 15}, {3, 5, 8, 13},
-                {3, 6, 10, 15}, {5, 8, 11, 14}, {5, 6, 10, 14}};
-        for (int i = 0; i < plants.length; i++) {
-            for (int age = 0; age < 4; age++) {
-                var state = plants[i].getDefaultState().with(Properties.AGE_3, age);
-                var shape = state.getOutlineShape(w, p);
-                c.assertTrue(state.getCollisionShape(w, p).isEmpty(), "Plant blocked movement " + state);
-                c.assertTrue(shape.getMax(Direction.Axis.Y) * 16 == heights[i][age], "Wrong height " + state);
-                c.assertTrue(shape.getMin(Direction.Axis.X) > 0, "Overwide outline " + state);
-                var top = Vec3d.ofBottomCenter(p).add(0, 1.25, 0);
-                c.assertTrue(shape.raycast(top, top.add(0, -1.5, 0), p) != null, "Missed centre " + state);
-                c.assertTrue(shape.raycast(top.add(.48, 0, .48), top.add(.48, -1.5, .48), p) == null,
-                        "Invisible corner intercepted click " + state);
-            }
-        }
+        checkSelection(c, p, BlockInit.EMBERBUD, 4, 6, 8, 11);
+        checkSelection(c, p, BlockInit.PLUMEGRASS, 4, 7, 12, 15);
+        checkSelection(c, p, BlockInit.OCHRE_ROSETTE, 3, 5, 8, 13);
+        checkSelection(c, p, BlockInit.FROSTBELL, 3, 6, 10, 15);
+        checkSelection(c, p, BlockInit.GLASSWORT, 5, 8, 11, 14);
+        checkSelection(c, p, BlockInit.RESURRECTION_GRASS, 5, 6, 10, 14);
+        checkSelection(c, p, BlockInit.ARTEMISIA_ARENARIA, 1, 4, 4, 10, 10, 14, 15, 15);
+        checkSelection(c, p, BlockInit.FERTILE_BEANS, 1, 4, 4, 10, 10, 15, 15, 15);
+        checkSelection(c, p, BlockInit.SEA_BUCKTHORN, 1, 4, 10, 15, 15, 15);
+        checkSelection(c, p, BlockInit.IRON_ROOT_GRASS, 1, 4, 7, 9, 12, 13, 13, 13);
+        checkSelection(c, p, BlockInit.COPPER_ELSHOLTZIA, 1, 5, 5, 5, 9, 9, 9, 15);
+        checkSelection(c, p, BlockInit.DESERT_POPLAR_SAPLING, 1, 4, 4, 9, 9, 16, 16, 16);
+        checkSelection(c, p, BlockInit.STAR_LAUREL_SEEDLING, 1, 4, 4, 9, 9, 9, 10, 10);
+        checkSelection(c, p, BlockInit.SNOW_LANTERN_PLANT, 14);
+        checkSelection(c, p, BlockInit.BLOCK_REED, 16);
         c.complete();
+    }
+
+    private static void checkSelection(TestContext c, BlockPos p, Block plant, int... heights) {
+        var w = c.getWorld();
+        for (int age = 0; age < heights.length; age++) {
+            var state = plant.getDefaultState();
+            state = switch (heights.length) {
+                case 4 -> state.with(Properties.AGE_3, age);
+                case 6 -> state.with(Properties.AGE_5, age);
+                case 8 -> state.with(Properties.AGE_7, age);
+                default -> state;
+            };
+            var shape = state.getOutlineShape(w, p);
+            c.assertTrue(state.getCollisionShape(w, p).isEmpty(), "Plant blocked movement " + state);
+            c.assertTrue(shape.getMax(Direction.Axis.Y) * 16 == heights[age], "Wrong height " + state);
+            c.assertTrue(shape.getMin(Direction.Axis.X) > 0, "Overwide outline " + state);
+            var top = Vec3d.ofBottomCenter(p).add(0, 1.25, 0);
+            c.assertTrue(shape.raycast(top, top.add(0, -1.5, 0), p) != null, "Missed centre " + state);
+            c.assertTrue(shape.raycast(top.add(.48, 0, .48), top.add(.48, -1.5, .48), p) == null,
+                    "Invisible corner intercepted click " + state);
+        }
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)

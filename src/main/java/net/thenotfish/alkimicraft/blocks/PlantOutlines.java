@@ -31,6 +31,16 @@ final class PlantOutlines {
     static final VoxelShape[] BUCKTHORN = {
             SEED, shoot(3, 4), shoot(4, 10), shoot(7, 15), shoot(7, 15), shoot(7, 15)};
 
+    // Copper leaves lie on four inclined planes. Only the flower rises above them.
+    static final VoxelShape[] COPPER = {
+            SEED, crown(5, 4, 2, 5), crown(5, 4, 2, 5), crown(5, 4, 2, 5),
+            crown(6, 5, 2, 9), crown(6, 5, 2, 9), crown(6, 5, 2, 9), crown(7, 6, 3, 15)};
+    static final VoxelShape[] POPLAR = {
+            SEED, shoot(3, 4), shoot(3, 4), shoot(4, 9), shoot(4, 9), shoot(6, 16), shoot(6, 16), shoot(6, 16)};
+    static final VoxelShape[] LAUREL = {
+            SEED, shoot(3, 4), shoot(3, 4), shoot(4, 9), shoot(4, 9), shoot(4, 9), shoot(6, 10), shoot(6, 10)};
+    static final VoxelShape LANTERN = crown(5, 10, 3, 14);
+
     private static VoxelShape shoot(int r, int height) {
         return Block.createCuboidShape(8 - r, 0, 8 - r, 8 + r, height, 8 + r);
     }

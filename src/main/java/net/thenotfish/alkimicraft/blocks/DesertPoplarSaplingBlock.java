@@ -18,7 +18,6 @@ import net.thenotfish.alkimicraft.init.BlockInit;
 public class DesertPoplarSaplingBlock extends SaplingBlock {
     public static final IntProperty STAGE;
     public static final IntProperty AGE;
-    private static final VoxelShape[] AGE_TO_SHAPE;
     public static final Boolean is_fertilized = false;
 
     public DesertPoplarSaplingBlock(SaplingGenerator generator, Settings settings) {
@@ -37,8 +36,9 @@ public class DesertPoplarSaplingBlock extends SaplingBlock {
         }
     }
 
+    @Override
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return AGE_TO_SHAPE[state.get(this.getAgeProperty())];
+        return PlantOutlines.POPLAR[state.get(getAgeProperty())];
     }
 
     public IntProperty getAgeProperty() {
@@ -62,13 +62,5 @@ public class DesertPoplarSaplingBlock extends SaplingBlock {
     static {
         STAGE = Properties.STAGE;
         AGE = Properties.AGE_7;
-        AGE_TO_SHAPE = new VoxelShape[]{Block.createCuboidShape(7.0D, 0.0D, 7.0D, 9.0D, 2.0D, 9.0D),
-                Block.createCuboidShape(6.0D, 0.0D, 6.0D, 10.0D, 4.0D, 10.0D),
-                Block.createCuboidShape(6.0D, 0.0D, 6.0D, 10.0D, 4.0D, 10.0D),
-                Block.createCuboidShape(4.0D, 0.0D, 4.0D, 12.0D, 10.0D, 12.0D),
-                Block.createCuboidShape(4.0D, 0.0D, 4.0D, 12.0D, 10.0D, 12.0D),
-                Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 14.0D, 14.0D),
-                Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 14.0D, 14.0D),
-                Block.createCuboidShape(2.0D, 0.0D, 2.0D, 14.0D, 14.0D, 14.0D)};
     }
 }
