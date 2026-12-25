@@ -138,7 +138,7 @@ public class BlockInit {
     public static final Block SALINE_SAND = Registry.register(Registries.BLOCK, AlkimiCraft.id("saline_sand"), new Block(AbstractBlock.Settings.create().strength(0.6f).sounds(BlockSoundGroup.SAND)));
     public static final Block EMBERBUD = Registry.register(Registries.BLOCK, AlkimiCraft.id("emberbud"), new AshPioneer(AshPioneer.Kind.EMBERBUD));
     public static final Block CINDERMOSS = Registry.register(Registries.BLOCK, AlkimiCraft.id("cindermoss"), new AshPioneer(AshPioneer.Kind.CINDERMOSS));
-    public static final Block PLUMEGRASS = Registry.register(Registries.BLOCK, AlkimiCraft.id("plumegrass"), new AshPioneer(AshPioneer.Kind.PLUMEGRASS));
+    public static final Block PLUMEGRASS = Registry.register(Registries.BLOCK, AlkimiCraft.id("plumegrass"), new PlumeDew());
     public static final Block OCHRE_ROSETTE = Registry.register(Registries.BLOCK, AlkimiCraft.id("ochre_rosette"), new AshPioneer(AshPioneer.Kind.OCHRE_ROSETTE));
     public static final Block FROSTBELL = Registry.register(Registries.BLOCK, AlkimiCraft.id("frostbell"), new AshPioneer(AshPioneer.Kind.FROSTBELL));
     public static final Block ROCK_LICHEN = Registry.register(Registries.BLOCK, AlkimiCraft.id("rock_lichen"), new RockLichenBlock());

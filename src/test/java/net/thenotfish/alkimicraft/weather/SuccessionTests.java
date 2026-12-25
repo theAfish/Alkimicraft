@@ -3,6 +3,7 @@ package net.thenotfish.alkimicraft.weather;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.thenotfish.alkimicraft.blocks.PlumeDew;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
@@ -273,22 +274,51 @@ public final class SuccessionTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void weatherOpening(TestContext c) {
-        var regs = c.getWorld().getRegistryManager();
-        var climate = new DryClimate();
-        c.assertTrue(climate.minutesLeft() == 10, "No opening window");
-        for (int tick = 0; tick < DryClimate.PREPARATION - 1; tick++) climate.tickPreparation();
-        var restored = DryClimate.read(climate.writeNbt(new NbtCompound(), regs), regs);
-        c.assertTrue(restored.minutesLeft() == 1, "Reload skipped preparation");
-        restored.tickPreparation();
-        c.assertTrue(restored.minutesLeft() == 0, "Reload restarted preparation");
-        c.assertTrue(DryClimate.read(new NbtCompound(), regs).minutesLeft() == 0, "Legacy climate reset");
-        var cell = SurfaceClimate.ASH;
-        for (int i = 0; i < 120; i++) {
-            cell = cell.evolve(1, 1, 0, 0, .1f, 30, 1, 0, false);
-            c.assertTrue(cell.rain() == 0, "Early rain");
+    public void weatherScale(TestContext c) {
+        RegionalPlots.verify(c);
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dewNeedsShelterAndHumidity(TestContext c) {
+        var w = c.getWorld();
+        var p = c.getAbsolutePos(new BlockPos(3, 12, 3));
+        var wet = new DryClimate.Report(32, .65f, 0, 1, 1);
+        var stems = BlockInit.PLUMEGRASS.getDefaultState().with(net.minecraft.state.property.Properties.AGE_3, 3);
+        for (int i = 0; i < 4; i++) {
+            var site = p.add(i % 2, 0, i / 2);
+            w.setBlockState(site.down(), Blocks.SAND.getDefaultState());
+            w.setBlockState(site, stems);
+            if (i == 0) PlumeDew.observe(w, p, wet);
         }
-        c.assertTrue(cell.evolve(1, 1, 0, 0, .1f, 30, 1, 0, true).rain() > 0, "Humidity was discarded");
+        w.setBlockState(p.up(2), Blocks.GLASS.getDefaultState());
+        PlumeDew.observe(w, p, wet);
+        w.removeBlock(p.up(2), false);
+        PlumeDew.observe(w, p, new DryClimate.Report(45, .8f, 0, 1, 1));
+        PlumeDew.observe(w, p, new DryClimate.Report(30, .2f, 0, 1, 1));
+        c.assertTrue(w.getBlockState(p).get(PlumeDew.BEADS) == 0, "Isolated, covered, hot or dry grass collected dew");
+        PlumeDew.observe(w, p, wet);
+        c.assertTrue(w.getBlockState(p).get(PlumeDew.BEADS) == 2, "Cool humid air");
+        for (int i = 0; i < 6; i++) PlumeDew.observe(w, p, wet);
+        c.assertTrue(w.getBlockState(p).get(PlumeDew.BEADS) == 6, "Dew cap");
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void dewAmounts(TestContext c) {
+        var w = c.getWorld();
+        var p = c.getAbsolutePos(new BlockPos(3, 2, 3));
+        var player = c.createMockPlayer(GameMode.SURVIVAL);
+        var barrel = (net.thenotfish.alkimicraft.blocks.AbstractWoodenBarrel) BlockInit.WOODEN_BARREL_SEWAGE;
+        w.setBlockState(p, barrel.getDefaultState().with(Properties.LEVEL_3, 1));
+        for (int count : new int[]{1, 3, 5, 2}) {
+            var stack = new ItemStack(ItemInit.SOOT_DEW, count);
+            player.setStackInHand(Hand.MAIN_HAND, stack);
+            barrel.onUseWithItem(stack, w.getBlockState(p), w, p, player, Hand.MAIN_HAND, hit(p.up()));
+            int consumed = count == 3 || count == 5 ? 2 : 0;
+            c.assertTrue(stack.getCount() == count - consumed, "Consumed excess dew");
+        }
+        c.assertTrue(w.getBlockState(p).get(Properties.LEVEL_3) == 3, "Partial rain and dew should mix");
         c.complete();
     }
 

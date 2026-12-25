@@ -37,7 +37,7 @@ import static net.minecraft.state.property.Properties.AGE_3;
 
 /** The first succession uses short, scheduled growth cycles so even one small
  * patch can reliably establish a colony without changing global random tick speed. */
-public final class AshPioneer extends PlantBlock {
+public class AshPioneer extends PlantBlock {
     public enum Kind { EMBERBUD, CINDERMOSS, PLUMEGRASS, OCHRE_ROSETTE, FROSTBELL }
     private enum Need { GROW, WEATHER, GUST, SHELTER, WIND, SKY, WATER, POLLUTED, LIGHT, NIGHT, READY }
     private final Kind kind;
@@ -139,7 +139,7 @@ public final class AshPioneer extends PlantBlock {
         };
     }
 
-    private int delay(ServerWorld world, BlockPos pos) {
+    protected int delay(ServerWorld world, BlockPos pos) {
         return switch (kind) {
             case EMBERBUD -> 16;
             case CINDERMOSS -> switch (AshWind.emberScore(world, pos) / 10) {
@@ -222,7 +222,7 @@ public final class AshPioneer extends PlantBlock {
             inspect(server, pos, state, player);
     }
 
-    private void inspect(ServerWorld world, BlockPos pos, BlockState state, PlayerEntity player) {
+    protected void inspect(ServerWorld world, BlockPos pos, BlockState state, PlayerEntity player) {
         int age = state.get(AGE_3);
         var need = condition(world, pos, age);
         String key = "ashplant." + need.name().toLowerCase(Locale.ROOT);
@@ -242,7 +242,7 @@ public final class AshPioneer extends PlantBlock {
                 inspect(server, pos, state, player);
             } else if (kind == Kind.FROSTBELL || kind == Kind.PLUMEGRASS) {
                 var crop = kind == Kind.FROSTBELL ? new ItemStack(ItemInit.DEWDROP) : new ItemStack(Items.STICK, 2);
-                world.setBlockState(pos, state.with(AGE_3, 1));
+                world.setBlockState(pos, getDefaultState().with(AGE_3, 1));
                 world.scheduleBlockTick(pos, this, delay(server, pos) * 20);
                 player.getInventory().offerOrDrop(crop);
             } else {

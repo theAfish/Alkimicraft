@@ -87,7 +87,8 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
     public void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.readNbt(nbt, registries);
         Inventories.readNbt(nbt, this.inventory, registries);
-        wetSteps = Math.clamp(nbt.getInt("wetSteps"), 0, 2);
+        rainUnits = Math.clamp(nbt.getInt("wetSteps"), 0, 2) * 100
+                + Math.clamp(nbt.getInt("drizzle"), 0, 99);
         this.mixingTime = nbt.getShort("MixingTime");
 //        this.maxTime = nbt.getShort("MaxTime");
     }
@@ -96,19 +97,26 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
     public void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         super.writeNbt(nbt, registries);
         Inventories.writeNbt(nbt, this.inventory, registries);
-        nbt.putInt("wetSteps", wetSteps);
+        nbt.putInt("wetSteps", rainUnits / 100);
+        nbt.putInt("drizzle", rainUnits % 100);
         nbt.putShort("MixingTime", (short)this.mixingTime);
 //        nbt.putShort("MaxTime", (short)this.maxTime);
 //        return nbt;
     }
 
-    // Three wet five-second observations earn one visible level.
-    private int wetSteps;
+    // Hundredths preserve old wetSteps saves. Three full observations per level.
+    private int rainUnits;
 
-    public boolean catchRain() {
-        wetSteps = (wetSteps + 1) % 3;
+    public int progressPercent() {
+        return rainUnits / 3;
+    }
+
+    public boolean catchRain(float intensity) {
+        rainUnits += Math.round(100 * Math.clamp(intensity / .15f, 0f, 1f));
         markDirty();
-        return wetSteps == 0;
+        if (rainUnits < 300) return false;
+        rainUnits -= 300;
+        return true;
     }
 
     public static void tick(World world, BlockPos pos, BlockState state, WoodenBarrelEntity barrel) {

@@ -8,7 +8,7 @@ Alkimicraft is a Fabric mod for Minecraft Java Edition **1.21.1**. Travel to **T
 
 Use **Java 21** with Minecraft **1.21.1**. This preview was tested with Fabric Loader **0.18.3** and [Fabric API **0.116.7+1.21.1**](https://modrinth.com/mod/fabric-api/versions?g=1.21.1).
 
-1. Put `alkimicraft-0.1.1+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
+1. Put `alkimicraft-0.1.2+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
 2. For multiplayer, install matching versions of the mod and Fabric API on the client and server.
 3. **Start a new Creative world.** Find the Mysterious Cube in the AlkimiCraft tab. You can also use this command with cheats enabled.
 
@@ -22,7 +22,7 @@ Right-click the cube in the Overworld to make a **one-way trip** to The Dry. You
 
 ## Grow your first oasis
 
-Right-click the **Dry Field Guide** to open the index. The left page lists 20 plants across two spreads. On the right, **First rain** shows how to get clean water and **Soil** explains how to turn sand into dirt. Click a step to see a drawing and jump to the plants you need.
+Right-click the **Dry Field Guide** to open the index. The left page lists 20 plants across two spreads. On the right, **First water** shows how to get clean water and **Soil** explains how to turn sand into dirt. Click a step to see a drawing and jump to the plants you need.
 
 - Select a plant and click the pictures below it to see how it grows. Look for signs such as gold tips on cindermoss or white plumes on ripe grass. Open **Notes** for planting tips and help with problems like reeds that stop growing. Click the plant beside the arrow to read about it.
 - Use the arrows on the left page or the left and right arrow keys to turn pages. **Index** or Backspace takes you back to the catalogue.
@@ -42,7 +42,7 @@ You can walk through the plants. Aim at the leaves to check their growth or at t
 
 1. Find shelter behind a dune or dig a shallow hollow. Sow **emberbud** on ash. Wind below 30% lets the bud open. A mature plant gives off a little light and halves the wind within five blocks. Sow **cindermoss** on the ash beside it. The mat uncovers sand a little at a time. Near an open emberbud it works twice as fast and sends a daughter colony towards warmth. Lift the mat with an empty hand when its capsules turn gold.
 2. Grow **plumegrass** and **artemisia** together in sunlit sand. The grass needs a breeze. Its mature plumes shelter nearby plants downwind. Cut the stalks by hand for sticks, or leave them standing. With less dark ash and more plant cover the ground gradually cools and retains moisture.
-3. Dig ash for sticks and plant ash. In the 2×2 inventory grid, combine one plant ash with three sticks for a **wooden barrel**, or with two sticks for a **wooden bucket**. Set the barrel outdoors next to your grass. The first **soot rain** needs at least ten minutes in The Dry and cool, humid air. Check the barrel with an empty hand. A local shower adds one level per three wet observations (about 15 seconds). Even glass stops collection. At 3/3, use the bucket to draw polluted water. Dig one block down, turn the floor to sand with moss and pour the bucket into the pit. Sand alone cannot catch rain.
+3. Dig ash for sticks and plant ash. In the 2×2 inventory grid, combine one plant ash with three sticks for a **wooden barrel**, or with two sticks for a **wooden bucket**. Grow eight plumegrass in a ring of sunlit sand. Leave the white plumes standing. Sneak and use an empty hand to check the beads. Once they turn gold, right-click to collect soot dew. Use two drops per level on the barrel. At 3/3, use the bucket to draw polluted water. Dig one block down, turn the floor to sand with moss and pour the bucket into the pit. Sand alone cannot catch rain.
 4. Sow **reeds** in the polluted water by aiming at the sand below it. Leave two air blocks above. The three-block stand purifies the water at its roots. Nearby **frostbells** can now take root on clean sand or loam. Shelter them under open sky. Pick dew at night or later when a droplet is visible. Use four drops on the floor of a second sand basin to irrigate another site.
 
 ### From sand to loam
@@ -80,7 +80,11 @@ New terrain uses one Ash Flats biome. Wind-shaped dunes rise above shallow plain
 
 Toggle `/alkiwind` in The Dry to compare wind at your feet with open ground at the same elevation. The angle is measured south of east in the direction the ash travels. Wind strengthens at higher elevations. Try standing just east of a two-block-high wall, then walking away from it. The wind samples up to ten blocks upwind and falls to zero under a solid roof. The meter also shows local temperature, relative humidity and rain intensity. These are game readings. Visual previews leave actual weather intact.
 
-The ten-minute opening counts once per new dimension, shared by all players. It pauses when everyone leaves or the weather cycle is disabled. Sleeping changes daylight and temperature but cannot skip this timer. Progress survives reloads. Existing climate saves keep their weather. Only loaded areas within one chunk of a player in either horizontal direction collect rain.
+**Dew.** Grow at least four tall plumes (age 2 or 3) within two blocks horizontally and one vertically under open sky. A mature plume holds one drop. At 35% humidity and at most 40°C, it fills in six observations, or three at 60% and 33°C or cooler. Heat or dryness evaporates unfinished beads. Harvesting leaves roots that must regrow. Early cutting gives sticks. Soot dew goes in the barrel. Frostbell dew still irrigates clean pools.
+
+**Rain.** Expand toward a dense 7×7 patch on restored ground. A 9×9 patch is more reliable. Sparse islands contribute less. Local cooling and humidity build first. Rain depends on the surrounding canopy and moisture surplus within a tapered 12-block window on the existing climate grid. There is no opening timer. Sleeping affects daylight and temperature. The old climate save remains readable. Allow residual rain to fade after clearing land.
+
+**Collection.** Leave barrels open to the sky. Rain at 15% intensity or more adds one level in three wet observations (about 15 seconds). Drizzle fills more slowly. Glass blocks collection. Checks run every five seconds within one chunk of any player along both axes. Going farther pauses progress. Returning preserves partial levels without awarding water for time away. Disabling the weather cycle pauses both rain collection and bead formation.
 
 Each surface patch contributes to a continuous local climate. Shade, sand, moisture, lava, wind, elevation, passing fronts and the day cycle all affect it. Changes persist in the dimension save. Air dries again when vegetation disappears. Precipitation comes from excess moisture as the air cools. The simulation runs near players in loaded terrain and respects `doWeatherCycle`. It leaves biome registry IDs and Overworld weather alone.
 

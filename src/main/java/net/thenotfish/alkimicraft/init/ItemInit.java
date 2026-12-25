@@ -155,6 +155,12 @@ public class ItemInit {
     public static final Item PLUMEGRASS = pioneerSeed("plumegrass", BlockInit.PLUMEGRASS);
     public static final Item OCHRE_ROSETTE = pioneerSeed("ochre_rosette", BlockInit.OCHRE_ROSETTE);
     public static final Item FROSTBELL = pioneerSeed("frostbell", BlockInit.FROSTBELL);
+    public static final Item SOOT_DEW = Registry.register(Registries.ITEM, AlkimiCraft.id("soot_dew"), new Item(new Item.Settings()) {
+        @Override public void appendTooltip(net.minecraft.item.ItemStack stack, TooltipContext context,
+                java.util.List<net.minecraft.text.Text> tooltip, net.minecraft.item.tooltip.TooltipType type) {
+            tooltip.add(net.minecraft.text.Text.translatable("soot.tooltip"));
+        }
+    });
     public static final Item DEWDROP = Registry.register(Registries.ITEM, AlkimiCraft.id("dewdrop"), new Dewdrop());
     public static final Item ROCK_LICHEN_SPORES = Registry.register(Registries.ITEM, AlkimiCraft.id("rock_lichen"), new AliasedBlockItem(BlockInit.ROCK_LICHEN, new Item.Settings()));
     public static final Item SAND_CRUST_SPORES = Registry.register(Registries.ITEM, AlkimiCraft.id("sand_crust"), new AliasedBlockItem(BlockInit.SAND_CRUST, new Item.Settings()));

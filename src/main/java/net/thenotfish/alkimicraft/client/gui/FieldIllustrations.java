@@ -247,28 +247,6 @@ final class FieldIllustrations {
         }
     }
 
-    void basin(int x, int y, int w) {
-        int cx = x + w / 2;
-        // The barrel needs open sky even when the player is under cover.
-        g.fill(x + 1, y + 1, x + w - 1, y + 34, 0xffb0c4bc);
-        for (int i = 0; i < 3; i++) {
-            int dx = cx - 35 + 15 * i;
-            g.fill(dx, y + 7 - i * 2, dx + 34, y + 12 + i, 0xff827c7a);
-            g.fill(dx - 5, y + 9, dx + 36, y + 14, 0xff5d5c63);
-        }
-        for (int i = 0; i < 9; i++) {
-            int dx = cx - 26 + i * 7, top = y + 16 + i * 3 % 7;
-            g.fill(dx, top, dx + 1, top + 4, BLUE);
-            g.fill(dx - 1, top + 3, dx, top + 6, BLUE);
-        }
-        earth(x + 1, y + 40, w - 2, 0xffc29868);
-        earth(x + 1, y + 47, w - 2, 0xff856450);
-        sample(PLUME.full(), x + 21, y + 41, 27);
-        sample(PLUME.samples[1], x + 32, y + 41, 16);
-        sample(FieldEntry.item(ItemInit.WOODEN_BARREL), cx, y + 47, 26);
-        sample(FieldEntry.item(ItemInit.SEWAGE_WOODEN_BUCKET), x + w - 22, y + 41, 21);
-    }
-
     void purify(int x, int y, int w) {
         for (int i = 0; i < 3; i++) {
             int cx = x + (2 * i + 1) * w / 6;

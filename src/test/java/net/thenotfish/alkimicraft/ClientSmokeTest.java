@@ -247,7 +247,7 @@ public class ClientSmokeTest implements ClientModInitializer {
                     name + ".png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
             if (FirstRainTrial.REAL_TIME && name.equals("first-water")) {
                 finish(client);
-            } else if (name.equals("second-pool")) {
+            } else if (name.equals("regional-rain")) {
                 preview(client, "clear");
                 var server = client.getServer();
                 var uuid = client.player.getUuid();

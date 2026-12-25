@@ -25,6 +25,10 @@ public record SurfaceClimate(float ground, float cover, float vapor, float heat,
         return Math.min(1, (.052f + vapor) / capacity(temperature(dayTime, y)));
     }
 
+    float surplus(float ambient, float front) {
+        return vapor + .052f - capacity(ambient + heat - 7 * front);
+    }
+
     private static float shade(float density, float area) {
         return (float) -Math.expm1(-area * density);
     }
@@ -33,11 +37,11 @@ public record SurfaceClimate(float ground, float cover, float vapor, float heat,
     // moisture. Ash holds heat, while exposed sand, foliage and water cool the air.
     public SurfaceClimate evolve(float sand, float leaves, float water, float hotRock, float wind,
                                  float ambient, float front, float storm) {
-        return evolve(sand, leaves, water, hotRock, wind, ambient, front, storm, true);
+        return evolve(sand, leaves, water, hotRock, wind, ambient, front, storm, 1f);
     }
 
     SurfaceClimate evolve(float sand, float leaves, float water, float hotRock, float wind,
-                          float ambient, float front, float storm, boolean allowRain) {
+                          float ambient, float front, float storm, float regional) {
         float g = MathHelper.lerp(.12f, ground, shade(sand, 4));
         float c = MathHelper.lerp(.095f, cover, shade(leaves, 16));
         float wet = shade(water, 18);
@@ -50,7 +54,7 @@ public record SurfaceClimate(float ground, float cover, float vapor, float heat,
         // Loss of vapor feeds back into the shower, even if the land stays unchanged.
         float excess = Math.max(0, v + .052f - capacity(ambient + h - 7 * front));
         float shower = shade(excess, 5) * (1 - storm);
-        float intensity = allowRain ? MathHelper.lerp(.19f, rain, shower) : 0;
+        float intensity = MathHelper.lerp(.19f, rain, shower * regional);
         if (intensity < .0001f) intensity = 0;
         if (g + c + v + Math.abs(h) + intensity < .0001f) return ASH;
         return new SurfaceClimate(g, c, v, h, intensity);

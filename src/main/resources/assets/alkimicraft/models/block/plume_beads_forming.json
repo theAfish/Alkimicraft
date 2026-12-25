@@ -1,0 +1,143 @@
+{
+  "textures": {
+    "dew": "alkimicraft:item/soot_dew"
+  },
+  "elements": [
+    {
+      "from": [
+        4.45,
+        9.45,
+        4.45
+      ],
+      "to": [
+        5.55,
+        10.55,
+        5.55
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "north": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        }
+      }
+    },
+    {
+      "from": [
+        10.45,
+        7.45,
+        4.45
+      ],
+      "to": [
+        11.55,
+        8.55,
+        5.55
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "down": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "east": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "west": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "north": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        },
+        "south": {
+          "uv": [
+            6,
+            9,
+            7,
+            10
+          ],
+          "texture": "#dew"
+        }
+      }
+    }
+  ]
+}

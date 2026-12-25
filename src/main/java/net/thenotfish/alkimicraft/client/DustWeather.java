@@ -30,6 +30,7 @@ public final class DustWeather {
     private static float exposure, storm, localWind;
     private static boolean meter;
     private static DryClimate.Report report;
+    private static DryClimate.RainField field;
     private static float clarity, rain;
     private static Text windLine = Text.empty();
     private static int preview = -1;
@@ -39,6 +40,10 @@ public final class DustWeather {
         ClientPlayNetworking.registerGlobalReceiver(DryClimate.Report.ID, (snapshot, context) -> {
             var world = context.client().world;
             if (world != null && world.getRegistryKey() == AlkimiCraft.WORLD_KEY) report = snapshot;
+        });
+        ClientPlayNetworking.registerGlobalReceiver(DryClimate.RainField.ID, (grid, context) -> {
+            var world = context.client().world;
+            if (world != null && world.getRegistryKey() == AlkimiCraft.WORLD_KEY) field = grid;
         });
         ClientTickEvents.END_CLIENT_TICK.register(DustWeather::tick);
         HudRenderCallback.EVENT.register((g, delta) -> {
@@ -104,6 +109,7 @@ public final class DustWeather {
             storm = exposure = localWind = 0;
             meter = false;
             report = null;
+            field = null;
             clarity = rain = 0;
             windLine = Text.empty();
             return;
@@ -140,11 +146,13 @@ public final class DustWeather {
         if (mode == ParticlesMode.MINIMAL || camera.getSubmersionType() != CameraSubmersionType.NONE) return;
         var eye = camera.getPos();
         float amount = mode == ParticlesMode.DECREASED ? .4f : 1;
-        int drops = (int) (rain * amount * 105 + WIND.nextFloat());
+        int drops = preview < 0 && field != null && field.rates().length != 0 ? (int) (amount * 105) : 0;
         for (int i = 0; i < drops; i++) {
             double x = eye.x + WIND.nextDouble() * 24 - 12;
             double z = eye.z + WIND.nextDouble() * 24 - 12;
-            int floor = world.getTopY(Heightmap.Type.MOTION_BLOCKING, MathHelper.floor(x), MathHelper.floor(z));
+            float local = field.at(MathHelper.floor(x), MathHelper.floor(z));
+            if (local <= .01f || WIND.nextFloat() >= local) continue;
+            int floor = world.getTopY(Heightmap.Type.WORLD_SURFACE, MathHelper.floor(x), MathHelper.floor(z));
             double y = eye.y + WIND.nextDouble() * 8 + 3;
             if (y > floor) client.particleManager.addParticle(new SootRain(world, x, y, z,
                     localWind * weather.x() * .35, localWind * weather.z() * .35));

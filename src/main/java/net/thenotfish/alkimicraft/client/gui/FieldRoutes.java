@@ -14,7 +14,7 @@ enum FieldRoutes {
     WEATHER("open1", "rockTip", new FieldEntry[]{LICHEN, ROSETTE},
             item(Items.STONE), item(Items.GRAVEL), item(Items.SAND)),
     BASIN("open2", "poolTip", new FieldEntry[]{PLUME, ARTEMISIA},
-            PLUME.full(), item(ItemInit.WOODEN_BARREL), item(ItemInit.SEWAGE_WOODEN_BUCKET)),
+            PLUME.full(), item(ItemInit.SOOT_DEW), item(ItemInit.WOODEN_BARREL)),
     FILTER("open3", "reedTip", new FieldEntry[]{REED, BELL},
             REED.full(), picture("clear_pool"), BELL.full()),
     BIND("soil0", "method0", new FieldEntry[]{ARTEMISIA, POPLAR},
@@ -45,7 +45,6 @@ enum FieldRoutes {
 
     void plate(FieldIllustrations art, int x, int y, int w) {
         switch (this) {
-            case BASIN -> art.basin(x, y, w);
             case FILTER -> art.purify(x, y + 2, w);
             default -> sequence(art, x, y + 26, w, true);
         }

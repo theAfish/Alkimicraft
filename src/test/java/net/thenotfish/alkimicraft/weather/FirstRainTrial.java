@@ -3,6 +3,7 @@ package net.thenotfish.alkimicraft.weather;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.block.Blocks;
+import net.thenotfish.alkimicraft.blocks.PlumeDew;
 import net.minecraft.block.Block;
 import net.minecraft.item.Items;
 import net.minecraft.recipe.RecipeType;
@@ -35,7 +36,8 @@ import org.slf4j.LoggerFactory;
 
 /** Isolated integrated world only. Dig in generated ash and take all propagules
  * from a single unmodified book. Sprint real server ticks, never inject water,
- * force a shower, or advance a plant by hand. */
+ * force a shower, or advance a plant by hand during survival. The final
+ * regional fixture is separate and uses mature plants. */
 public final class FirstRainTrial {
     private static final Logger LOG = LoggerFactory.getLogger("FirstRainTrial");
     private final List<BlockPos> patch = new ArrayList<>();
@@ -47,7 +49,7 @@ public final class FirstRainTrial {
     private BlockPos collector;
     private ItemStack bucket;
     private int sticks, ash, dug, lastLevel;
-    private boolean raining, inspected;
+    private boolean seen, deposited, inspected;
 
     private ItemStack craft(ServerWorld world, int cost, Item result) {
         check(sticks >= cost && ash >= 1, "Insufficient ash drops");
@@ -189,15 +191,23 @@ public final class FirstRainTrial {
 
     private void capture(ServerWorld world, String name) {
         if (!REAL_TIME) world.getServer().getTickManager().stopSprinting();
+        if (name.equals("soot-dew")) {
+            player.teleport(world, center.getX() + 1.5, center.getY(), center.getZ() - 2.35, java.util.Set.of(), 23, 26);
+            player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            player.setSneaking(true);
+            var p = ripe(world).getFirst();
+            world.getBlockState(p).onUse(world, player, new BlockHitResult(Vec3d.ofCenter(p), Direction.UP, p, false));
+            player.setSneaking(false);
+        }
         if (name.equals("collector")) {
             player.teleport(world, center.getX() + 2.5, center.getY(), center.getZ() - .6, java.util.Set.of(), 0, 22);
             player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
             ((AbstractWoodenBarrel) BlockInit.WOODEN_BARREL_SEWAGE).onUseWithItem(ItemStack.EMPTY,
-                    world.getBlockState(collector), world, collector, player, Hand.MAIN_HAND, hit(collector));
+                    world.getBlockState(collector), world, collector, player, Hand.MAIN_HAND, hit(collector.up()));
         }
         if (name.equals("second-pool"))
             player.teleport(world, center.getX() + 1.5, center.getY(), center.getZ() - 1.85, java.util.Set.of(), 0, 34);
-        if (name.equals("first-rain"))
+        if (name.equals("first-pour"))
             player.teleport(world, center.getX() + 1.8, center.getY(), center.getZ() - .85, java.util.Set.of(), 45, 45);
         if (name.equals("first-water") || name.equals("first-dew"))
             player.teleport(world, center.getX() + 2.7, center.getY(), center.getZ() - 2.5, java.util.Set.of(), 42, 18);
@@ -212,10 +222,29 @@ public final class FirstRainTrial {
         check(world.isAir(p) && world.getBlockState(p.down()).isOf(Blocks.SAND), "Moss did not yield sand");
     }
 
+    private List<BlockPos> ripe(ServerWorld w) {
+        return patch.stream().filter(p -> w.getBlockState(p).get(PlumeDew.BEADS) == 6).toList();
+    }
+
     public void resume() {
         var world = player.getServerWorld();
         if (stage == 1 && "collector".equals(frame)) {
             inspected = true;
+        } else if (stage == 1 && "soot-dew".equals(frame)) {
+            var inventory = player.getInventory();
+            for (var p : ripe(world).subList(0, 6)) {
+                world.getBlockState(p).onUse(world, player, new BlockHitResult(Vec3d.ofCenter(p), Direction.UP, p, false));
+                check(world.getBlockState(p).get(Properties.AGE_3) == 1, "Harvest failed");
+            }
+            int slot = inventory.getSlotWithStack(ItemInit.SOOT_DEW.getDefaultStack());
+            check(slot >= 0 && inventory.getStack(slot).getCount() == 6, "Expected six harvested drops");
+            var drops = inventory.removeStack(slot, 6);
+            player.setStackInHand(Hand.MAIN_HAND, drops);
+            var barrel = world.getBlockState(collector);
+            ((AbstractWoodenBarrel) barrel.getBlock()).onUseWithItem(drops, barrel, world, collector,
+                    player, Hand.MAIN_HAND, hit(collector.up()));
+            check(drops.isEmpty() && AbstractWoodenBarrel.getLevel(world.getBlockState(collector)) == 3, "Dew transfer");
+            deposited = true;
         } else if (stage == 1) {
             lift(world, pit);
             check(DryClimate.basin(world, pit), "Prepared sand basin rejected");
@@ -276,16 +305,57 @@ public final class FirstRainTrial {
             stage++;
             capture(world, "second-pool");
             return;
+        } else if (stage == 5) {
+            // Independent, controlled garden after survival. Exercise the actual client rain field.
+            center = new BlockPos(168, 96, 168);
+            player.changeGameMode(GameMode.CREATIVE);
+            player.getAbilities().flying = true;
+            player.sendAbilitiesUpdate();
+            player.teleport(world, 168.5, 97.7, 164.5, java.util.Set.of(), 0, 26);
+            for (int x = -7; x <= 7; x++) {
+                for (int z = -7; z <= 7; z++) {
+                    var p = center.add(x, 0, z);
+                    world.setBlockState(p.down(2), Blocks.STONE.getDefaultState());
+                    world.setBlockState(p.down(), Blocks.SAND.getDefaultState());
+                    if (Math.abs(x) <= 4 && Math.abs(z) <= 4 && !p.equals(center))
+                        world.setBlockState(p, BlockInit.PLUMEGRASS.getDefaultState().with(Properties.AGE_3, 3));
+                }
+            }
+            world.setBlockState(center, BlockInit.WOODEN_BARREL.getDefaultState());
+            pit = center.east(2).down();
+            world.removeBlock(pit.up(), false);
+            world.setBlockState(pit.down(), Blocks.SAND.getDefaultState());
+            world.removeBlock(pit, false);
+            check(DryClimate.basin(world, pit), "No sand pit in rain fixture");
+            start = world.getTime();
+            seen = false;
+            LOG.info("REGIONAL_START 79 mature plumes, exposed barrel and sand pit");
         }
         frame = null;
         if (!REAL_TIME) world.getServer().getTickManager().startSprint(60000);
     }
 
     public void tick(ServerWorld world) {
-        if (player == null || player.getServerWorld() != world || frame != null || stage == 5) return;
+        if (player == null || player.getServerWorld() != world || frame != null || stage == 6) return;
         long elapsed = world.getTime() - start;
         if (elapsed % 20 != 0) return;
         var climate = DryClimate.get(world);
+        if (stage == 5) {
+            check(world.isAir(pit), "Rain filled the sand pit");
+            check(elapsed < 58000, "No regional rain");
+            var air = climate.report(world, center);
+            if (!seen && air.rain() > .01f) {
+                LOG.info("REGIONAL_RAIN at {} s {}", elapsed / 20, air);
+                seen = true;
+            }
+            if (AbstractWoodenBarrel.getLevel(world.getBlockState(center)) == 3 && air.rain() >= .14f
+                    && (world.getTimeOfDay() % 24000 < 12200 || elapsed > 30000)) {
+                stage++;
+                LOG.info("REGIONAL_PASS full barrel, dry pit, {}", air);
+                capture(world, "regional-rain");
+            }
+            return;
+        }
         if (elapsed % 2400 == 0)
             LOG.info("Field {} s, {}, pit {}, bud {}", elapsed / 20, climate.report(world, center),
                     world.getBlockState(pit), world.getBlockState(bud));
@@ -314,9 +384,15 @@ public final class FirstRainTrial {
             check(world.isAir(pit), "Rain filled the sand pit");
             var state = world.getBlockState(collector);
             int level = AbstractWoodenBarrel.getLevel(state);
-            if (!raining && climate.sample(center).rain() > 0) {
-                LOG.info("FIRST_RAIN_DETECTED {} s {}", elapsed / 20, climate.report(world, center));
-                raining = true;
+            check(climate.sample(center).rain() == 0, "Small plot generated rain");
+            if (!deposited) {
+                check(level == 0, "Free water");
+                int count = ripe(world).size();
+                if (elapsed % 600 == 0 || (!seen && count > 0))
+                    LOG.info("DEW {} s ripe {} {}", elapsed / 20, count, climate.report(world, center));
+                if (count > 0) seen = true;
+                if (count >= 6) capture(world, "soot-dew");
+                return;
             }
             if (level != lastLevel) {
                 lastLevel = level;
@@ -329,7 +405,7 @@ public final class FirstRainTrial {
             }
             player.setStackInHand(Hand.MAIN_HAND, bucket);
             ((AbstractWoodenBarrel) state.getBlock()).onUseWithItem(bucket, state, world, collector,
-                    player, Hand.MAIN_HAND, hit(collector));
+                    player, Hand.MAIN_HAND, hit(collector.up()));
             check(player.getMainHandStack().isOf(ItemInit.SEWAGE_WOODEN_BUCKET)
                     && world.getBlockState(collector).isOf(BlockInit.WOODEN_BARREL), "Failed to draw sewage");
             var filled = (WoodenBucket) player.getMainHandStack().getItem();
@@ -340,7 +416,7 @@ public final class FirstRainTrial {
             var restored = DryClimate.read(saved, world.getRegistryManager());
             check(restored.sample(center).equals(climate.sample(center)), "Climate persistence mismatch");
             stage = 2;
-            capture(world, "first-rain");
+            capture(world, "first-pour");
         } else if (stage == 2 && world.getFluidState(pit).isOf(Fluids.WATER)) {
             check(world.getBlockState(pit.up(2)).isOf(BlockInit.BLOCK_REED), "Purified before three reeds");
             stage = 3;

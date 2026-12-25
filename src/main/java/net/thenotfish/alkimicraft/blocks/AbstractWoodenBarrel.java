@@ -49,6 +49,24 @@ public abstract class AbstractWoodenBarrel extends BlockWithEntity implements Bl
         ItemStack itemStack = player.getStackInHand(hand);
         boolean collector = state.isOf(BlockInit.WOODEN_BARREL_SEWAGE)
                 || (state.isOf(BlockInit.WOODEN_BARREL) && world.getRegistryKey() == AlkimiCraft.WORLD_KEY);
+        if (collector && itemStack.isOf(ItemInit.SOOT_DEW)) {
+            if (world instanceof ServerWorld server && player.canModifyBlocks() && server.canPlayerModifyAt(player, pos)) {
+                int level = getLevel(state);
+                int add = Math.min(3 - level, itemStack.getCount() / 2);
+                if (level == 3) {
+                    player.sendMessage(Text.translatable("rainbarrel.full", level), true);
+                } else if (!(world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel) || !barrel.isEmpty()) {
+                    player.sendMessage(Text.translatable("soot.empty"), true);
+                } else if (add == 0) {
+                    player.sendMessage(Text.translatable("soot.pair"), true);
+                } else if (world.setBlockState(pos, BlockInit.WOODEN_BARREL_SEWAGE.getDefaultState()
+                        .with(Properties.LEVEL_3, level + add))) {
+                    itemStack.decrementUnlessCreative(2 * add, player);
+                    player.sendMessage(Text.translatable(level + add == 3 ? "rainbarrel.full" : "soot.added", level + add), true);
+                }
+            }
+            return ItemActionResult.success(world.isClient);
+        }
         boolean bucket = itemStack.isOf(ItemInit.WOODEN_BUCKET) || itemStack.isOf(net.minecraft.item.Items.BUCKET);
         if (collector && (itemStack.isEmpty() || (bucket && !isFull(state)))
                 && world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel && barrel.isEmpty()) {
@@ -57,9 +75,9 @@ public abstract class AbstractWoodenBarrel extends BlockWithEntity implements Bl
                 int level = getLevel(state);
                 String hint = level == 3 ? "full" : !DryClimate.exposed(server, pos) ? "roof"
                         : !server.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE) ? "paused"
-                        : climate.minutesLeft() > 0 ? "early"
                         : climate.sample(pos).rain() > .01f ? "wet" : "dry";
-                player.sendMessage(Text.translatable("rainbarrel." + hint, level, climate.minutesLeft()), true);
+                player.sendMessage(Text.translatable("rainbarrel." + hint, level, Math.round(100 * climate.report(server, pos).humidity()),
+                        barrel.progressPercent()), true);
             }
             return ItemActionResult.success(world.isClient);
         }
