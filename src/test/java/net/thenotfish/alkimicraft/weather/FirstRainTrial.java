@@ -193,7 +193,7 @@ public final class FirstRainTrial {
         if (!REAL_TIME) world.getServer().getTickManager().stopSprinting();
         if (name.equals("soot-dew")) {
             player.teleport(world, center.getX() + 1.5, center.getY(), center.getZ() - 2.35, java.util.Set.of(), 23, 26);
-            player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+            emptyHand();
             player.setSneaking(true);
             var p = ripe(world).getFirst();
             world.getBlockState(p).onUse(world, player, new BlockHitResult(Vec3d.ofCenter(p), Direction.UP, p, false));
@@ -226,12 +226,23 @@ public final class FirstRainTrial {
         return patch.stream().filter(p -> w.getBlockState(p).get(PlumeDew.BEADS) == 6).toList();
     }
 
+    // Moss lifted from the sand can be picked up while the screenshot is being saved.
+    // Stow it just as a player would, without destroying the stack or awarding a drop.
+    private void emptyHand() {
+        var inventory = player.getInventory();
+        if (player.getMainHandStack().isEmpty()) return;
+        int free = inventory.getEmptySlot();
+        check(free >= 0, "No free slot for a picked-up item");
+        inventory.setStack(free, inventory.removeStack(inventory.selectedSlot));
+    }
+
     public void resume() {
         var world = player.getServerWorld();
         if (stage == 1 && "collector".equals(frame)) {
             inspected = true;
         } else if (stage == 1 && "soot-dew".equals(frame)) {
             var inventory = player.getInventory();
+            emptyHand();
             for (var p : ripe(world).subList(0, 6)) {
                 world.getBlockState(p).onUse(world, player, new BlockHitResult(Vec3d.ofCenter(p), Direction.UP, p, false));
                 check(world.getBlockState(p).get(Properties.AGE_3) == 1, "Harvest failed");
