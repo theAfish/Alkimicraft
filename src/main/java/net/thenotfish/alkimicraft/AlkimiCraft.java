@@ -25,6 +25,7 @@ import net.thenotfish.alkimicraft.init.*;
 import net.thenotfish.alkimicraft.items.DewBowl;
 import net.thenotfish.alkimicraft.items.PlantGuide;
 import net.thenotfish.alkimicraft.weather.DryClimate;
+import net.thenotfish.alkimicraft.wonders.AshWonders;
 
 import static net.minecraft.server.command.CommandManager.literal;
 
@@ -43,6 +44,7 @@ public class AlkimiCraft implements ModInitializer {
         SettlingAsh.init();
         Kindling.init();
         ItemInit.init();
+        AshWonders.init();
         PlantGuide.init();
         PlumeHarvest.init();
         DryClimate.init();

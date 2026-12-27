@@ -23,6 +23,7 @@ import net.thenotfish.alkimicraft.utils.BlockEntityRenders;
 import net.thenotfish.alkimicraft.utils.BlockRenders;
 import net.thenotfish.alkimicraft.utils.FluidRenders;
 import net.thenotfish.alkimicraft.utils.ItemRenders;
+import net.thenotfish.alkimicraft.wonders.AshWondersClient;
 
 @Environment(EnvType.CLIENT)
 public class AlkimiCraftClient implements ClientModInitializer {
@@ -37,6 +38,7 @@ public class AlkimiCraftClient implements ClientModInitializer {
         DustWeather.init();
         PlumeInput.init();
         WorkshopPreview.init();
+        AshWondersClient.init();
         ColonyModel.init();
         BlockRenders.defineRenders();
         ItemRenders.defineRenders();

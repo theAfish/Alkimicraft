@@ -84,7 +84,9 @@ public final class FirstRainTrial {
 
     private static int surface(ServerWorld world, int x, int z) {
         world.getChunk(x >> 4, z >> 4);
-        return world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z);
+        // Measure the solid bed under a removable handful. Leave plants and roots out of the plot.
+        var top = world.getTopPosition(Heightmap.Type.WORLD_SURFACE, new BlockPos(x, 0, z));
+        return world.getBlockState(top.down()).isOf(BlockInit.LOOSE_ASH) ? top.getY() - 1 : top.getY();
     }
 
     private static BlockPos findSite(ServerWorld world, BlockPos earlierPlot) {
@@ -125,7 +127,10 @@ public final class FirstRainTrial {
         for (int i = -2; i <= 4; i++) {
             for (int j = -5; j <= 4; j++) {
                 var pos = center.add(i, 0, j);
-                for (int y = surface(world, pos.getX(), pos.getZ()) - 1; y >= center.getY(); y--) {
+                int top = surface(world, pos.getX(), pos.getZ());
+                var pile = pos.withY(top);
+                if (world.getBlockState(pile).isOf(BlockInit.LOOSE_ASH)) world.breakBlock(pile, false);
+                for (int y = top - 1; y >= center.getY(); y--) {
                     var target = pos.withY(y);
                     check(world.getBlockState(target).isOf(BlockInit.ASH_BLOCK), "Not ash");
                     if (sticks < 5 || ash < 2) {

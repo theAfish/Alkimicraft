@@ -1,0 +1,9 @@
+{"parent":"minecraft:block/block","textures":{"particle":"alkimicraft:block/organ_flute","stem":"alkimicraft:block/organ_flute","bell":"alkimicraft:block/organ_bell","lip":"alkimicraft:block/organ_lip","bore":"alkimicraft:block/organ_bore"},"elements":[{"from":[5,0,5],"to":[11,1,11],"faces":{"north":{"texture":"#stem"},"south":{"texture":"#stem"},"east":{"texture":"#stem"},"west":{"texture":"#stem"},"down":{"texture":"#stem"},"up":{"texture":"#stem"}}},
+{"from":[6,1,6],"to":[10,2,7],"faces":{"north":{"texture":"#stem"},"south":{"texture":"#bore"},"east":{"texture":"#stem"},"west":{"texture":"#stem"},"down":{"texture":"#stem"}}},
+{"from":[6,1,9],"to":[10,2,10],"faces":{"south":{"texture":"#stem"},"north":{"texture":"#bore"},"east":{"texture":"#stem"},"west":{"texture":"#stem"},"down":{"texture":"#stem"}}},
+{"from":[6,1,7],"to":[7,2,9],"faces":{"west":{"texture":"#stem"},"east":{"texture":"#bore"},"down":{"texture":"#stem"}}},
+{"from":[9,1,7],"to":[10,2,9],"faces":{"east":{"texture":"#stem"},"west":{"texture":"#bore"},"down":{"texture":"#stem"}}},
+{"from":[6,2,6],"to":[10,4,7],"faces":{"north":{"texture":"#bell","uv":[5,3,11,5]},"south":{"texture":"#bore"},"east":{"texture":"#bell","uv":[5,3,11,5]},"west":{"texture":"#bell","uv":[5,3,11,5]},"up":{"texture":"#lip"}}},
+{"from":[6,2,9],"to":[10,4,10],"faces":{"south":{"texture":"#bell","uv":[5,3,11,5]},"north":{"texture":"#bore"},"east":{"texture":"#bell","uv":[5,3,11,5]},"west":{"texture":"#bell","uv":[5,3,11,5]},"up":{"texture":"#lip"}}},
+{"from":[6,2,7],"to":[7,4,9],"faces":{"west":{"texture":"#bell","uv":[5,3,11,5]},"east":{"texture":"#bore"},"up":{"texture":"#lip"}}},
+{"from":[9,2,7],"to":[10,4,9],"faces":{"east":{"texture":"#bell","uv":[5,3,11,5]},"west":{"texture":"#bore"},"up":{"texture":"#lip"}}}]}

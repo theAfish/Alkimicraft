@@ -11,6 +11,7 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.chunk.Chunk;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.wonders.AshWonders;
 
 /** The noise router closes the cave roof at Y=59. All relief above it uses world coordinates. */
 public final class AshLandforms {
@@ -39,6 +40,7 @@ public final class AshLandforms {
     public static void buildSurface(ChunkRegion region, Chunk chunk) {
         if (region.toServerWorld().getRegistryKey() != AlkimiCraft.WORLD_KEY) return;
         buildSurface(region.getSeed(), chunk, spring -> region.scheduleFluidTick(spring, Fluids.LAVA, 30));
+        AshWonders.scatter(region, chunk);
     }
 
     public static void buildSurface(long seed, Chunk chunk, java.util.function.Consumer<BlockPos> springs) {

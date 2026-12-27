@@ -13,7 +13,7 @@ abstract class PreviewWindowMixin {
     @Inject(method = "<init>", at = @At(value = "INVOKE",
             target = "Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J", remap = false))
     private void hidePreview(CallbackInfo ci) {
-        if (Boolean.getBoolean("alkimicraft.ecologyPreview")) {
+        if (Boolean.getBoolean("alkimicraft.ecologyPreview") || Boolean.getBoolean("alkimicraft.hideTestWindow")) {
             GLFW.glfwWindowHint(GLFW.GLFW_VISIBLE, GLFW.GLFW_FALSE);
             GLFW.glfwWindowHint(GLFW.GLFW_FOCUSED, GLFW.GLFW_FALSE);
             GLFW.glfwWindowHint(GLFW.GLFW_FOCUS_ON_SHOW, GLFW.GLFW_FALSE);

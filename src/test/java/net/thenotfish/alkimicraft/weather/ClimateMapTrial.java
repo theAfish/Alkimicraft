@@ -23,7 +23,8 @@ final class ClimateMapTrial {
                 && node.canUse(server.getCommandSource().withLevel(2)), "Climate map permission");
         for (var mode : new String[]{"wind", "humidity", "off"})
             c.assertTrue(node.getChild(mode) != null, "Missing layer " + mode);
-        var center = new BlockPos(392, 96, 392);
+        // Keep the wind survey clear of the pipe bed in CrownTests.
+        var center = new BlockPos(392, 96, 536);
         var cp = new ChunkPos(center);
         for (int i = -2; i <= 2; i++)
             for (int j = -2; j <= 2; j++) w.getChunk(cp.x + i, cp.z + j);

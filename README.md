@@ -8,7 +8,7 @@ Alkimicraft is a Fabric mod for Minecraft Java Edition **1.21.1**. Travel to **T
 
 Use **Java 21** with Minecraft **1.21.1**. This preview was tested with Fabric Loader **0.18.3** and [Fabric API **0.116.7+1.21.1**](https://modrinth.com/mod/fabric-api/versions?g=1.21.1).
 
-1. Put `alkimicraft-0.1.2+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
+1. Put `alkimicraft-0.1.3-wonders+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
 2. For multiplayer, install matching versions of the mod and Fabric API on the client and server.
 3. **Start a new Creative world.** Find the Mysterious Cube in the AlkimiCraft tab. You can also use this command with cheats enabled.
 
@@ -93,7 +93,9 @@ Plant **glasswort** on saline sand. When it turns red, replace nearby sewage wit
 
 The field guide is enough to reach the first clean pool. Dig through ash on a flat stretch to expose stone. Goldfleck lichen can colonize exposed stone. It cannot take root on basalt or blackstone.
 
-New terrain uses one Ash Flats biome. Wind-shaped dunes rise above shallow plains. Basalt mountains have blackstone bands, magma blocks, lava-filled craters and hillside springs. Below the stone roof, caves cut through deepslate and basalt, with lava below Y = -48. No ores, soil, vegetation, sewage or fresh water generate here. Use a new world to avoid abrupt boundaries with old chunks.
+New terrain uses one Ash Flats biome. Wind-shaped dunes rise above shallow plains. Basalt mountains have blackstone bands, magma blocks, lava-filled craters and hillside springs. Below the stone roof, caves cut through deepslate and basalt, with lava below Y = -48. No ores, soil, sewage or fresh water generate here. Use a new world to avoid abrupt boundaries with old chunks.
+
+Look for loose ash, ash fungi and cinder sprouts on the surface. Rare **wind organs** and **inverted trees** grow into the ash below. You can also find their seeds by digging unwashed ash blocks in The Dry. Plant them on full, unwashed ash blocks under open sky. See [风琴与倒生树](docs/ash-wonders.zh.md) for growing conditions and preview commands.
 
 ### Wind and ash storms
 
@@ -138,6 +140,7 @@ Set `JAVA_HOME` to your JDK 21 directory. The first build needs internet access 
 | `.\gradlew.bat build` | Compile, run the server GameTests and write JARs to `build/libs/` |
 | `.\gradlew.bat runClient` | Launch the development client with worlds and settings in `run/` |
 | `.\gradlew.bat runGametest` | Run server tests and write results to `build/gametest-results.xml` |
+| `.\gradlew.bat runWonderClient` | Check wild growth, preview both species and sow seeds in a new world under `build/wonder-client/`. Requires OpenGL. |
 | `./gradlew runSmokeClient -PrealTimeRain` | Observe automated survival in a fresh normal-difficulty world at default tick speed through clean water. The test supplies the entry cube, selects and levels the site, resolves ash loot and crafting, and operates the guide and buckets. |
 | `.\gradlew.bat runSmokeClient -PecologyPreview -PbookPreview` | Open the vanilla recipe book in a fresh isolated survival world, toggle the craftable filter, select and craft stick and wood recipes. Screenshots go to `build/ecology-preview/screenshots/book-*.png`. |
 | `.\gradlew.bat runSmokeClient -PecologyPreview` | Render the trial plants, tools and barrier in a hidden client under `build/ecology-preview/`. Requires OpenGL. |

@@ -1,0 +1,18 @@
+{
+  "block.wind_organ.breath": {
+    "subtitle": "subtitles.alkimicraft.organ_breath",
+    "sounds": [
+      "alkimicraft:wind_organ/breath1",
+      "alkimicraft:wind_organ/breath2",
+      "alkimicraft:wind_organ/breath3"
+    ]
+  },
+  "block.wind_organ.gale": {
+    "subtitle": "subtitles.alkimicraft.organ_gale",
+    "sounds": [
+      "alkimicraft:wind_organ/gale1",
+      "alkimicraft:wind_organ/gale2",
+      "alkimicraft:wind_organ/gale3"
+    ]
+  }
+}
