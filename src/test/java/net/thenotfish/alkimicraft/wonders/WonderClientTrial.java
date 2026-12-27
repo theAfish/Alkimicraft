@@ -158,6 +158,11 @@ public final class WonderClientTrial implements ClientModInitializer {
             if (t == 378) shot(c, "organ-crown");
             if (t < 385) return;
         }
+        if (scene == 4) {
+            if (t == 215) exposeTree(c);
+            if (t < 250) return;
+            shot(c, "tree-sprout-cutaway");
+        }
         if (last) {
             if (t == 225) {
                 c.options.hudHidden = false;
@@ -212,6 +217,29 @@ public final class WonderClientTrial implements ClientModInitializer {
                     LOG.info("SURVIVAL {} {}", plant, c.world.getBlockState(at.down()));
                 }
                 if (wild == 0) throw new AssertionError("No wild crowns in surveyed ash");
+                c.options.hudHidden = true;
+                exposeTree(c);
+            }
+            if (t == 445) {
+                shot(c, "tree-mature-cutaway");
+                server(c, p -> {
+                    var w = p.getServerWorld();
+                    var target = site.down(2).north();
+                    var vein = w.getBlockState(target);
+                    if (!vein.isOf(ROOT) || vein.get(InvertedRootBlock.IN_ASH))
+                        throw new AssertionError("Expected an exposed side root, got " + vein);
+                    if (p.interactionManager.getGameMode() != GameMode.SURVIVAL || !p.getMainHandStack().isEmpty()
+                            || p.getInventory().count(ROOT.asItem()) != 0 || !p.interactionManager.tryBreakBlock(target))
+                        throw new AssertionError("Could not mine a side root bare-handed in survival");
+                    // Step into the opening and let the normal pickup delay elapse.
+                    p.teleport(w, target.getX() + .5, target.getY(), target.getZ() + .5, Set.of(), 0, 10);
+                });
+            }
+            if (t >= 475) {
+                int roots = c.player.getInventory().count(ROOT.asItem());
+                if (roots == 0 && t < 545) return;
+                if (roots != 1) throw new AssertionError("Expected one collected root, got " + roots);
+                LOG.info("SURVIVAL collected one side root");
                 LOG.info("WONDERS CLIENT PASS, {} wild plants", wild);
                 c.scheduleStop();
             }
@@ -220,6 +248,24 @@ public final class WonderClientTrial implements ClientModInitializer {
             scene++;
             elapsed = 0;
         }
+    }
+
+    // Open two sides of the original planting column, leaving the crown, roots
+    // and a foothold for the camera intact. The sowing plots are four blocks north.
+    private void exposeTree(MinecraftClient c) {
+        var support = c.world.getBlockState(site.down());
+        if (!support.isOf(ROOT) || !support.get(InvertedRootBlock.IN_ASH))
+            throw new AssertionError("Missing ash around the first root: " + support);
+        server(c, p -> {
+            var w = p.getServerWorld();
+            var feet = site.east().north(2).down();
+            for (var q : BlockPos.iterate(site.add(-2, -3, -3), site.add(3, 0, 1))) {
+                if (q.getX() <= site.getX() && q.getZ() >= site.getZ()) continue;
+                if (q.getX() == feet.getX() && q.getZ() == feet.getZ() && q.getY() < feet.getY()) continue;
+                if (loose(w.getBlockState(q))) w.removeBlock(q, false);
+            }
+            p.teleport(w, feet.getX() + .5, feet.getY(), feet.getZ() + .5, Set.of(), 27, 28);
+        });
     }
 
     private static void server(MinecraftClient c, Consumer<ServerPlayerEntity> action) {

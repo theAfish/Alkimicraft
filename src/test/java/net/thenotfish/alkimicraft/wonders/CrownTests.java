@@ -33,6 +33,40 @@ public final class CrownTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void treeKeepsTheAshAroundItsFirstRoot(TestContext c) {
+        var w = c.getWorld();
+        var site = c.getAbsolutePos(new BlockPos(2, 4, 2));
+        var soil = site.down();
+        var vein = soil.down();
+        w.setBlockState(vein.down(), Blocks.STONE.getDefaultState());
+        w.setBlockState(vein, BlockInit.ASH_BLOCK.getDefaultState());
+        w.setBlockState(soil, BlockInit.ASH_BLOCK.getDefaultState());
+        w.setBlockState(site, TREE.getDefaultState());
+        WonderGrowth.grow(w, site, false, 0);
+        var first = reload(w.getBlockState(soil));
+        c.assertTrue(first.isOf(ROOT) && first.get(InvertedRootBlock.IN_ASH) && first.isFullCube(w, soil)
+                && loose(w.getBlockState(vein)), "First growth lost the ash collar or skipped a step");
+        WonderGrowth.grow(w, site, false, 1);
+        var second = w.getBlockState(vein);
+        c.assertTrue(second.isOf(ROOT) && !second.get(InvertedRootBlock.IN_ASH) && !second.isFullCube(w, vein),
+                "The free strand below the collar must leave space around it");
+        c.assertTrue(first.getOpacity(w, soil) == w.getMaxLightLevel() && second.getOpacity(w, vein) == 0,
+                "Only the first root should block skylight");
+        w.removeBlock(site, false);
+        c.assertTrue(w.getBlockState(soil).isFullCube(w, soil), "Harvesting the crown stripped the soil");
+
+        // Legacy saves stored only the axis. They must not fill all underground veins with ash.
+        var tag = NbtHelper.fromBlockState(first);
+        tag.getCompound("Properties").remove("in_ash");
+        var old = NbtHelper.toBlockState(Registries.BLOCK.getReadOnlyWrapper(), tag);
+        w.setBlockState(soil, old);
+        c.assertTrue(!old.get(InvertedRootBlock.IN_ASH) && !old.isFullCube(w, soil), "Legacy strand filled in");
+        w.setBlockState(site, TREE.getDefaultState());
+        c.assertTrue(old.isFullCube(w, soil), "Missing ash under a legacy crown");
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void emptyHandHarvestSurvivesReloadAndCannotDoublePay(TestContext c) {
         var w = c.getWorld();
         var local = new BlockPos(2, 2, 2);

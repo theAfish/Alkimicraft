@@ -6,6 +6,8 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
+import net.minecraft.item.Items;
+import net.minecraft.state.property.Properties;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
@@ -96,17 +98,47 @@ public final class MaterialTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void structuralPartsAreSolidWithoutYieldingFreeItems(TestContext c) {
+    public void hangingVeinsCanBeHarvestedAndReoriented(TestContext c) {
+        var w = c.getWorld();
+        var player = c.createMockPlayer(GameMode.SURVIVAL);
+        var p = c.getAbsolutePos(new BlockPos(2, 2, 2));
+        w.setBlockState(p.west(), Blocks.STONE.getDefaultState());
+        var hit = new BlockHitResult(Vec3d.ofCenter(p).add(-.5, 0, 0), Direction.EAST, p.west(), false);
+        var axe = new ItemStack(Items.STONE_AXE);
+        for (var state : ROOT.getStateManager().getStates()) {
+            w.setBlockState(p, state);
+            c.assertTrue(!state.getCollisionShape(w, p).isEmpty(), "No collision for " + state);
+            c.assertTrue(state.isSideSolidFullSquare(w, p, Direction.UP), "Root cannot carry settling ash " + state);
+            c.assertTrue(player.canHarvest(state) && state.getHardness(w, p) >= 0, "Cannot harvest " + state);
+            var loot = Block.getDroppedStacks(state, w, p, null, player, axe);
+            c.assertTrue(loot.size() == 1 && loot.getFirst().isOf(ROOT.asItem()) && loot.getFirst().getCount() == 1,
+                    "Expected exactly one hanging vein with an axe for " + state);
+
+            w.breakBlock(p, true, player);
+            var drops = w.getEntitiesByClass(ItemEntity.class, new Box(p), entity -> true);
+            c.assertTrue(w.isAir(p) && drops.size() == 1, "Expected one hand-mined drop for " + state);
+            var stack = drops.getFirst().getStack();
+            c.assertTrue(stack.isOf(ROOT.asItem()) && stack.getCount() == 1, "Wrong hanging vein drop for " + state);
+            drops.getFirst().discard();
+            player.setStackInHand(Hand.MAIN_HAND, stack);
+            stack.useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND, hit));
+            var placed = w.getBlockState(p);
+            c.assertTrue(stack.isEmpty() && placed.isOf(ROOT) && placed.get(Properties.AXIS) == Direction.Axis.X
+                    && !placed.get(InvertedRootBlock.IN_ASH), "Replanted vein retained soil or orientation for " + state);
+        }
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void windOrganPartsAreSolidWithoutYieldingFreeItems(TestContext c) {
         var w = c.getWorld();
         var player = c.createMockPlayer(GameMode.SURVIVAL);
         var p = c.getAbsolutePos(new BlockPos(2, 2, 2));
         w.setBlockState(p.down(), Blocks.STONE.getDefaultState());
-        for (var block : new Block[]{ROOT, CHANNEL, PIPE}) {
+        for (var block : new Block[]{CHANNEL, PIPE}) {
             for (var state : block.getStateManager().getStates()) {
                 w.setBlockState(p, state);
                 c.assertTrue(!state.getCollisionShape(w, p).isEmpty(), "No collision for " + state);
-                if (block == ROOT)
-                    c.assertTrue(state.isSideSolidFullSquare(w, p, Direction.UP), "Root cannot carry settling ash " + state);
                 c.assertTrue(player.canHarvest(state) && state.getHardness(w, p) >= 0, "Cannot clear " + state);
                 c.assertTrue(Block.getDroppedStacks(state, w, p, null, player, ItemStack.EMPTY).isEmpty(),
                         "Generated growth yielded extra items " + state);

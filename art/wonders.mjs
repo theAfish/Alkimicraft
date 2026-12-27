@@ -2,6 +2,7 @@
 //     node art/wonders.mjs
 import { encode } from './pixels.mjs'
 import './root-sacs.mjs'
+import './root-item.mjs'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -172,41 +173,87 @@ axisBlock('organ_channel',
 3332135222233332
 3222215313223323`)
 
-// Slate-blue tissue parts around cold capillaries. Neither axis has a cut end.
+// Cool highlights on the low blisters above the ash.
 const frost = '16172b 222039 2e2a4a 3d375e 454c73 4e6582 58879b 6eb6bd 9be0d5 d7f7e3 ffffd8 78629b a588c4 d9b1cd f3b68c ffdf9d'
-axisBlock('inverted_root',frost,`
-2334137624321124
-2325138621431134
-1244137622241245
-2144146542442165
-11532456b4542663
-2152443577646762
-2343422469877531
-3344411356753211
-4245322247731143
-6215643347511256
-7632464356414542
-3622135675224431
-2542123863244212
-23441376234b4212
-1235137523332213
-2334137624321124`,`
-1134435421341123
-224b465321544133
-2353465b46631245
-1441257bc7413552
-2543246875234651
-3655435764467631
-1457763556786412
-2145987678543222
-2213577656431344
-1344565433323596
-4367753223435574
-5644633356543312
-4237521476532212
-1136423553433143
-2244346321344154
-1334354221243132`)
+// Narrow, low contrast fibres run with the vein. The tiling row matches at
+// every joint, with colour reserved for the thinner tissue and exposed ends.
+axisBlock('inverted_root','181926 222235 2a2b41 34374d 3e455c 45596d 507683 659592 96c9bb',`
+1233454332233221
+1233454332233221
+1233454322234321
+1233454322234421
+1233454322234421
+1233554322234321
+1234564322234321
+1234544322233321
+1235433322233321
+1235433222333321
+1234433222333421
+1234433322333421
+1234543322333421
+1233444332333321
+1233454332233221
+1233454332233221`,`
+1112222222222111
+1123334433343211
+1233445555543421
+1234555444554331
+2345555455554432
+2345545666555442
+2345446776544442
+2345456787654442
+2344456776545442
+2344545665445432
+2344544554455432
+2345554444554432
+1234555555544331
+1233444555433321
+1123333333333211
+1112222222222111`)
+
+// The crown keeps a block of ash. Fine veins emerge through the sides near
+// its base and meet the narrow end of the first exposed strand underneath.
+const soil = '272629 2e2d31 333235 39383b 424042 4c4949 262638 34354c 405066 4c6b7b 62908e'
+function rootedAsh(id, lines) {
+  const grain=mottled(8,ashLayers)
+  const marks=rows(lines)
+  if (marks.length!==16 || marks.some(row=>row.length!==16)) throw Error('Invalid ash pattern: '+id)
+  draw('block/'+id,soil,(x,y)=>marks[y][x]==='.' ? Math.max(0,Math.min(5,grain(x,y)-1)) : marks[y][x])
+}
+rootedAsh('inverted_root_soil',`
+................
+................
+................
+................
+................
+.........6......
+.........76.....
+........68......
+.......687......
+.....6676.76....
+....76.67..86...
+...76..68...76..
+...6..689...6...
+..6..6876....6..
+....688676...76.
+....876687....6.`)
+rootedAsh('inverted_root_base',`
+....876687....6.
+...67..6876..6..
+.66....697..67..
+6...6..687.76...
+...67..68776..66
+..67..68976.67..
+.6776689976786..
+6898768998787666
+.668988998787896
+...6778866676.67
+..67..687...76..
+.76...6976...76.
+66...68768....6.
+....687..76....6
+.....76..86.....
+....67...67.....`)
 
 // Broad worn surfaces, with the lightest strip along one edge. The dark
 // inside of the opening is visible from the side even against pale terrain.
@@ -426,7 +473,7 @@ draw('block/inverted_seed_case', '583644 805054 ad7060 d19774 eaba87 f5d39e ffe9
 1222212222111111
 1111111111111110
 0011110011000000`))
-const sensors={sac:'inverted_seed_case',particle:'inverted_root',ash:'ash_block',skin:'inverted_iris',threads:'inverted_leaf'}
+const sensors={sac:'inverted_seed_case',particle:'inverted_root',skin:'inverted_iris',threads:'inverted_leaf'}
 function blister(elements,skin,x,y,z,r,h,angle) {
   const rotation = {origin:[x,y,z],axis:'y',angle}
   const flank = [skin,[0,6,16,16]], dome = [skin,[0,0,16,8]]
@@ -438,14 +485,12 @@ function blister(elements,skin,x,y,z,r,h,angle) {
   box(elements,[x-rim,y+h-1,z-rim],[x+rim,y+h,z+rim],{n:dome,s:dome,w:dome,e:dome,u:dome},rotation)
 }
 plant('inverted_tree',sensors,(elements,age) => {
-  // The underground network replaces the solid soil directly below the crown.
-  box(elements,[0,0,0],[16,.04,16],{u:'ash',d:'ash',n:'ash',s:'ash',e:'ash',w:'ash'})
   const edge = 4-age*1.25
-  box(elements,[edge,.04,edge],[16-edge,.16,16-edge],{u:['threads',[0,0,16,16]]})
-  blister(elements,'skin',7.5,.04,8,1.5+.5*age,2.5+.75*age,22.5)
-  if (age>=1) blister(elements,'skin',10.5,.04,6,1.25+.25*age,2+age*.375,-22.5)
-  if (age>=2) blister(elements,'skin',5,.04,10.75,1.75,2.25,45)
-  if (age===3) blister(elements,'skin',11,.04,10.5,1.5,2.75,-22.5)
+  box(elements,[edge,0,edge],[16-edge,.12,16-edge],{u:['threads',[0,0,16,16]]})
+  blister(elements,'skin',7.5,0,8,1.5+.5*age,2.5+.75*age,22.5)
+  if (age>=1) blister(elements,'skin',10.5,0,6,1.25+.25*age,2+age*.375,-22.5)
+  if (age>=2) blister(elements,'skin',5,0,10.75,1.75,2.25,45)
+  if (age===3) blister(elements,'skin',11,0,10.5,1.5,2.75,-22.5)
 }, elements => {
   blister(elements,'sac',6.5,3.5,7.25,1.75,4.5,-22.5)
   blister(elements,'sac',9.5,3.25,9,1.5,3.5,45)

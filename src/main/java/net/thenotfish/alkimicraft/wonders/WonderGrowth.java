@@ -22,8 +22,8 @@ import static net.thenotfish.alkimicraft.wonders.AshWonders.*;
 public final class WonderGrowth {
     public static final int STEPS = 64;
     private static final int ARMS = 8;
-    // Replacing a full cube with another does not need a flood of neighbour
-    // updates. In particular, never ask for a neighbour across an unloaded edge.
+    // All buried tissue still supports the ash above it. Avoid propagating
+    // neighbour updates across unloaded chunk edges during growth.
     private static final int UPDATE = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
 
     private final ServerWorld world;
@@ -80,7 +80,10 @@ public final class WonderGrowth {
     // Calls here only use a column that was checked by surface() or loaded().
     private boolean place(BlockPos p, Axis axis) {
         if (world.getBlockState(p).isOf(tissue)) return true;
-        return available(p) && world.setBlockState(p, tissue.getDefaultState().with(Properties.AXIS, axis), UPDATE);
+        if (!available(p)) return false;
+        var state = tissue.getDefaultState().with(Properties.AXIS, axis);
+        if (tissue == ROOT && p.up().equals(crown)) state = state.with(InvertedRootBlock.IN_ASH, true);
+        return world.setBlockState(p, state, UPDATE);
     }
 
     private boolean bind(BlockPos p) {
