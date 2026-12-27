@@ -1,16 +1,25 @@
 package net.thenotfish.alkimicraft.weather;
 
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.HashSet;
 import java.util.WeakHashMap;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.StainedGlassPaneBlock;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.*;
+import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.minecraft.world.chunk.Chunk;
+import net.minecraft.world.chunk.ChunkStatus;
 import net.thenotfish.alkimicraft.blocks.BrushBarrier;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
@@ -30,9 +39,79 @@ public final class AshStorm {
 
     public static float exposure(World world, Vec3d feet, float height, AshWind.Weather wind) {
         var probe = new BlockPos.Mutable();
+        int x = MathHelper.floor(feet.x), z = MathHelper.floor(feet.z);
+        int top = MathHelper.floor(feet.y + .88 * height);
+        int floor = MathHelper.floor(feet.y);
+        if (!world.isChunkLoaded(x >> 4, z >> 4)) return 0;
+        if (world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, x, z) > top) {
+            var search = new Openings(world, x, z);
+            if (!search.reachesOutside(probe, top) && (floor == top || !search.reachesOutside(probe, floor))) return 0;
+        }
         return .50f * ray(world, feet, height, wind.angle(), probe)
                 + .25f * ray(world, feet, height, wind.angle() - .38, probe)
                 + .25f * ray(world, feet, height, wind.angle() + .38, probe);
+    }
+
+    // A roof leaves sideways access to grit. Look for a connected open column
+    // without crossing diagonal cracks or treating an unloaded chunk as outdoors.
+    // Only covered samples pay for this search. The short rays still set strength.
+    private static final class Openings {
+        private static final int REACH = 16;
+        private static final int WIDTH = REACH * 2 + 1;
+        private static final int[] STEPS = {1, -1, WIDTH, -WIDTH};
+        private final World world;
+        private final int x, z;
+        private final Chunk[] chunks = new Chunk[9];
+        private final BitSet seen = new BitSet(WIDTH * WIDTH);
+        private final int[] queue = new int[1 + 2 * REACH * (REACH + 1)]; // Diamond of reachable cells.
+
+        Openings(World world, int x, int z) {
+            this.world = world;
+            this.x = x;
+            this.z = z;
+        }
+
+        // The two horizontal slices share at most 3x3 chunks for this sample only.
+        private Chunk chunk(int cx, int cz) {
+            int index = 4 + (cx - (x >> 4)) + 3 * (cz - (z >> 4));
+            if (chunks[index] == null && world.isChunkLoaded(cx, cz))
+                chunks[index] = world.getChunk(cx, cz, ChunkStatus.FULL, false);
+            return chunks[index];
+        }
+
+        private boolean sealed(BlockState state, BlockPos pos) {
+            if (state.isAir() || WindFold.matches(state)) return false;
+            if (state.getBlock() instanceof DoorBlock) return !state.get(Properties.OPEN);
+            return state.isFullCube(world, pos) || state.isOf(Blocks.GLASS_PANE)
+                    || state.getBlock() instanceof StainedGlassPaneBlock;
+        }
+
+        boolean reachesOutside(BlockPos.Mutable probe, int y) {
+            seen.clear();
+            int head = 0, tail = 1;
+            queue[0] = WIDTH * WIDTH / 2;
+            seen.set(queue[0]);
+            for (int distance = 1; distance <= REACH && head < tail; distance++) {
+                int end = tail;
+                while (head < end) {
+                    int cell = queue[head++];
+                    for (int step : STEPS) {
+                        int next = cell + step;
+                        if (seen.get(next)) continue;
+                        seen.set(next);
+                        int nx = x + next % WIDTH - REACH, nz = z + next / WIDTH - REACH;
+                        var chunk = chunk(nx >> 4, nz >> 4);
+                        if (chunk == null) continue;
+                        probe.set(nx, y, nz);
+                        if (sealed(chunk.getBlockState(probe), probe)) continue;
+                        if (chunk.sampleHeightmap(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, nx & 15, nz & 15) < y)
+                            return true;
+                        queue[tail++] = next;
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     private static float ray(World world, Vec3d feet, float h, double angle, BlockPos.Mutable p) {

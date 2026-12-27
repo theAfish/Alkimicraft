@@ -4,11 +4,13 @@ import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.thenotfish.alkimicraft.blocks.Kindling;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.enums.DoubleBlockHalf;
 import net.thenotfish.alkimicraft.blocks.PlumeDew;
 import net.thenotfish.alkimicraft.blocks.PlumeHarvest;
 import net.thenotfish.alkimicraft.items.DewBowl;
 import net.thenotfish.alkimicraft.blocks.entities.PressEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.ItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.Items;
 import net.thenotfish.alkimicraft.blocks.entities.WoodenBarrelEntity;
@@ -458,13 +460,68 @@ public final class SuccessionTests implements FabricGameTest {
         c.complete();
     }
 
-    private record FoldExposure(float ground, float grit) {
-        static FoldExposure at(ServerWorld w, BlockPos pos, AshWind.Weather wind) {
-            return new FoldExposure(AshWind.surfaceExposure(w, pos, wind),
+    private record Exposure(float ground, float grit) {
+        static Exposure at(ServerWorld w, BlockPos pos, AshWind.Weather wind) {
+            return new Exposure(AshWind.surfaceExposure(w, pos, wind),
                     AshStorm.exposure(w, Vec3d.ofBottomCenter(pos), 1.8f, wind));
         }
 
-        boolean below(FoldExposure other) { return ground < other.ground && grit < other.grit; }
+        boolean below(Exposure other) { return ground < other.ground && grit < other.grit; }
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void sealedRoom(TestContext c) {
+        var w = c.getWorld();
+        var p = new BlockPos(1480, 175, 1584);
+        var east = new AshWind.Weather(0, .4f, 1);
+        int flags = Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
+        for (var q : BlockPos.iterate(p.add(-14, -1, -8), p.add(8, 3, 8)))
+            w.setBlockState(q, (q.getY() < p.getY() ? Blocks.STONE : Blocks.AIR).getDefaultState(), flags);
+        var open = Exposure.at(w, p, east);
+        c.assertTrue(open.ground() == 1 && open.grit() == 1, "Expected open ground");
+        for (var q : BlockPos.iterate(p.add(-8, 3, -8), p.add(8, 3, 8)))
+            w.setBlockState(q, Blocks.STONE.getDefaultState(), flags);
+        var canopy = Exposure.at(w, p, east);
+        c.assertTrue(canopy.ground() == 0 && canopy.grit() > 0, "Roof should stop surface wind but admit lateral grit");
+
+        // The centre is beyond the six-block reach of the local windbreak calculation.
+        for (var q : BlockPos.iterate(p.add(-8, 0, -8), p.add(8, 2, 8))) {
+            int x = q.getX() - p.getX(), z = q.getZ() - p.getZ();
+            if (Math.abs(z) == 8 || x == 8 || (x == -8 && Math.abs(z) > 3))
+                w.setBlockState(q, Blocks.STONE.getDefaultState(), flags);
+        }
+        var mouth = p.west(7);
+        var doorway = Exposure.at(w, mouth, east);
+        c.assertTrue(doorway.ground() == 0 && doorway.grit() > 0, "Upwind opening should let grit in");
+        var gap = BlockPos.iterate(p.add(-8, 0, -3), p.add(-8, 2, 3));
+        for (var q : gap) w.setBlockState(q, Blocks.STONE.getDefaultState(), flags);
+        var closed = Exposure.at(w, mouth, east);
+        var centre = Exposure.at(w, p, east);
+        c.assertTrue(centre.ground() == 0 && centre.grit() == 0 && closed.equals(centre), "Grit leaked into sealed room");
+        c.assertTrue(AshStorm.exposure(w, Vec3d.ofBottomCenter(p), .25f, new AshWind.Weather(Math.PI / 4, .4f, 1)) == 0,
+                "Diagonal gust reached items on a sealed floor");
+        var stick = new ItemEntity(w, p.getX() + .5, p.getY(), p.getZ() + .5, Items.STICK.getDefaultStack());
+        stick.setVelocity(Vec3d.ZERO);
+        c.assertTrue(!AshStorm.push(stick, east), "Loose item moved inside the sealed room");
+
+        var frame = p.west(8);
+        w.setBlockState(frame.up(), Blocks.GLASS_PANE.getDefaultState(), flags);
+        c.assertTrue(Exposure.at(w, p, east).equals(centre), "Glass window leaked grit");
+        var door = Blocks.OAK_DOOR.getDefaultState().with(Properties.HORIZONTAL_FACING, Direction.EAST);
+        for (boolean opened : new boolean[]{false, true, false}) {
+            var lower = door.with(Properties.OPEN, opened);
+            w.setBlockState(frame, lower, flags);
+            w.setBlockState(frame.up(), lower.with(Properties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.UPPER), flags);
+            c.assertTrue((Exposure.at(w, p, east).grit() > 0) == opened, "Grit ignored door state");
+        }
+        for (var q : gap) w.setBlockState(q, Blocks.AIR.getDefaultState(), flags);
+        var reopened = Exposure.at(w, mouth, east);
+        c.assertTrue(reopened.equals(doorway), "Opening the wall did not restore exposure");
+        c.assertTrue(AshStorm.push(stick, east), "Opening the wall did not restore drift");
+        org.slf4j.LoggerFactory.getLogger("SuccessionTests").info(
+                "ROOM_SHELTER open={} canopy={} doorway={} closed={} centre={} reopened={}",
+                open, canopy, doorway, closed, centre, reopened);
+        c.complete();
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
@@ -483,17 +540,17 @@ public final class SuccessionTests implements FabricGameTest {
             w.setBlockState(q, Blocks.AIR.getDefaultState(), flags);
             w.setBlockState(q.up(), Blocks.AIR.getDefaultState(), flags);
         }
-        var open = FoldExposure.at(w, p, east);
+        var open = Exposure.at(w, p, east);
         w.setBlockState(site, Blocks.STONE.getDefaultState(), flags);
-        var wall = FoldExposure.at(w, p, east);
+        var wall = Exposure.at(w, p, east);
         var tip = AshWonders.PIPE.getDefaultState().with(AshWonders.TIP, true);
         w.setBlockState(site, tip.with(AshWonders.THICKNESS, 1), flags);
-        var thin = FoldExposure.at(w, p, east);
+        var thin = Exposure.at(w, p, east);
         var wideTip = tip.with(AshWonders.THICKNESS, 3);
         w.setBlockState(site, wideTip, flags);
-        var wide = FoldExposure.at(w, p, east);
+        var wide = Exposure.at(w, p, east);
         c.assertTrue(wall.below(wide) && wide.below(thin) && thin.below(open), "Wrong fold porosity or width");
-        c.assertTrue(FoldExposure.at(w, p.up(), east).equals(open), "Short fold sheltered air above it");
+        c.assertTrue(Exposure.at(w, p.up(), east).equals(open), "Short fold sheltered air above it");
 
         var stalk = wideTip.with(AshWonders.TIP, false);
         var heading = WindFold.angle(site, stalk.getRenderingSeed(site.withY(0)));
@@ -502,22 +559,22 @@ public final class SuccessionTests implements FabricGameTest {
                 "Broad face should catch more wind than the edge");
         w.setBlockState(site, stalk, flags);
         w.setBlockState(site.up(), wideTip, flags);
-        var tall = FoldExposure.at(w, p, east);
-        var distant = FoldExposure.at(w, p.east(2), east);
+        var tall = Exposure.at(w, p, east);
+        var distant = Exposure.at(w, p.east(2), east);
         c.assertTrue(tall.below(wide) && tall.below(distant), "No additional body shelter or downwind recovery");
-        c.assertTrue(FoldExposure.at(w, p, west).equals(open) && FoldExposure.at(w, p.east(7), east).equals(open),
+        c.assertTrue(Exposure.at(w, p, west).equals(open) && Exposure.at(w, p.east(7), east).equals(open),
                 "Wind organ sheltered the upwind side or beyond its reach");
         for (var q : plot) {
             w.setBlockState(q, stalk, flags);
             w.setBlockState(q.up(), wideTip, flags);
         }
-        var dense = FoldExposure.at(w, p, east);
+        var dense = Exposure.at(w, p, east);
         c.assertTrue(dense.below(tall) && dense.ground() > 0 && dense.grit() > 0, "Stand must slow but not stop wind");
         for (var q : plot) {
             w.setBlockState(q.up(), Blocks.AIR.getDefaultState(), flags);
             w.setBlockState(q, Blocks.AIR.getDefaultState(), flags);
         }
-        c.assertTrue(FoldExposure.at(w, p, east).equals(open), "Shelter persisted after removing the stand");
+        c.assertTrue(Exposure.at(w, p, east).equals(open), "Shelter persisted after removing the stand");
         org.slf4j.LoggerFactory.getLogger("SuccessionTests").info(
                 "ORGAN_SHELTER open={} thinTip={} wideTip={} tall={} distant={} dense={} wall={}",
                 open, thin, wide, tall, distant, dense, wall);

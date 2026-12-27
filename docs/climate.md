@@ -23,6 +23,8 @@ Each 18,000-tick interval retains its original storm start, duration, severity a
 
 The internal angle starts at +X and increases toward +Z. The operator meter shows the direction of travel clockwise from north. Use circular differences for turns and vector averages for headings. The `WIND_CYCLE` test samples 24 game days, including 32 storms.
 
+Ordinary wind drops to zero under a roof. Blowing grit can enter an open shelter from the side. For a covered sample, `AshStorm` looks for a path to open sky at foot or face height, taking up to 16 horizontal steps through loaded blocks. The search cannot cross diagonal corners, solid walls, closed doors or glass panes. Without a path, exposure is zero. With a path, the same three upwind rays used outdoors measure shelter over the nearest six blocks. Opening or closing a door takes effect on the next measurement.
+
 ## Water and dust
 
 The survey checks the sky once above each nearby column of dust nets. Every panel with spare capacity gets one roll at its own height, even below a full panel. The wind component perpendicular to the mesh, local airborne dust, storm intensity and lateral shelter determine its chance. Rain above 1% stops collection. Each panel stores up to four handfuls in its block state. Collecting a handful does not remove a whole climate cell's dust.

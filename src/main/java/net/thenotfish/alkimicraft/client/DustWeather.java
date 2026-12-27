@@ -13,10 +13,12 @@ import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.RaycastContext;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.blocks.BrushBarrier;
 import net.thenotfish.alkimicraft.blocks.PlantVitality;
@@ -221,6 +223,10 @@ public final class DustWeather {
     private static void spawnStreak(MinecraftClient client, Vec3d eye, double dx, double dz) {
         var point = eye.add(-2.8 * dx, WIND.nextDouble() - .6, -2.8 * dz);
         if (!client.world.isAir(BlockPos.ofFloored(point))) return;
+        // A player outside a window can otherwise spawn streaks inside the room.
+        var path = new RaycastContext(eye, point, RaycastContext.ShapeType.COLLIDER,
+                RaycastContext.FluidHandling.NONE, client.player);
+        if (client.world.raycast(path).getType() != HitResult.Type.MISS) return;
         var streak = client.particleManager.addParticle(ASH, point.x, point.y, point.z, 0, 0, 0);
         if (streak == null) return;
         streak.setColor(.69f, .46f, .29f);
@@ -239,6 +245,9 @@ public final class DustWeather {
             double z = eye.z + WIND.nextDouble() * 18 - 9 - 4 * dz;
             var origin = BlockPos.ofFloored(x, y, z);
             if (!world.isAir(origin) || !world.isSkyVisible(origin)) continue;
+            // Glass roofs let in skylight but keep the airborne ash outside.
+            if (world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, origin.getX(), origin.getZ()) > origin.getY())
+                continue;
             var dust = client.particleManager.addParticle(ASH, x, y, z, 0, 0, 0);
             if (dust != null) {
                 float shade = .22f + WIND.nextFloat() * .29f;
