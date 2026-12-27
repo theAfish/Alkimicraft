@@ -14,6 +14,7 @@ import net.minecraft.resource.DataConfiguration;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
 import net.minecraft.world.GameRules;
@@ -23,6 +24,8 @@ import net.minecraft.world.gen.WorldPresets;
 import net.minecraft.world.level.LevelInfo;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.init.ItemInit;
+import net.thenotfish.alkimicraft.weather.AshStorm;
+import net.thenotfish.alkimicraft.weather.AshWind;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import java.util.Set;
@@ -147,6 +150,7 @@ public final class WonderClientTrial implements ClientModInitializer {
                 view(c, 12, 9, -13, 40, 26);
             }
             if (t == 255) {
+                checkWind(c);
                 shot(c, "organ-above");
                 preview(c, "storm");
             }
@@ -248,6 +252,32 @@ public final class WonderClientTrial implements ClientModInitializer {
             scene++;
             elapsed = 0;
         }
+    }
+
+    // Compare walkable spaces one block east of live folds with the open west
+    // edge of the same level plot. Freeze the heading so every sample is comparable.
+    private void checkWind(MinecraftClient c) {
+        var breeze = new AshWind.Weather(0, .4f, 0);
+        var gale = new AshWind.Weather(0, .4f, 1);
+        var edge = site.west(18);
+        float open = AshWind.strength(c.world, edge, breeze);
+        if (open != breeze.openWind(site.getY())
+                || AshStorm.exposure(c.world, Vec3d.ofBottomCenter(edge), 1.8f, gale) != 1)
+            throw new AssertionError("Unexpected shelter on the open edge");
+        int n = 0;
+        double ground = 0, body = 0;
+        for (var at : BlockPos.iterate(site.add(-17, 0, -17), site.add(17, 0, 17))) {
+            if (!c.world.getBlockState(at.west()).isOf(PIPE) || !c.world.isAir(at) || !c.world.isAir(at.up())) continue;
+            float local = AshWind.strength(c.world, at, breeze);
+            float exposure = AshStorm.exposure(c.world, Vec3d.ofBottomCenter(at), 1.8f, gale);
+            if (!(local > 0 && local < open && exposure > 0 && exposure < 1))
+                throw new AssertionError("Bad wind in the lee at " + at + " " + local + " " + exposure);
+            ground += local;
+            body += exposure;
+            n++;
+        }
+        if (n == 0) throw new AssertionError("No accessible spaces behind wind folds");
+        LOG.info("WIND ORGAN eastward samples={} open={} meanWind={} meanGrit={}", n, open, ground / n, body / n);
     }
 
     // Open two sides of the original planting column, leaving the crown, roots

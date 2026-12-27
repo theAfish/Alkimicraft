@@ -14,6 +14,7 @@ import net.minecraft.world.World;
 import net.thenotfish.alkimicraft.blocks.BrushBarrier;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
+import net.thenotfish.alkimicraft.wonders.WindFold;
 import net.thenotfish.alkimicraft.world.LoadedChunks;
 
 /** Windblown grit at body height. A canopy stops rain, but not lateral abrasion. */
@@ -40,6 +41,7 @@ public final class AshStorm {
         int floor = MathHelper.floor(feet.y);
         int top = MathHelper.floor(feet.y + .88 * h);
         float ankle = 1, waist = 1, face = 1;
+        float ankleFolds = 1, waistFolds = 1, faceFolds = 1;
         for (int i = 1; i <= 6; i++) {
             double x = feet.x - dx * step * i, z = feet.z - dz * step * i;
             p.set(x, feet.y, z);
@@ -49,6 +51,15 @@ public final class AshStorm {
                 p.setY(y);
                 var state = world.getBlockState(p);
                 if (state.isAir()) continue;
+                if (WindFold.matches(state)) {
+                    float through = WindFold.transmission(state, p, i, dx, dz);
+                    double low = y - feet.y;
+                    double high = low + WindFold.height(state, p);
+                    if (low <= .08 * h && high > .08 * h) ankleFolds = WindFold.combine(ankleFolds, through);
+                    if (low <= .50 * h && high > .50 * h) waistFolds = WindFold.combine(waistFolds, through);
+                    if (low <= .88 * h && high > .88 * h) faceFolds = WindFold.combine(faceFolds, through);
+                    continue;
+                }
                 if (BrushBarrier.hasGrid(state)) {
                     if (y == floor && i <= 3) {
                         float through = 1 - BrushBarrier.shelter(state, i, dx, dz);
@@ -70,7 +81,8 @@ public final class AshStorm {
                 if (low <= .88 * h && high >= .88 * h) face = Math.min(face, through);
             }
         }
-        return .18f * ankle + .32f * waist + .50f * face;
+        return .18f * Math.min(ankle, ankleFolds) + .32f * Math.min(waist, waistFolds)
+                + .50f * Math.min(face, faceFolds);
     }
 
     static void tick(ServerWorld world, boolean running) {

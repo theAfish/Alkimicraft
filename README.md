@@ -97,6 +97,8 @@ New terrain uses one Ash Flats biome. Wind-shaped dunes rise above shallow plain
 
 Look for loose ash, ash fungi and cinder sprouts on the surface. Rare **wind organs** and **inverted trees** grow into the ash below. You can also find their seeds by digging unwashed ash blocks in The Dry. Plant them on full, unwashed ash blocks under open sky. See [风琴与倒生树](docs/ash-wonders.zh.md) for growing conditions and preview commands.
 
+Wind organs slow the wind and catch blowing grit for up to six blocks downwind. Look for a cluster of broad folds facing the wind. Several rows offer more shelter, though some air still passes through the slits.
+
 ### Wind and ash storms
 
 Wind usually carries ash east or southeast, but it can turn north, south or back west. Between storms a shift typically takes two to three minutes. Gusts pass in seconds, and the wind tends to drop during a sharp change of direction. Each ash storm settles on a heading. Watch the drifting ash or the arrow above a dust net before choosing a sheltered spot.

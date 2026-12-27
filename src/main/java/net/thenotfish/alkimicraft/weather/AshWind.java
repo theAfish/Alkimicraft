@@ -11,6 +11,7 @@ import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.blocks.BrushBarrier;
 import net.thenotfish.alkimicraft.blocks.StonePile;
+import net.thenotfish.alkimicraft.wonders.WindFold;
 import net.thenotfish.alkimicraft.world.LoadedChunks;
 
 /** Shared, dimension-local weather. All strengths are fractions of full gale. */
@@ -186,11 +187,16 @@ public final class AshWind {
         double scale = Math.max(Math.abs(dx), Math.abs(dz));
         float remaining = BrushBarrier.hasGrid(local)
                 ? 1 - BrushBarrier.shelter(local, 1, dx, dz) : 1;
+        float folds = 1;
         for (int i = 1; i <= REACH; i++) {
             probe.set(origin.getX() - (int) Math.round(dx * i / scale), origin.getY(),
                     origin.getZ() - (int) Math.round(dz * i / scale));
             if (!LoadedChunks.contains(world, probe)) break;
             var state = world.getBlockState(probe);
+            if (WindFold.matches(state)) {
+                folds = WindFold.combine(folds, WindFold.transmission(state, probe, i, dx, dz));
+                continue;
+            }
             if (i <= 3 && BrushBarrier.hasGrid(state))
                 remaining = Math.min(remaining, 1 - BrushBarrier.shelter(state, i, dx, dz));
             if (i <= 4 && (plume(state) || plume(world.getBlockState(probe.down())))) {
@@ -200,11 +206,12 @@ public final class AshWind {
                 remaining = Math.min(remaining, 1 - StonePile.shelter(state, i));
             if (!state.isFullCube(world, probe)) continue;
             probe.move(0, 1, 0);
-            boolean tall = world.getBlockState(probe).isFullCube(world, probe);
+            var above = world.getBlockState(probe);
+            boolean tall = !WindFold.matches(above) && above.isFullCube(world, probe);
             float block = (tall ? .95f : .68f) * (REACH + 1 - i) / REACH;
             remaining = Math.min(remaining, 1 - block);
             if (tall) break;
         }
-        return remaining;
+        return Math.min(remaining, folds);
     }
 }

@@ -13,6 +13,7 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.wonders.AshWonders;
+import net.thenotfish.alkimicraft.wonders.WindFold;
 
 /** A single swept membrane, shaped once when the chunk mesh is built. */
 public final class WindFoldModel extends ForwardingBakedModel {
@@ -51,12 +52,10 @@ public final class WindFoldModel extends ForwardingBakedModel {
             case 2 -> 5 / 16f;
             default -> 6 / 16f;
         };
-        // The swept ends mostly point the same way across a patch of ash.
-        float angle = .4f * MathHelper.sin(pos.getX() * .13f + pos.getZ() * .17f)
-                + ((seed >> 16) & 255) * .007f - .89f;
+        float angle = WindFold.angle(pos, seed);
         float sin = MathHelper.sin(angle), cos = MathHelper.cos(angle);
         float reach = .25f + ((seed >> 24) & 15) * .023f;
-        float height = tip ? .79f + ((seed >> 28) & 15) * .014f : 1;
+        float height = tip ? WindFold.tipHeight(seed) : 1;
         float opening = .57f + ((seed >> 4) & 7) * .041f;
         float spread = 1.65f + ((seed >> 12) & 15) * .089f;
         float shoulder = .6f + ((seed >> 20) & 7) * .16f;
