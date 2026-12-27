@@ -32,6 +32,7 @@ public class AlkimiCraft implements ModInitializer {
         FluidInit.init();
         BlockInit.init();
         ItemInit.init();
+        net.thenotfish.alkimicraft.wonders.AshWonders.init();
         net.thenotfish.alkimicraft.items.PlantGuide.init();
         net.thenotfish.alkimicraft.weather.DryClimate.init();
         BlockEntityInit.init();

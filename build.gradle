@@ -74,6 +74,14 @@ loom {
             vmArg "-Dalkimicraft.smokeSeed=${project.findProperty('smokeSeed') ?: '1066'}"
             programArgs '--width', '854', '--height', '480'
         }
+        wonderClient {
+            client()
+            name 'AlkimiCraft Ash Wonders'
+            source sourceSets.test
+            runDir 'build/wonder-client'
+            vmArg '-Dalkimicraft.wonderTest=true'
+            programArgs '--width', '1280', '--height', '720'
+        }
         gametest {
             server()
             name 'AlkimiCraft GameTests'
@@ -97,6 +105,16 @@ tasks.named('runSmokeClient') {
         if (!options.exists()) {
             options.parentFile.mkdirs()
             options.text = 'onboardAccessibility:false\nsoundCategory_master:0.0\n'
+        }
+    }
+}
+
+tasks.named('runWonderClient') {
+    def options = layout.buildDirectory.file('wonder-client/options.txt').get().asFile
+    doFirst {
+        if (!options.exists()) {
+            options.parentFile.mkdirs()
+            options.text = 'onboardAccessibility:false\ntutorialStep:none\nlang:zh_cn\nsoundCategory_music:0.0\nshowSubtitles:true\nguiScale:3\n'
         }
     }
 }

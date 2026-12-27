@@ -47,6 +47,7 @@ public final class AshLandforms {
                 terrain.column(region, chunk, pos.set(x0 + x, base, z0 + z));
             }
         }
+        net.thenotfish.alkimicraft.wonders.AshWonders.scatter(region, chunk);
     }
 
     private void column(ChunkRegion region, Chunk chunk, BlockPos.Mutable pos) {

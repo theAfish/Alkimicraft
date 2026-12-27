@@ -6,10 +6,15 @@
   "entrypoints": {
     "fabric-gametest": [
       "net.thenotfish.alkimicraft.OasisTests",
-      "net.thenotfish.alkimicraft.weather.SuccessionTests"
+      "net.thenotfish.alkimicraft.weather.SuccessionTests",
+      "net.thenotfish.alkimicraft.weather.WonderClimateTests",
+      "net.thenotfish.alkimicraft.wonders.ShapeTests",
+      "net.thenotfish.alkimicraft.wonders.MaterialTests",
+      "net.thenotfish.alkimicraft.wonders.CrownTests"
     ],
     "client": [
-      "net.thenotfish.alkimicraft.ClientSmokeTest"
+      "net.thenotfish.alkimicraft.ClientSmokeTest",
+      "net.thenotfish.alkimicraft.wonders.WonderClientTrial"
     ]
   }
 }

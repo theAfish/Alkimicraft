@@ -451,7 +451,8 @@ public class ClientSmokeTest implements ClientModInitializer {
                 "Unexpected dry biomes " + biomes);
         var allowed = java.util.Set.of(Blocks.AIR, Blocks.CAVE_AIR, Blocks.BEDROCK, Blocks.STONE,
                 Blocks.DEEPSLATE, Blocks.BASALT, Blocks.BLACKSTONE, Blocks.MAGMA_BLOCK, Blocks.LAVA,
-                BlockInit.ASH_BLOCK);
+                BlockInit.ASH_BLOCK, net.thenotfish.alkimicraft.wonders.AshWonders.ORGAN,
+                net.thenotfish.alkimicraft.wonders.AshWonders.TREE);
         int flats = 0, dunes = 0, peaks = 0, lakes = 0, caves = 0, deepLava = 0;
         var random = net.minecraft.util.math.random.Random.create(dry.getSeed()
                 ^ net.minecraft.util.math.MathHelper.hashCode(0, 79, 0));

@@ -30,6 +30,7 @@ public class AlkimiCraftClient implements ClientModInitializer {
     public void onInitializeClient() {
         net.thenotfish.alkimicraft.client.DustWeather.init();
 
+        net.thenotfish.alkimicraft.wonders.AshWondersClient.init();
         ColonyModel.init();
         BlockRenders.defineRenders();
         ItemRenders.defineRenders();
