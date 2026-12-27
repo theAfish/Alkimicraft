@@ -53,5 +53,6 @@ public final class PipeVoice {
         nextBreathMs = now + Math.round(3100 - 1800 * drive) + random.nextInt(1000);
         world.playSound(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5,
                 drive > .45f ? GALE : BREATH, SoundCategory.BLOCKS, .23f + .32f * wind, pitch, false);
+        AshWondersClient.exhale(pos, weather, wind, random);
     }
 }

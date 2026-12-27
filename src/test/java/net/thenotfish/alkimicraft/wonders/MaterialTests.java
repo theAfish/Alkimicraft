@@ -16,11 +16,27 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.GameMode;
 import net.thenotfish.alkimicraft.blocks.AshBlock;
+import net.thenotfish.alkimicraft.blocks.SettlingAsh;
 import net.thenotfish.alkimicraft.init.BlockInit;
 
 import static net.thenotfish.alkimicraft.wonders.AshWonders.*;
 
 public final class MaterialTests implements FabricGameTest {
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void exposedNetworkSupportsAshOnLoad(TestContext c) {
+        var w = c.getWorld();
+        var p = c.getAbsolutePos(new BlockPos(2, 3, 2));
+        var ash = BlockInit.ASH_BLOCK.getDefaultState().with(AshBlock.CLEANED, 2);
+        w.setBlockState(p, ROOT.getDefaultState());
+        w.setBlockState(p.up(), ash);
+        // Re-run the same support scan as a newly loaded ash column.
+        SettlingAsh.survey(w, w.getChunk(p), (p.getZ() & 15) / 4 * 64);
+        c.runAtTick(32, () -> {
+            c.assertTrue(w.getBlockState(p.up()).equals(ash), "Ash collapsed through a root");
+            c.complete();
+        });
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void looseAshFallsWithItsCleaningProgress(TestContext c) {
         var w = c.getWorld();
@@ -89,6 +105,8 @@ public final class MaterialTests implements FabricGameTest {
             for (var state : block.getStateManager().getStates()) {
                 w.setBlockState(p, state);
                 c.assertTrue(!state.getCollisionShape(w, p).isEmpty(), "No collision for " + state);
+                if (block == ROOT)
+                    c.assertTrue(state.isSideSolidFullSquare(w, p, Direction.UP), "Root cannot carry settling ash " + state);
                 c.assertTrue(player.canHarvest(state) && state.getHardness(w, p) >= 0, "Cannot clear " + state);
                 c.assertTrue(Block.getDroppedStacks(state, w, p, null, player, ItemStack.EMPTY).isEmpty(),
                         "Generated growth yielded extra items " + state);

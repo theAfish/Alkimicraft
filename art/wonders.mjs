@@ -1,6 +1,7 @@
 // Original Ash Flats pixel art and block models. Regenerate with Node 22+:
 //     node art/wonders.mjs
 import { encode } from './pixels.mjs'
+import './root-sacs.mjs'
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
@@ -27,42 +28,43 @@ function seed(id, palette, pixels) {
   save('models/item/' + id, { parent: 'minecraft:item/generated', textures: {layer0:'alkimicraft:item/' + id} })
 }
 
-// Split tubular husk, verdigris seed tucked inside. Keep the silhouette readable in a slot.
-seed('wind_organ_seed', '34252a 5e3429 98432b c36735 e99549 f8c971 176065 30978b 80dac3 fff1b2', `
+// The pale outer skin wears away to a smoky grey where it meets the ash.
+const shell = '28272b 37363a 464447 575456 656160 756e68 867d72 968b7d a79c8a bab09c cdc2ac dfd5bf eee6d3'
+seed('wind_organ_seed', shell, `
 ................
-..........000...
-.........06980..
-.......0078870..
-.....00788760...
-....0688766010..
-...05407001320..
-..04954321310...
-..05334432110...
-..0421133310....
-..0322112210....
-...03221110.....
-...0143200......
-..010000........
-.00.............
+.............00.
+..........00b80.
+........00bba70.
+.......0bba860..
+......0ca87850..
+.....0ba716850..
+....0ba510870...
+...0ba5007950...
+...095106a730...
+..0875579840....
+..075679630.....
+..03567530......
+..0123300.......
+...0000.........
 ................`)
 
-// A silver samara, with the first bronze radicle already breaking through the casing.
-seed('inverted_tree_seed', '25313d 465765 859ea4 c3d6cd f9fff1 4a2b2a 855033 ba7540 e4ac57 ffe498', `
+// A detached cyst, opalescent sheath still trailing from the umbilicus.
+seed('inverted_tree_seed', '19152f 38355a 50608a 6babb7 b8f0de ebfff5 976386 da8671 f5b584 ffe7a3', `
 ................
-............00..
-..........0430..
-........044320..
-.......0433220..
-..00..04332210..
-.043004332110...
-.02310821100....
-..022597550.....
-..012587765.....
-...05577655.....
-.....56555......
-......575.......
-.....575........
-.....55.........
+.....00000......
+...004555400....
+..0454333340....
+..0432677630....
+.053168997320...
+.043167886230...
+..03216561320...
+..0232223320....
+...03234320.....
+...02003020.....
+..020.03.020....
+..03..02..03....
+..0..020..02....
+.....00....0....
 ................`)
 
 // Speckled, compressed clods. Low contrast and occasional trapped root threads
@@ -134,127 +136,132 @@ function axisBlock(id, palette, outer, core) {
   states(id, {'axis=y':{model:ref(id)},'axis=z':{model:ref(id),x:90},'axis=x':{model:ref(id),x:90,y:90}})
 }
 
-// Vascular bundles in a charcoal matrix. Small secondary lacunae beside a large,
-// fibrous, stepped central lumen distinguish a transverse cut from a root ring.
+// Dust settles across the shallow runners. Only a thin fracture shows through.
 axisBlock('organ_channel',
-  '17171c 262026 403337 544340 694838 875337 aa633c c27b46 dc9c57 f8ce7f 315757 489184 73b9a1',`
-3223265485753423
-2423265475653a23
-342325547566ab22
-34242655767ab632
-4334254586ab2563
-523426458ab43554
-352435557b654435
-2355357576644332
-3244557676653322
-4332a47586574423
-2432b56586565422
-34323b5686653523
-35322ab675653522
-532224a575653424
-4332265477653423
-3233265485753423`,`
-3522353433335323
-42a3356776543225
-2253678899876532
-32268866556787a3
-33687543223458ba
-4577521111124b74
-2785410000013583
-3786310000013584
-2786410000013576
-3685b10000013576
-357b521111124664
-44b8854322345762
-5ab6786655677533
-2a23467898874325
-2523344555543aa3
-3225433322335532`)
+  '322f32 393638 403c3e 484345 514b4a 5e5652 6e645c 807466 92836e',`
+3322216412233332
+2332216512332233
+2223315513233222
+3233315612323223
+3343211652122233
+3332221463223333
+3222322164311233
+2223333165212332
+3332221154123333
+2433211561233233
+3323214612322222
+2323215613332333
+2232116523332232
+2332165212333332
+3322155222223332
+3222216413233223`,`
+2323215312233332
+3332215412322233
+2223315413233222
+3243313512223333
+3333221452222233
+3322222452123332
+3343212164322233
+3322330165322332
+2232221354223223
+2323221442333223
+3233213522322222
+3323224513332323
+2232115412332232
+2322144222332332
+3332135222233332
+3222215313223323`)
 
-// Deeply fluted heartwood. The silver cork gleams through a warm grey outer rind.
-// A displaced growth centre and a short split make the end grain legible.
-axisBlock('inverted_root',
-  '38252b 4c3130 613f34 784d39 945f40 b37a4d ce985e eab872 ffdf93 716058 8e7966 ab977c c9b692 d9d5ae',`
-2a9314932a431492
-2a9323a3294324a2
-3b9323a2294214a3
-3ba223b329312393
-2a9123a33a314493
-2a9124924b323a42
-299123924c923a42
-29a214933ba32992
-29b324a329b21392
-39b32aa223a213a2
-3aa32b93239223a3
-4a933a9223923393
-3a933a9233924a32
-3922299324a24a22
-3931199324a33922
-3932139324923492`,`
-aa9349abcca9943a
-b32123443333321a
-a115566667665519
-9136744544455713
-9257466676754613
-a257464443776629
-b257464774546629
-b256454874546629
-c25645466544662a
-a25646555454662b
-925745444457662a
-9136745566755619
-a315666765567523
-b325444333342213
-aa32222222222219
-a9934a99abb9939a`)
+// Slate-blue tissue parts around cold capillaries. Neither axis has a cut end.
+const frost = '16172b 222039 2e2a4a 3d375e 454c73 4e6582 58879b 6eb6bd 9be0d5 d7f7e3 ffffd8 78629b a588c4 d9b1cd f3b68c ffdf9d'
+axisBlock('inverted_root',frost,`
+2334137624321124
+2325138621431134
+1244137622241245
+2144146542442165
+11532456b4542663
+2152443577646762
+2343422469877531
+3344411356753211
+4245322247731143
+6215643347511256
+7632464356414542
+3622135675224431
+2542123863244212
+23441376234b4212
+1235137523332213
+2334137624321124`,`
+1134435421341123
+224b465321544133
+2353465b46631245
+1441257bc7413552
+2543246875234651
+3655435764467631
+1457763556786412
+2145987678543222
+2213577656431344
+1344565433323596
+4367753223435574
+5644633356543312
+4237521476532212
+1136423553433143
+2244346321344154
+1334354221243132`)
 
-// Walls of the wind organs. The crown has an ivory cutting edge, an oxidized
-// blue-green throat and a dark slit. The inside of the tube is a separate material.
-const ceramic = '281820 402332 592b2c 77372b 97422b b4522d cf6934 e88943 f8a950 fdc968 ffe7a0 204447 276467 368079 59aea0 97dac0'
-draw('block/organ_flute',ceramic,rows(`
-4532524654343463
-5543535765343464
-6544536765453465
-6544636765454465
-6534536765444456
-5533525765443456
-5434535865453466
-5434635865453466
-5434635765453465
-6435635764453465
-6535635764354465
-6535635765354465
-6534635765354475
-6534635765353475
-5544635865453475
-5544535765453464`))
-draw('block/organ_bell',ceramic,rows(`
-8999899989988998
-7778877877887787
-5455456544554566
-deeefdedefeefdee
-cdcdeddcdecdedcd
-bcbbdcbbccbccbcb
-453cd253345c3465
-553c5357744c4465
-6534536005453466
-6534632002453466
-5434632002443465
-5434536115453465
-5534536875453464
-6534535764354465
-6533635765354465
-6533635765353465`))
-draw('block/organ_bore',ceramic,(x,y) => {
-  const n = (x*7 + y*11) % 5
-  if (y===0) return n===2 ? 4 : 3
-  if (y<4) return n===3 ? 3 : 2
-  return n<2 ? 0 : 1
-})
-draw('block/organ_lip',ceramic,(x,y) => {
-  const n = (x*11 + y*3 + x*y) % 23
-  return n < 2 ? 8 : n < 11 ? 9 : 10
-})
+// Broad worn surfaces, with the lightest strip along one edge. The dark
+// inside of the opening is visible from the side even against pale terrain.
+draw('block/organ_flute',shell,rows(`
+4566665555554333
+4566655555554433
+4566655555554433
+4566655555544433
+4566655555544433
+4566655555544433
+4566655555444433
+4566655555444433
+4556655555544433
+4556665555544433
+4566665555544433
+4566676555544433
+4566665555444433
+4566665555544433
+4566665555554433
+4566665555554333`))
+draw('block/organ_bell',shell,rows(`
+aabbbbbaaa999888
+aabbbbaaaa999888
+9abbbbaaa9998887
+9abbbaaaaa998887
+9aabaaa999998877
+89aaa99998888777
+899a999998887776
+8899999988887776
+7899988888777766
+7888888887777665
+6788887777766655
+6777877777666554
+5677776666665554
+5666766656554443
+4566665555554433
+4566665555554333`))
+draw('block/organ_bore',shell,(x,y) => y < 6 ? (x < 4 ? 5 : 3) : (x < 4 ? 4 : 2))
+draw('block/organ_lip',shell,rows(`
+8889999999999888
+8889999999999888
+899aabbbbbbaaa98
+89aabbbccbbbaa98
+89abbbccbbbbaa98
+89abbbcccbbbaa98
+89abbbcccbbaaa98
+89aabbbbbbbaaa98
+89aaaabbbbbaaa98
+899aaaabbbaaa988
+899aaaaaaaaa9988
+8899aaaaaaa99988
+88999aaaaaa99988
+7889999999999887
+7788889999888877
+6777888888887776`))
 const pipeTextures = {particle:'organ_flute', stem:'organ_flute', bell:'organ_bell', lip:'organ_lip', bore:'organ_bore'}
 const dirs = {n:'north',s:'south',w:'west',e:'east',u:'up',d:'down'}
 const textures = table => Object.fromEntries(Object.entries(table).map(([k,v])=>[k,ref(v)]))
@@ -273,52 +280,52 @@ function solid(elements, from, to, side, top=side, rotation) {
   box(elements,from,to,{n:side,s:side,e:side,w:side,d:side,u:top},rotation)
 }
 
-// Beveled panels form an octagonal, genuinely open tube. Emit
-// only exposed sides. Young secondary shoots have simpler, four-sided throats.
-function tube(elements, x,z, y,h, r, i, wall, top, bottom) {
-  const lip = top ? 'lip' : null, foot = bottom ? 'stem' : null
-  const part = (a,b,c,d,faces) => box(elements,[x+a,y,z+b],[x+c,y+h,z+d],{...faces,u:lip,d:foot})
-  const q = r-1
-  if (q===i) {
-    part(-r,-r,r,-i,{n:wall,s:'bore',e:wall,w:wall})
-    part(-r, i,r, r,{s:wall,n:'bore',e:wall,w:wall})
-  } else {
-    part(-q,-r,q,-q,{n:wall,w:wall,e:wall})
-    part(-q, q,q, r,{s:wall,w:wall,e:wall})
-    part(-r,-q,r,-i,{s:'bore',w:wall,e:wall})
-    part(-r, i,r, q,{n:'bore',w:wall,e:wall})
-    // Narrow risers of the four bevels. Keep these distinct from the hidden
-    // north/south area above so all interior edges stay closed when seen low.
-    for (const a of [-r,q]) {
-      box(elements,[x+a,y,z-q],[x+a+1,y+h,z-i],{n:wall})
-      box(elements,[x+a,y,z+i],[x+a+1,y+h,z+q],{s:wall})
+// The ridges of one continuous membrane share hinge lines. North and south
+// UVs run in opposite directions so even the narrow frayed tips line up.
+function fold(elements, skin, x, y, z, width, height, curl, flip=false) {
+  const left = x-width/2
+  for (const [a,b,hinge,angle] of [[0,5,5,curl],[5,10,0,0],[10,16,10,-curl]]) {
+    const u = flip ? 16-a : a, v = flip ? 16-b : b
+    const slice = {
+      from:[left+a*width/16,y,z], to:[left+b*width/16,y+height,z],
+      faces:{north:{texture:'#'+skin,uv:[v,0,u,16]},south:{texture:'#'+skin,uv:[u,0,v,16]}}
     }
+    if (angle) slice.rotation = {origin:[left+hinge*width/16,y,z],axis:'y',angle}
+    elements.push(slice)
   }
-  part(-r,-i,-i,i,{w:wall,e:'bore'})
-  part( i,-i, r,i,{e:wall,w:'bore'})
 }
+
+// A broad blade with a real opening visible from both sides. WindFoldModel
+// curves these strips together, including the two walls inside the slit.
 const pipes={}
 for (const [j,r] of [3,5,6].entries()) {
   for (const tip of [false,true]) {
-    const id = 'organ_pipe_' + (j+1) + (tip ? '_tip' : '')
-    const elements = []
-    tube(elements,8,8,0,tip ? 10 : 16,r,r-2,tip?'bell':'stem',tip,false)
-    if (tip) {
-      tube(elements,8,8,10,3,r+1,r-1,'bell',true,true)
-      tube(elements,8,8,13,3,r+2,r,'bell',true,true)
+    const id = 'organ_pipe_' + (j+1) + (tip ? '_tip' : ''), elements=[]
+    const levels = tip ? [0,4,8,12,14,16] : [0,8,16]
+    const depth = 1 + .5*j
+    for (let i=1; i<levels.length; i++) {
+      const y=levels[i-1], h=levels[i], skin=tip?'bell':'stem'
+      const slit=tip && y<12
+      for (const sign of [-1,1]) {
+        for (const outer of [false,true]) {
+          const a=outer ? 4 : 0, b=a+4
+          const x1=8+sign*r*(outer ? .5 : slit ? .2 : 0)
+          const x2=8+sign*r*b/8
+          const u=Math.min(8+sign*a,8+sign*b), v=u+4
+          const faces = {s:[skin,[u,16-h,v,16-y]], n:[skin,[v,16-h,u,16-y]]}
+          if (outer) faces[sign>0?'e':'w']=[skin,[v===16?14:0,16-h,v===16?16:2,16-y]]
+          else if (slit) faces[sign>0?'w':'e']=['bore',[0,16-h,8,16-y]]
+          if (h===16 && tip) faces.u='bell'
+          box(elements,[Math.min(x1,x2),y,8-depth],[Math.max(x1,x2),h,8+depth],faces)
+        }
+      }
     }
-    model(id,{parent:'minecraft:block/block', textures:textures(pipeTextures), elements})
-    pipes['thickness=' + (j+1) + ',tip=' + tip] = turn(id)
+    model(id,{parent:'minecraft:block/block',textures:textures(pipeTextures),elements})
+    pipes['thickness=' + (j+1) + ',tip=' + tip]={model:ref(id)}
   }
 }
 states('organ_pipe',pipes)
 
-const buds = [
-  [[8,8,2,4]],
-  [[7,7,3,8],[12,11,2,4]],
-  [[6,7,3,12],[12,11,3,8],[11,4,2,5]],
-  [[5,5,4,16],[12,12,3,11],[12,4,2,7],[5,13,2,5]]
-]
 function plant(id, skins, build, fruit) {
   const multipart=[]
   for (let age=0; age<4; age++) {
@@ -335,81 +342,111 @@ function plant(id, skins, build, fruit) {
   multipart.push({when:{age:'3',pulse:'16',damp:'0|1|2|3'},apply:turn(key)})
   save('blockstates/' + id,{multipart})
 }
-plant('wind_organ',pipeTextures,(elements,age) => {
-  const start=5-age
-  solid(elements,[start,0,start],[16-start,1,16-start],'stem')
-  // Tint each mouth with the top two rows of the larger colony's patina.
-  for (const [x,z,r,h] of buds[age]) {
-    tube(elements,x,z,1,h-3,r,r<3?1:r-2,'stem',false,true)
-    tube(elements,x,z,h-2,2,r,r<3?1:r-2,['bell',[5,3,11,5]],true,false)
-  }
+draw('block/organ_sail',shell,rows(`
+..............bc
+............aba.
+..........abb9..
+........aaba8...
+.......aaba88...
+.....9aba8.87...
+....9aa97..77...
+...89986...76...
+...8986...66....
+..88976...65....
+..78865..655....
+..67865.6554....
+..5676655544....
+...56665544.....
+...45555443.....
+....3444433.....`))
+plant('wind_organ',{...pipeTextures,sail:'organ_sail'},(elements,age) => {
+  const r = 2 + age
+  solid(elements,[8-r,0,8-r+.5],[8+r,1+age*.5,8+r-.5],'stem','bore')
+  const size = 6+age*3
+  fold(elements,'sail',8,.5,8-r+.8,size,3.5+age*4,45)
+  fold(elements,'sail',8,.5,8+r-.8,size-1,2.5+age*2.5,-45,true)
 }, elements => {
-  for (const [x,z,h] of [[12,12,11],[12,4,7]]) {
-    solid(elements,[x-1,h-1,z-1],[x+1,h+1,z+1],['bell',[4,3,6,5]])
-    solid(elements,[x-2,h+1,z-2],[x+2,h+3,z+2],['bell',[2,0,6,2]],'lip')
-    solid(elements,[x-1,h+3,z-1],[x+1,h+4,z+1],['bell',[4,3,6,4]])
+  for (const [x,z,h] of [[5.25,7.5,8],[9.75,8.5,10]]) {
+    const tilt={origin:[x,h,z],axis:'z',angle:x<8?22.5:-22.5}
+    solid(elements,[x-1,1.5,z-1],[x+1,h-1,z+1],['bell',[6,6,8,15]])
+    solid(elements,[x-1.75,h-2,z-1.5],[x+1.75,h+2,z+1.5],['lip',[1,2,15,15]],'lip',tilt)
+    solid(elements,[x-1,h+2,z-1],[x+1,h+3,z+1],['lip',[3,3,10,8]],'lip',tilt)
   }
 })
 
-// Frosted blades with indigo undersides, a longitudinal vein and amber kernel.
-draw('block/inverted_leaf','2b303a 3b4857 495d6c 587684 6f909b 85a6ae a5bfc1 bcd5d2 d2e5dd e8f4e3 fffff0 714531 aa6939 d8964b f4be64 fbe098',rows(`
-9887889a98898889
-8977679a98777889
-8876568a97566788
-7765468997656778
-7764468987545677
-6653457887455566
-5542346776344455
-4431245665243344
-2334322122333243
-2332123332213322
-cbbbadcccbccbcbb
-dccdceccbbddecbb
-cdedefddbccddcdc
-fefeefecdeffefee
-4676545676545667
-3534434345443544`))
-const leafSkins = {particle:'inverted_leaf',leaf:'inverted_leaf',bark:'inverted_root',ash:'ash_block'}
-// Each blade is three inclined cuboids. Use whole pixels rather than the
-// ultra-thin planes of a grass sprite so silver edges read from below too.
-function blade(elements, dir, base, length, angle) {
-  const alongX = dir % 2 === 1
-  const sign = dir===0 || dir===3 ? -1 : 1
-  const rotation = {origin:[8,base,8],axis:alongX?'z':'x',angle:angle*sign*(alongX?1:-1)}
-  function section(a,b,width,height,shade) {
-    const p=8 + Math.min(a*sign,b*sign), q=p+b-a
-    const lo=8-width, hi=8+width
-    const from=alongX?[p,base,lo]:[lo,base,p]
-    const to=alongX?[q,base+height,hi]:[hi,base+height,q]
-    const side=['leaf',[lo,shade,hi,shade+height]]
-    const top=['leaf',[lo,8-b,hi,8-a],90*dir]
-    solid(elements,from,to,side,top,rotation)
-  }
-  const taper = length < 5 ? 1 : 2
-  section(0,1,1,1,8)
-  section(1,length-taper,length<5?1:2,length<=5?1:2,4)
-  section(length-taper,length,1,1,1)
+// Low, cold blisters break the ash crust. Fine threads lie flat on the ash.
+draw('block/inverted_leaf',frost,rows(`
+................
+...4............
+...44.......45..
+....53....443...
+..4..432.34.....
+..33..43332...4.
+....2345543244..
+...2454435343...
+.434334545532...
+....234435343...
+...33234423233..
+..53.34233...43.
+....43...43...4.
+...44.....34....
+...........5....
+................`))
+draw('block/inverted_iris',frost,rows(`
+5556666666655555
+5667777777666655
+6678887777776665
+6789977778777665
+6788777777777666
+6777777667777666
+6677776666677666
+5666666666666655
+5666665556666555
+5556655555655544
+4555555455554444
+4445544444544434
+3444443444443333
+3344333333433332
+2333333333332322
+2223322222222222`))
+draw('block/inverted_seed_case', '583644 805054 ad7060 d19774 eaba87 f5d39e ffe9bb', rows(`
+3444444444433333
+4455555554444333
+4556655555544443
+4566555555554443
+4555555555554444
+4455555444554444
+4444544444444443
+3444444444444333
+3334444433443333
+3333443333333332
+2333333333333322
+2233332233322222
+2222222222222221
+1222212222111111
+1111111111111110
+0011110011000000`))
+const sensors={sac:'inverted_seed_case',particle:'inverted_root',ash:'ash_block',skin:'inverted_iris',threads:'inverted_leaf'}
+function blister(elements,skin,x,y,z,r,h,angle) {
+  const rotation = {origin:[x,y,z],axis:'y',angle}
+  const flank = [skin,[0,6,16,16]], dome = [skin,[0,0,16,8]]
+  // The bases merge inside the crust. Omit their overlapping undersides.
+  box(elements,[x-r,y,z-r],[x+r,y+h-1,z+r],{
+    n:flank,s:flank,w:flank,e:flank,u:[skin,[0,4,16,10]],d:y>.25?flank:null
+  },rotation)
+  const rim = r*.65
+  box(elements,[x-rim,y+h-1,z-rim],[x+rim,y+h,z+rim],{n:dome,s:dome,w:dome,e:dome,u:dome},rotation)
 }
-plant('inverted_tree',leafSkins,(elements,age) => {
-  // A one-pixel mantle hides the taproot until the player excavates the ash.
-  box(elements,[0,0,0],[16,1,16],{u:'ash',n:'ash',s:'ash',e:'ash',w:'ash'})
-  const r = age===0 ? 1 : 2
-  solid(elements,[8-r,1,8-r],[8+r,age<2?2:3,8+r],'bark')
-  const shape = [
-    [[0,1,3,22.5],[2,1,3,22.5]],
-    [[0,1,5,45],[1,1,4,22.5],[3,1,5,22.5]],
-    [[0,1,7,45],[1,1,6,22.5],[2,1,5,45],[3,1,7,22.5]],
-    [[0,1,8,22.5],[1,2,8,45],[2,1,8,22.5],[3,2,7,45]]
-  ]
-  for (const [dir,y,len,angle] of shape[age]) blade(elements,dir,y+1,len,angle)
-  if (age>=2) {
-    const bud=['leaf',[3,10,7,13]]
-    solid(elements,[7,2,7],[9,age===3?6:4,9],bud,['leaf',[4,13,6,14]])
-  }
+plant('inverted_tree',sensors,(elements,age) => {
+  // The underground network replaces the solid soil directly below the crown.
+  box(elements,[0,0,0],[16,.04,16],{u:'ash',d:'ash',n:'ash',s:'ash',e:'ash',w:'ash'})
+  const edge = 4-age*1.25
+  box(elements,[edge,.04,edge],[16-edge,.16,16-edge],{u:['threads',[0,0,16,16]]})
+  blister(elements,'skin',7.5,.04,8,1.5+.5*age,2.5+.75*age,22.5)
+  if (age>=1) blister(elements,'skin',10.5,.04,6,1.25+.25*age,2+age*.375,-22.5)
+  if (age>=2) blister(elements,'skin',5,.04,10.75,1.75,2.25,45)
+  if (age===3) blister(elements,'skin',11,.04,10.5,1.5,2.75,-22.5)
 }, elements => {
-  for (const [x,z] of [[6,7],[8,8]]) {
-    solid(elements,[x,6,z],[x+2,8,z+2],['leaf',[2,11,4,13]],['leaf',[4,13,6,14]])
-    const edge=x===6?5:9
-    solid(elements,[edge,8,z],[edge+2,9,z+1],['leaf',[7,0,9,1]])
-  }
+  blister(elements,'sac',6.5,3.5,7.25,1.75,4.5,-22.5)
+  blister(elements,'sac',9.5,3.25,9,1.5,3.5,45)
 })

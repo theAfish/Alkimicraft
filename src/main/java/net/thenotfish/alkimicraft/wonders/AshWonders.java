@@ -34,7 +34,7 @@ public final class AshWonders {
     public static final Block BOUND = register("bound_ash", new Block(earth().strength(.55f)));
     public static final Block CHANNEL = register("organ_channel", new PillarBlock(earth().strength(.7f)));
     public static final Block ROOT = register("inverted_root", new PillarBlock(AbstractBlock.Settings.create()
-            .mapColor(MapColor.SPRUCE_BROWN).strength(1.3f).sounds(BlockSoundGroup.WOOD)));
+            .nonOpaque().mapColor(MapColor.SPRUCE_BROWN).strength(1.3f).sounds(BlockSoundGroup.WOOD)));
     public static final Block PIPE = register("organ_pipe", new OrganPipe());
     public static final PioneerCrown ORGAN = register("wind_organ", new PioneerCrown(true));
     public static final PioneerCrown TREE = register("inverted_tree", new PioneerCrown(false));

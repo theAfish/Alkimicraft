@@ -132,17 +132,30 @@ public final class WonderClientTrial implements ClientModInitializer {
         if (t == 172) {
             if (scene == 0) view(c, 8, 6.2, -12, 32, 18);
             if (scene == 1) view(c, 3, -4.6, -10, 17, -6);
-            if (scene == 2) view(c, 6, -12, -10, 30, -21);
+            if (scene == 2) view(c, -4.3, -15.9, -9, -26, -42);
             if (scene >= 4) view(c, 1.2, -.05, -1.55, 38, 34);
+        }
+        if (scene == 2 && t == 190) {
+            shot(c, "tree-underside");
+            view(c, 6, -12, -10, 30, -21);
         }
         if (t == 210 && scene != 3) shot(c, cmd.replace(' ', '-') + "-near");
         if (scene == 0) {
-            if (t == 215) view(c, 12, 9, -13, 40, 26);
+            if (t == 215) view(c, -4, .25, -12, -16, -5);
+            if (t == 235) {
+                shot(c, "organ-ground");
+                view(c, 12, 9, -13, 40, 26);
+            }
             if (t == 255) {
                 shot(c, "organ-above");
                 preview(c, "storm");
             }
             if (t == 335) shot(c, "organ-storm");
+            if (t == 340) {
+                preview(c, "clear");
+                view(c, -.86, .04, .96, -138, 42);
+            }
+            if (t == 378) shot(c, "organ-crown");
             if (t < 385) return;
         }
         if (last) {
