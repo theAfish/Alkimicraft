@@ -1,4 +1,6 @@
 {
+  "category": "building",
+  "group": "wooden_stairs",
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "#  ",

@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["MI", "PP"],
+  "key": {
+    "M": { "item": "alkimicraft:stone_mortar" },
+    "I": { "item": "minecraft:stick" },
+    "P": { "tag": "minecraft:planks" }
+  },
+  "result": { "id": "alkimicraft:grinding_table" }
+}

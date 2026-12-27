@@ -2,11 +2,8 @@ package net.thenotfish.alkimicraft.blocks;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.block.*;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.state.StateManager;
@@ -21,7 +18,6 @@ import net.minecraft.world.*;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.weather.DryClimate;
 import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.FluidInit;
 
 import static net.minecraft.state.property.Properties.AGE_3;
 import static net.minecraft.state.property.Properties.FACING;
@@ -42,7 +38,7 @@ public final class RockLichenBlock extends Block {
     }
 
     @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(FACING, AGE_3);
+        builder.add(FACING, AGE_3, PlantVitality.STRESS);
     }
 
     private static BlockPos support(BlockState state, BlockPos pos) {
@@ -93,16 +89,13 @@ public final class RockLichenBlock extends Block {
     private Condition condition(World world, BlockPos pos, BlockState state) {
         if (!hasRandomTicks(state)) return Condition.READY;
         if (world.getBaseLightLevel(pos, 0) < 9) return Condition.DARK;
-        boolean wet = false;
-        for (var p : BlockPos.iterate(pos.add(-2,-2,-2), pos.add(2,2,2))) {
-            if (!world.isChunkLoaded(p)) return Condition.EDGE;
-            var fluid = world.getFluidState(p).getFluid();
-            if (fluid == FluidInit.TOXIC_SEWAGE_STILL || fluid == FluidInit.TOXIC_SEWAGE_FLOW) return Condition.POLLUTED;
-            wet |= Fluids.WATER.matchesType(fluid);
-        }
-        if (wet) return Condition.GROW;
-        return world.getRegistryKey() == AlkimiCraft.WORLD_KEY && world.isSkyVisible(pos)
-                ? Condition.WEATHER : Condition.DRY;
+        return switch (PlantWater.nearRock(world, pos)) {
+            case EDGE -> Condition.EDGE;
+            case POLLUTED -> Condition.POLLUTED;
+            case FRESH -> Condition.GROW;
+            case DRY -> world.getRegistryKey() == AlkimiCraft.WORLD_KEY && world.isSkyVisible(pos)
+                    ? Condition.WEATHER : Condition.DRY;
+        };
     }
 
     @Override protected void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState previous, boolean notify) {
@@ -116,7 +109,8 @@ public final class RockLichenBlock extends Block {
     @Override public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !hasRandomTicks(state)) return;
         var status = condition(world, pos, state);
-        if (status == Condition.WEATHER || status == Condition.GROW) grow(state, world, pos);
+        if ((status == Condition.WEATHER || status == Condition.GROW) && PlantVitality.canGrow(world, pos, state))
+            grow(state, world, pos);
         var next = world.getBlockState(pos);
         if (next.isOf(this) && hasRandomTicks(next)) {
             int seconds = status == Condition.GROW ? 32 : DryClimate.weatheringSeconds(world, pos);
@@ -125,6 +119,7 @@ public final class RockLichenBlock extends Block {
     }
 
     @Override public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (!PlantVitality.canGrow(world, pos, state)) return;
         int age = state.get(AGE_3);
         var status = condition(world, pos, state);
         if (status == Condition.EDGE || status == Condition.READY || status == Condition.WEATHER) return;
@@ -150,11 +145,9 @@ public final class RockLichenBlock extends Block {
                 Text.translatable("pioneer." + condition(world, pos, state).name().toLowerCase(java.util.Locale.ROOT))), true);
     }
 
-    @Override public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (placer instanceof PlayerEntity player) inspect(world, pos, state, player);
-    }
-
     @Override protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (!player.isSneaking() || !player.getMainHandStack().isEmpty() || !player.getOffHandStack().isEmpty())
+            return ActionResult.PASS;
         inspect(world, pos, state, player);
         return ActionResult.SUCCESS;
     }

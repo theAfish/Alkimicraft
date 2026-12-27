@@ -86,7 +86,7 @@ public final class ColonyModel extends ForwardingBakedModel {
             int index = tile + 32 * variation;
             float du = (q & 1) - .5f, dv = (q >> 1) - .5f;
             boolean flip = reverse ^ (du * dv < 0);
-            QuadEmitter quad = context.getEmitter().nominalFace(face);
+            QuadEmitter quad = context.getEmitter().nominalFace(face).colorIndex(0);
             for (int i = 0; i < 4; i++) {
                 int corner = flip ? (4 - i) & 3 : i;
                 int a = corner == 1 || corner == 2 ? 1 : 0;

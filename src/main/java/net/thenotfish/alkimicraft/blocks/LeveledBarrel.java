@@ -59,15 +59,13 @@ public class LeveledBarrel extends AbstractWoodenBarrel{
     }
 
     public static void decrementFluidLevel(BlockState state, World world, BlockPos pos) {
-        int i = state.get(LEVEL) - 1;
-        world.setBlockState(pos, i == 0 ? BlockInit.WOODEN_BARREL.getDefaultState() : state.with(LEVEL, i));
+        decrementFluidLevel(state, world, pos, 1);
     }
 
-    public static void decrementFluidLevel(BlockState state, World world, BlockPos pos, int level) {
-        int i = state.get(LEVEL) - level;
-        if (i >= 0){
-            world.setBlockState(pos, i == 0 ? BlockInit.WOODEN_BARREL.getDefaultState() : state.with(LEVEL, i));
-        }
+    public static void decrementFluidLevel(BlockState state, World world, BlockPos pos, int amount) {
+        int remaining = state.get(LEVEL) - amount;
+        if (remaining < 0) return;
+        world.setBlockState(pos, remaining == 0 ? BlockInit.WOODEN_BARREL.getDefaultState() : state.with(LEVEL, remaining));
     }
 
     public void precipitationTick(BlockState state, World world, BlockPos pos, Biome.Precipitation precipitation) {
@@ -77,7 +75,7 @@ public class LeveledBarrel extends AbstractWoodenBarrel{
     }
 
     public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
-        return (Integer)state.get(LEVEL);
+        return state.get(LEVEL);
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

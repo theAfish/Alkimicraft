@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    {
+      "item": "alkimicraft:plume_fiber"
+    },
+    {
+      "item": "alkimicraft:plume_fiber"
+    }
+  ],
+  "result": {
+    "id": "minecraft:string"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "thread": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:string" }] }
+    },
+    "flint": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:flint" }] }
+    }
+  },
+  "requirements": [["thread", "flint"]],
+  "rewards": { "recipes": ["alkimicraft:harvest_frame"] }
+}

@@ -35,6 +35,57 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "alkimicraft:wet_plume_fiber",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "alkimicraft:plumegrass",
+                  "properties": { "beads": "6" }
+                }
+              ]
+            },
+            { "type": "minecraft:item", "name": "alkimicraft:plume_fiber" }
+          ]
+        }
+      ],
+      "conditions": [
+        { "condition": "minecraft:survives_explosion" },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "alkimicraft:plumegrass",
+          "properties": { "age": "3" }
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "alkimicraft:brush_barrier"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "alkimicraft:plumegrass",
+          "properties": {
+            "brush_grid": "true"
+          }
+        }
+      ]
     }
   ]
 }

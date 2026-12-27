@@ -19,7 +19,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.FluidInit;
+import net.thenotfish.alkimicraft.world.LoadedChunks;
 
 public final class PioneerPlant extends PlantBlock {
     public enum Kind { CRUST, GLASSWORT, RESURRECTION }
@@ -43,7 +43,7 @@ public final class PioneerPlant extends PlantBlock {
     }
 
     @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(Properties.AGE_3, SPENT, IMPROVED);
+        builder.add(Properties.AGE_3, SPENT, IMPROVED, PlantVitality.STRESS);
     }
 
     @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -65,13 +65,13 @@ public final class PioneerPlant extends PlantBlock {
     private enum Condition { GROW, BRACKISH, DARK, DRY, BRINE, SALT, SHELTER, FLUSH, READY, ROOTS, EDGE }
 
     private Condition inspect(World world, BlockPos pos, BlockState soil, int age) {
+        if (!LoadedChunks.covers(world, pos, 2)) return Condition.EDGE;
         boolean fresh = false, brine = false, shelter = false;
         for (BlockPos p : BlockPos.iterate(pos.add(-2, -1, -2), pos.add(2, 0, 2))) {
-            if (!world.isChunkLoaded(p)) return Condition.EDGE;
             var neighbor = world.getBlockState(p);
             var fluid = neighbor.getFluidState().getFluid();
             fresh |= fluid == Fluids.WATER || fluid == Fluids.FLOWING_WATER;
-            brine |= fluid == FluidInit.TOXIC_SEWAGE_STILL || fluid == FluidInit.TOXIC_SEWAGE_FLOW;
+            brine |= PlantWater.polluted(fluid);
             shelter |= neighbor.isOf(BlockInit.DESERT_POPLAR_LOG)
                     || neighbor.isOf(BlockInit.SEA_BUCKTHORN) && neighbor.get(SeaBuckthorn.AGE) >= 4;
         }
@@ -101,12 +101,9 @@ public final class PioneerPlant extends PlantBlock {
         return result;
     }
 
-    @Override public void onPlaced(World world, BlockPos pos, BlockState state,
-            net.minecraft.entity.LivingEntity placer, net.minecraft.item.ItemStack stack) {
-        if (!world.isClient && placer instanceof PlayerEntity player) showGrowth(state, world, pos, player);
-    }
-
     @Override protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (!player.isSneaking() || !player.getMainHandStack().isEmpty() || !player.getOffHandStack().isEmpty())
+            return ActionResult.PASS;
         if (!world.isClient) showGrowth(state, world, pos, player);
         return ActionResult.SUCCESS;
     }
@@ -117,6 +114,7 @@ public final class PioneerPlant extends PlantBlock {
     }
 
     @Override public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (!PlantVitality.canGrow(world, pos, state)) return;
         var soilPos = pos.down();
         var soil = world.getBlockState(soilPos);
         int age = state.get(Properties.AGE_3);

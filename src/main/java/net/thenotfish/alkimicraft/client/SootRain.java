@@ -29,6 +29,12 @@ final class SootRain extends SpriteBillboardParticle {
 
     @Override public void tick() {
         super.tick();
+        // Wind can move a streak across a dry rim after it spawned. Suppress
+        // the streak and splash there, including when the shower has ended.
+        if (DustWeather.rainAt(x, z) <= .01f) {
+            markDead();
+            return;
+        }
         if (onGround) {
             if (random.nextInt(6) == 0) world.addParticle(ParticleTypes.SPLASH, x, y + .03, z, 0, 0, 0);
             markDead();

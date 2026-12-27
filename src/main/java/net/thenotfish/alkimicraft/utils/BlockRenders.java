@@ -5,12 +5,16 @@ import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.render.RenderLayer;
 import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.blocks.PlantVitality;
 
 public class BlockRenders {
 
     public static void defineRenders() {
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), BlockInit.DUST_NET, BlockInit.HARVEST_FRAME);
+        ColorProviderRegistry.BLOCK.register((state, view, pos, index) -> PlantVitality.tint(state),
+                PlantVitality.blocks());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), BlockInit.EMBERBUD, BlockInit.CINDERMOSS,
-                BlockInit.PLUMEGRASS, BlockInit.OCHRE_ROSETTE, BlockInit.FROSTBELL);
+                BlockInit.ASH_FUNGUS, BlockInit.CINDER_SPROUT, BlockInit.PLUMEGRASS, BlockInit.OCHRE_ROSETTE, BlockInit.FROSTBELL);
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.ROCK_LICHEN, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.SAND_CRUST, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.GLASSWORT, RenderLayer.getCutout());
@@ -23,16 +27,12 @@ public class BlockRenders {
         ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.BLOCK_REED);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.SNOW_LANTERN_PLANT, RenderLayer.getCutoutMipped());
-        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.SNOW_LANTERN_PLANT);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.DESERT_POPLAR_SAPLING, RenderLayer.getCutoutMipped());
-        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.DESERT_POPLAR_SAPLING);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.ARTEMISIA_ARENARIA, RenderLayer.getCutoutMipped());
-        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.ARTEMISIA_ARENARIA);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.IRON_ROOT_GRASS, RenderLayer.getCutoutMipped());
-//        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.IRON_ROOT_GRASS);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.SEA_BUCKTHORN, RenderLayer.getCutoutMipped());
 
@@ -46,7 +46,6 @@ public class BlockRenders {
 //        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x64D007, BlockInit.JUJUBE_LEAVES);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.JUJUBE_TOP, RenderLayer.getCutoutMipped());
-//        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0x64D007, BlockInit.JUJUBE_TOP);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.PENCIL_PLANT_TOP, RenderLayer.getCutoutMipped());
 
@@ -66,7 +65,6 @@ public class BlockRenders {
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.GOLD_CLUSTER, RenderLayer.getCutoutMipped());
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.COPPER_ELSHOLTZIA, RenderLayer.getCutoutMipped());
-        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> 0xFFFFFF, BlockInit.COPPER_ELSHOLTZIA);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.DESERT_POPLAR_DOOR, RenderLayer.getCutoutMipped());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.FLOWERING_STAR_LAUREL_LEAVES, RenderLayer.getCutoutMipped());

@@ -9,10 +9,15 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.blocks.BrushBarrier;
+import net.thenotfish.alkimicraft.blocks.StonePile;
+import net.thenotfish.alkimicraft.world.LoadedChunks;
 
 /** Shared, dimension-local weather. All strengths are fractions of full gale. */
 public final class AshWind {
     public static final double PREVAILING = Math.atan(.28);
+    private static final int FRONT_TICKS = 18_000;
+    private static final int TURN_TICKS = 3_200;
     private static final int REACH = 10;
     private AshWind() {}
 
@@ -20,23 +25,83 @@ public final class AshWind {
         public double x() { return Math.cos(angle); }
         public double z() { return Math.sin(angle); }
 
+        /** Direction of travel, clockwise from north (+X is east, +Z is south). */
+        public int bearing() {
+            return Math.floorMod((int) Math.round(Math.toDegrees(angle) + 90), 360);
+        }
+
         public float openWind(int y) {
             float elevation = MathHelper.clamp((y - 64) / 100f, 0, 1);
             return MathHelper.lerp(storm, breeze + .26f * elevation, 1f);
         }
     }
 
+    static long front(long time) {
+        return MathHelper.hashCode((int) Math.floorDiv(time, FRONT_TICKS), 17, 43);
+    }
+
+    private static int start(long hash) {
+        return 2400 + Math.floorMod(hash, 9600);
+    }
+
+    static int duration(long hash) {
+        return 1800 + Math.floorMod(hash >> 16, 1800);
+    }
+
+    // Stateless samples keep client and server in step even after skipping ticks or reloading.
+    private static double sample(long index, int channel) {
+        long hash = MathHelper.hashCode((int) index, (int) (index >> 32), channel);
+        return (hash & 0xffffff) / 8388608.0 - 1;
+    }
+
+    private static double ease(double t) {
+        return t * t * (3 - 2 * t);
+    }
+
+    private static double noise(long time, int interval) {
+        long knot = Math.floorDiv(time, interval);
+        double t = Math.floorMod(time, interval) / (double) interval;
+        return MathHelper.lerp(ease(t), sample(knot, interval), sample(knot + 1, interval));
+    }
+
+    // Squaring the signed offset favours the prevailing wind while admitting every heading.
+    // Leg zero is the steady wind of the front itself.
+    private static double heading(long cycle, int leg) {
+        double offset = sample(cycle, 1000 + leg);
+        return PREVAILING + Math.PI * offset * Math.abs(offset);
+    }
+
     // World age advances through sleep and is unaffected by /time set.
     public static Weather forecast(long time) {
-        long cycle = time / 18000;
-        long hash = MathHelper.hashCode((int) cycle, 17, 43);
-        int start = 2400 + Math.floorMod(hash, 9600);
-        int duration = 1800 + Math.floorMod(hash >> 16, 1800);
-        int elapsed = (int) (time % 18000) - start;
+        long cycle = Math.floorDiv(time, FRONT_TICKS);
+        long hash = front(time);
+        int duration = duration(hash);
+        int elapsed = Math.floorMod(time, FRONT_TICKS) - start(hash);
         float storm = MathHelper.clamp(Math.min(elapsed, duration - elapsed) / 360f, 0, 1);
-        double angle = PREVAILING + .19 * Math.sin(time / 1250.0) + .06 * Math.sin(time / 217.0);
-        float breeze = (float) (.405 + .145 * Math.sin(time / 850.0) + .045 * Math.sin(time / 62.0));
-        return new Weather(angle, breeze, storm);
+        double angle, lull = 0;
+        if (elapsed >= 0 && elapsed < duration) {
+            angle = heading(cycle, 0);
+        } else {
+            // Anchor each fair interval to its two storms, including across a cycle boundary.
+            long previous = elapsed < 0 ? cycle - 1 : cycle;
+            long left = elapsed < 0 ? front(time - FRONT_TICKS) : hash;
+            long right = elapsed < 0 ? hash : front(time + FRONT_TICKS);
+            int gap = FRONT_TICKS - start(left) - duration(left) + start(right);
+            int since = elapsed < 0 ? gap + elapsed : elapsed - duration;
+            int legs = Math.max(1, Math.round(gap / (float) TURN_TICKS));
+            double phase = since * legs / (double) gap;
+            int leg = (int) phase;
+            double t = ease(phase - leg);
+            double from = heading(previous, leg);
+            double to = leg + 1 == legs ? heading(previous + 1, 0) : heading(previous, leg + 1);
+            double turn = Math.IEEEremainder(to - from, 2 * Math.PI);
+            angle = from + turn * t;
+            // A major change of direction passes through a lull instead of rotating a strong wind.
+            lull = 2.6 * t * (1 - t) * Math.pow(turn / Math.PI, 2);
+        }
+        angle += (.20 * noise(time, 437) + .07 * noise(time, 103)) * (1 - .6 * storm);
+        double breeze = .41 + .17 * noise(time, 811) + .095 * noise(time, 119) + .025 * noise(time, 47);
+        return new Weather(angle, (float) (breeze * (1 - lull)), storm);
     }
 
     /** Sample the air at the growing tip, not the supporting ground. */
@@ -49,15 +114,20 @@ public final class AshWind {
     }
 
     public static float exposure(World world, BlockPos pos, Weather weather) {
-        if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !world.isChunkLoaded(pos)
+        if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !LoadedChunks.contains(world, pos)
                 || !world.getFluidState(pos).isEmpty()) return 0;
+        return surfaceExposure(world, pos, weather);
+    }
+
+    static float surfaceExposure(World world, BlockPos pos, Weather weather) {
         // Heightmaps update on placement, before the asynchronous skylight pass.
         if (world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) > pos.getY()) return 0;
         // A narrow obstacle leaves wind on either side. A ridge blocks all three paths.
         var probe = new BlockPos.Mutable();
-        float centre = path(world, pos, probe, weather.angle());
-        float left = path(world, pos, probe, weather.angle() - .38);
-        float right = path(world, pos, probe, weather.angle() + .38);
+        var local = world.getBlockState(pos);
+        float centre = path(world, pos, local, probe, weather.angle());
+        float left = path(world, pos, local, probe, weather.angle() - .38);
+        float right = path(world, pos, local, probe, weather.angle() + .38);
         float shelter = switch (emberScore(world, pos) / 10) {
             case 1 -> .15f;
             case 2 -> .30f;
@@ -94,8 +164,9 @@ public final class AshWind {
                                 int age = state.get(Properties.AGE_3);
                                 int d2 = (x - x0) * (x - x0) + (z - z0) * (z - z0);
                                 int radius = 2 * age - 1;
-                                if (d2 <= radius * radius)
-                                    best = Math.max(best, 10 * age + 5 - (int) Math.ceil(Math.sqrt(d2)));
+                                if (d2 > radius * radius) continue;
+                                best = Math.max(best, 10 * age + 5 - (int) Math.ceil(Math.sqrt(d2)));
+                                if (best == 35) return best; // Mature bud in this column.
                             }
                         }
                     }
@@ -109,19 +180,24 @@ public final class AshWind {
         return state.isOf(BlockInit.PLUMEGRASS) && state.get(Properties.AGE_3) == 3;
     }
 
-    private static float path(World world, BlockPos origin, BlockPos.Mutable probe, double angle) {
+    private static float path(World world, BlockPos origin, BlockState local, BlockPos.Mutable probe, double angle) {
         double dx = Math.cos(angle), dz = Math.sin(angle);
         // Step one block on the dominant axis so diagonal rays never skip or repeat a column.
         double scale = Math.max(Math.abs(dx), Math.abs(dz));
-        float remaining = 1;
+        float remaining = BrushBarrier.hasGrid(local)
+                ? 1 - BrushBarrier.shelter(local, 1, dx, dz) : 1;
         for (int i = 1; i <= REACH; i++) {
             probe.set(origin.getX() - (int) Math.round(dx * i / scale), origin.getY(),
                     origin.getZ() - (int) Math.round(dz * i / scale));
-            if (!world.isChunkLoaded(probe)) break;
+            if (!LoadedChunks.contains(world, probe)) break;
             var state = world.getBlockState(probe);
+            if (i <= 3 && BrushBarrier.hasGrid(state))
+                remaining = Math.min(remaining, 1 - BrushBarrier.shelter(state, i, dx, dz));
             if (i <= 4 && (plume(state) || plume(world.getBlockState(probe.down())))) {
                 remaining = Math.min(remaining, .35f + .15f * (i - 1));
             }
+            if (state.isOf(BlockInit.STONE_PILE))
+                remaining = Math.min(remaining, 1 - StonePile.shelter(state, i));
             if (!state.isFullCube(world, probe)) continue;
             probe.move(0, 1, 0);
             boolean tall = world.getBlockState(probe).isFullCube(world, probe);

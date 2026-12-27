@@ -49,11 +49,15 @@ public class BlockReed extends PlantBlock implements Waterloggable {
 
     @Nullable
     public BlockState getPlacementState(ItemPlacementContext ctx) {
-        FluidState fluidState = ctx.getWorld().getFluidState(ctx.getBlockPos());
-        if (fluidState.getFluid() == FluidInit.TOXIC_SEWAGE_STILL){
+        // Only growth can add the upper stalks. Planting on a reed would let
+        // players skip the growth cycle and immediately harvest those seeds.
+        if (ctx.getWorld().getBlockState(ctx.getBlockPos().down()).isOf(this)) return null;
+        // Retain the source so that uprooting returns exactly the original fluid.
+        var fluid = ctx.getWorld().getFluidState(ctx.getBlockPos()).getFluid();
+        if (fluid == FluidInit.TOXIC_SEWAGE_STILL) {
             return getDefaultState().with(FLUIDLOGGED, LoggableFluidsEnum.TOXIC_SEWAGE);
         }
-        return getDefaultState().with(WATERLOGGED, fluidState.getFluid() == Fluids.WATER);
+        return fluid == Fluids.WATER ? getDefaultState().with(WATERLOGGED, true) : null;
     }
 
     public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
@@ -78,7 +82,9 @@ public class BlockReed extends PlantBlock implements Waterloggable {
 
     @Override protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player,
                                            BlockHitResult hit) {
-        if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !player.getMainHandStack().isEmpty())
+        if (!player.isSneaking() || !player.getMainHandStack().isEmpty() || !player.getOffHandStack().isEmpty())
+            return ActionResult.PASS;
+        if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY)
             return ActionResult.PASS;
         if (!world.isClient()) {
             var root = pos;

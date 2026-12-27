@@ -19,14 +19,14 @@ public class FloweringStarLaurelLeaves extends LeavesBlock {
         this.setDefaultState(this.getDefaultState().with(Properties.LIT, false).with(MATURE,false));
     }
 
+    @Override
     public boolean hasRandomTicks(BlockState blockState) {
-        return !blockState.get(MATURE) || blockState.get(DISTANCE) == 7 && !(Boolean)blockState.get(PERSISTENT);
-//        return (Integer)blockState.get(DISTANCE) == 7 && !(Boolean)blockState.get(PERSISTENT);
+        return !blockState.get(MATURE) || blockState.get(DISTANCE) == 7 && !blockState.get(PERSISTENT);
     }
 
     @Override
     public void randomTick(BlockState blockState, ServerWorld serverWorld, BlockPos blockPos, Random random) {
-        if (!(Boolean)blockState.get(PERSISTENT) && blockState.get(DISTANCE) == 7) {
+        if (!blockState.get(PERSISTENT) && blockState.get(DISTANCE) == 7) {
             dropStacks(blockState, serverWorld, blockPos);
             serverWorld.removeBlock(blockPos, false);
             return;
@@ -41,6 +41,7 @@ public class FloweringStarLaurelLeaves extends LeavesBlock {
 //        super.randomTick(blockState, serverWorld, blockPos, random);
     }
 
+    @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
         super.appendProperties(builder);
         builder.add(LIT, MATURE);

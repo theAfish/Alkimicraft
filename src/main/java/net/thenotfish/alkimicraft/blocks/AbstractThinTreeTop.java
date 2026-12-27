@@ -42,6 +42,7 @@ public abstract class AbstractThinTreeTop extends Block {
     }
 
     public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (!PlantVitality.canGrow(world, pos, state)) return;
         BlockPos blockPos = pos.up();
         if ((world.isAir(blockPos)||world.getBlockState(blockPos).isOf(this.leaveBlock)) && blockPos.getY() < world.getTopY()) {
             int i = state.get(AGE);

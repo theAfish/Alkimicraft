@@ -14,9 +14,18 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
+import net.thenotfish.alkimicraft.blocks.Kindling;
+import net.thenotfish.alkimicraft.blocks.PlumeHarvest;
+import net.thenotfish.alkimicraft.blocks.SettlingAsh;
 import net.thenotfish.alkimicraft.init.*;
+import net.thenotfish.alkimicraft.items.DewBowl;
+import net.thenotfish.alkimicraft.items.PlantGuide;
+import net.thenotfish.alkimicraft.weather.DryClimate;
+
 import static net.minecraft.server.command.CommandManager.literal;
 
 public class AlkimiCraft implements ModInitializer {
@@ -31,28 +40,38 @@ public class AlkimiCraft implements ModInitializer {
     public void onInitialize() {
         FluidInit.init();
         BlockInit.init();
+        SettlingAsh.init();
+        Kindling.init();
         ItemInit.init();
-        net.thenotfish.alkimicraft.items.PlantGuide.init();
-        net.thenotfish.alkimicraft.weather.DryClimate.init();
+        PlantGuide.init();
+        PlumeHarvest.init();
+        DryClimate.init();
         BlockEntityInit.init();
         RecipeInit.init();
         EntityInit.init();
         ScreenInit.init();
         StructureInit.init();
         LootTableInit.init();
+        registerItemGroups();
+        registerDimensionCommand();
+    }
 
+    private static void registerItemGroups() {
         Registry.register(Registries.ITEM_GROUP, id("item_group"), FabricItemGroup.builder()
                 .displayName(Text.translatable("itemGroup.alkimicraft.item_group"))
                 .icon(ItemInit.TIPI_FIRE::getDefaultStack)
                 .entries((context, entries) -> Registries.ITEM.stream()
                         .filter(item -> MOD_ID.equals(Registries.ITEM.getId(item).getNamespace()))
                         .filter(item -> !ItemInit.SEEDS.contains(item))
+                        .filter(item -> !(item instanceof DewBowl))
                         .forEach(entries::add)).build());
         Registry.register(Registries.ITEM_GROUP, id("seeds_group"), FabricItemGroup.builder()
                 .displayName(Text.translatable("itemGroup.alkimicraft.seeds_group"))
                 .icon(ItemInit.DESERT_POPLAR_SEEDS::getDefaultStack)
                 .entries((context, entries) -> ItemInit.SEEDS.forEach(entries::add)).build());
+    }
 
+    private static void registerDimensionCommand() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registries, environment) ->
                 dispatcher.register(literal("fabric_dimension_test").requires(source -> source.hasPermissionLevel(2))
                         .executes(context -> {
@@ -70,13 +89,13 @@ public class AlkimiCraft implements ModInitializer {
             // Keep the original destination on ash. Search outward if it crosses a vent or ridge.
             boolean found = false;
             for (int r = 0; r <= 192 && !found; r += 24) {
-                for (var direction : net.minecraft.util.math.Direction.Type.HORIZONTAL) {
+                for (var direction : Direction.Type.HORIZONTAL) {
                     int bx = player.getBlockX() + r * direction.getOffsetX();
                     int bz = player.getBlockZ() + r * direction.getOffsetZ();
-                    if (!target.getWorldBorder().contains(new net.minecraft.util.math.BlockPos(bx, 0, bz))) continue;
+                    var column = new BlockPos(bx, 0, bz);
+                    if (!target.getWorldBorder().contains(column)) continue;
                     target.getChunk(bx >> 4, bz >> 4);
-                    var ground = target.getTopPosition(Heightmap.Type.WORLD_SURFACE,
-                            new net.minecraft.util.math.BlockPos(bx, 0, bz)).down();
+                    var ground = target.getTopPosition(Heightmap.Type.WORLD_SURFACE, column).down();
                     if (!target.getBlockState(ground).isOf(BlockInit.ASH_BLOCK)) continue;
                     x = bx + .5;
                     z = bz + .5;

@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "alkimicraft:detoxified_pencil_plant_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "material"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "alkimicraft:detoxified_pencil_plant_slab",
+      "alkimicraft:detoxified_pencil_plant_stairs"
+    ]
+  }
+}

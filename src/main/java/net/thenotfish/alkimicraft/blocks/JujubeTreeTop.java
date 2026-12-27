@@ -55,7 +55,7 @@ public class JujubeTreeTop extends AbstractThinTreeTop {
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(AGE, BOTTOM);
+        builder.add(AGE, BOTTOM, PlantVitality.STRESS);
     }
 
     static {

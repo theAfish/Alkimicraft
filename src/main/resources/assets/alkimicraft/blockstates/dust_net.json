@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "axis=x,dust=0": { "model": "alkimicraft:block/dust_net", "y": 90 },
+    "axis=x,dust=1": { "model": "alkimicraft:block/dust_net_1", "y": 90 },
+    "axis=x,dust=2": { "model": "alkimicraft:block/dust_net_2", "y": 90 },
+    "axis=x,dust=3": { "model": "alkimicraft:block/dust_net_3", "y": 90 },
+    "axis=x,dust=4": { "model": "alkimicraft:block/dust_net_4", "y": 90 },
+    "axis=z,dust=0": { "model": "alkimicraft:block/dust_net" },
+    "axis=z,dust=1": { "model": "alkimicraft:block/dust_net_1" },
+    "axis=z,dust=2": { "model": "alkimicraft:block/dust_net_2" },
+    "axis=z,dust=3": { "model": "alkimicraft:block/dust_net_3" },
+    "axis=z,dust=4": { "model": "alkimicraft:block/dust_net_4" }
+  }
+}

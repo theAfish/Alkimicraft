@@ -1,20 +1,38 @@
 {
+  "parent": "minecraft:recipes/root",
   "criteria": {
-    "ash": {
+    "material": {
       "trigger": "minecraft:inventory_changed",
       "conditions": {
         "items": [
           {
-            "items": "alkimicraft:plant_ash"
+            "items": "#minecraft:planks"
+          }
+        ]
+      }
+    },
+    "alternative_1": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#alkimicraft:desert_poplar_logs"
           }
         ]
       }
     }
   },
+  "requirements": [
+    [
+      "material",
+      "alternative_1"
+    ]
+  ],
   "rewards": {
     "recipes": [
-      "alkimicraft:ash_wooden_barrel",
-      "alkimicraft:ash_wooden_bucket"
+      "alkimicraft:wooden_bucket",
+      "alkimicraft:wooden_barrel",
+      "alkimicraft:plume_press"
     ]
   }
 }

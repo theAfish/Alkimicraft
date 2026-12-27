@@ -5,6 +5,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.SaplingBlock;
 import net.minecraft.block.SaplingGenerator;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
@@ -13,7 +14,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldView;
 import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
+import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.weather.DryClimate;
 
 public class DesertPoplarSaplingBlock extends SaplingBlock {
     public static final IntProperty STAGE;
@@ -25,7 +30,17 @@ public class DesertPoplarSaplingBlock extends SaplingBlock {
         this.setDefaultState(this.stateManager.getDefaultState().with(AGE,0));
     }
 
-    public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+    // Loamy sand holds moisture. Restored ground and persistent cover approximate
+    // root-zone retention, independently of the instantaneous relative humidity.
+    public static boolean suitable(BlockState soil, DryClimate.Report air) {
+        return soil.isOf(BlockInit.LOAMY_SAND) && air.ground() >= .18f && air.cover() >= .18f
+                && air.humidity() >= .04f && air.temperature() <= 43;
+    }
+
+    @Override public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (!PlantVitality.canGrow(world, pos, state)) return;
+        if (world.getRegistryKey() == AlkimiCraft.WORLD_KEY
+                && !suitable(world.getBlockState(pos.down()), DryClimate.get(world).report(world, pos))) return;
         if (world.getLightLevel(pos.up()) >= 9 && random.nextInt(2) == 0) {
             int age = state.get(AGE);
             if (age < 7){
@@ -45,6 +60,10 @@ public class DesertPoplarSaplingBlock extends SaplingBlock {
         return AGE;
     }
 
+    @Override public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
+        return (state.get(AGE) == 0 ? ItemInit.DESERT_POPLAR_SEEDS : ItemInit.DESERT_POPLAR_SAPLING).getDefaultStack();
+    }
+
     @Override
     protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
         return floor.isOf(BlockInit.LOAMY_SAND);
@@ -56,7 +75,7 @@ public class DesertPoplarSaplingBlock extends SaplingBlock {
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(STAGE, AGE);
+        builder.add(STAGE, AGE, PlantVitality.STRESS);
     }
 
     static {

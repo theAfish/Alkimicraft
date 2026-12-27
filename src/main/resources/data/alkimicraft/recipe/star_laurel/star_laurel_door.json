@@ -1,4 +1,6 @@
 {
+  "category": "redstone",
+  "group": "wooden_door",
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "##",

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "alkimicraft:desert_poplar_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "material"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "alkimicraft:desert_poplar_slab",
+      "alkimicraft:desert_poplar_stairs",
+      "alkimicraft:desert_poplar_fence",
+      "alkimicraft:desert_poplar_fence_gate",
+      "alkimicraft:desert_poplar_button",
+      "alkimicraft:desert_poplar_pressure_plate",
+      "alkimicraft:desert_poplar_trapdoor",
+      "alkimicraft:desert_poplar_door"
+    ]
+  }
+}

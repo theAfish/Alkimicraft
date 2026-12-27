@@ -1,76 +1,132 @@
 {
-  "variants": {
-    "age=0": [
-      {
-        "model": "alkimicraft:block/cindermoss_0",
+  "multipart": [
+    {
+      "when": {
+        "age": "0"
+      },
+      "apply": [
+        {
+          "model": "alkimicraft:block/cindermoss_0",
+          "y": 0
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_0",
+          "y": 90
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_0",
+          "y": 180
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_0",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "age": "1"
+      },
+      "apply": [
+        {
+          "model": "alkimicraft:block/cindermoss_1",
+          "y": 0
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_1",
+          "y": 90
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_1",
+          "y": 180
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_1",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "age": "2"
+      },
+      "apply": [
+        {
+          "model": "alkimicraft:block/cindermoss_2",
+          "y": 0
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_2",
+          "y": 90
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_2",
+          "y": 180
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_2",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "age": "3"
+      },
+      "apply": [
+        {
+          "model": "alkimicraft:block/cindermoss_3",
+          "y": 0
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_3",
+          "y": 90
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_3",
+          "y": 180
+        },
+        {
+          "model": "alkimicraft:block/cindermoss_3",
+          "y": 270
+        }
+      ]
+    },
+    {
+      "when": {
+        "brush_grid": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/brush_barrier",
         "y": 0
+      }
+    },
+    {
+      "when": {
+        "brush_grid": "true"
       },
-      {
-        "model": "alkimicraft:block/cindermoss_0",
+      "apply": {
+        "model": "alkimicraft:block/brush_barrier",
         "y": 90
+      }
+    },
+    {
+      "when": {
+        "brush_grid": "true"
       },
-      {
-        "model": "alkimicraft:block/cindermoss_0",
+      "apply": {
+        "model": "alkimicraft:block/brush_barrier",
         "y": 180
+      }
+    },
+    {
+      "when": {
+        "brush_grid": "true"
       },
-      {
-        "model": "alkimicraft:block/cindermoss_0",
+      "apply": {
+        "model": "alkimicraft:block/brush_barrier",
         "y": 270
       }
-    ],
-    "age=1": [
-      {
-        "model": "alkimicraft:block/cindermoss_1",
-        "y": 0
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_1",
-        "y": 90
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_1",
-        "y": 180
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_1",
-        "y": 270
-      }
-    ],
-    "age=2": [
-      {
-        "model": "alkimicraft:block/cindermoss_2",
-        "y": 0
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_2",
-        "y": 90
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_2",
-        "y": 180
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_2",
-        "y": 270
-      }
-    ],
-    "age=3": [
-      {
-        "model": "alkimicraft:block/cindermoss_3",
-        "y": 0
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_3",
-        "y": 90
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_3",
-        "y": 180
-      },
-      {
-        "model": "alkimicraft:block/cindermoss_3",
-        "y": 270
-      }
-    ]
-  }
+    }
+  ]
 }

@@ -3,9 +3,12 @@
   "id": "alkimicraft_test",
   "name": "AlkimiCraft GameTests",
   "version": "1.0.0",
+  "mixins": ["alkimicraft.preview.mixins.json"],
   "entrypoints": {
     "fabric-gametest": [
       "net.thenotfish.alkimicraft.OasisTests",
+      "net.thenotfish.alkimicraft.blocks.DustNetTrial",
+      "net.thenotfish.alkimicraft.PlantHarvestTrial",
       "net.thenotfish.alkimicraft.weather.SuccessionTests"
     ],
     "client": [

@@ -1,4 +1,6 @@
 {
+  "category": "redstone",
+  "group": "wooden_button",
   "type": "minecraft:crafting_shapeless",
   "ingredients": [
     {

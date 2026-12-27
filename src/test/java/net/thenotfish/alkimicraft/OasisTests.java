@@ -3,6 +3,7 @@ package net.thenotfish.alkimicraft;
 import net.minecraft.state.property.Properties;
 import net.thenotfish.alkimicraft.weather.AshWind;
 import net.thenotfish.alkimicraft.blocks.LoamySandBlock;
+import net.thenotfish.alkimicraft.blocks.PlantWaterTrial;
 import net.thenotfish.alkimicraft.init.StructureInit;
 import net.thenotfish.alkimicraft.blocks.entities.TipiFireEntity;
 
@@ -42,18 +43,121 @@ public class OasisTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void waterAtChunkEdge(TestContext c) { PlantWaterTrial.verify(c); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void stoneMortar(TestContext c) { MortarTrial.verify(c); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void grindingTable(TestContext c) { MortarTrial.table(c); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void harvestFrame(TestContext c) { HarvestFrameTrial.verify(c); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void branchSupport(TestContext context) { BlockInteractionTrial.stems(context); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void mineralBlocks(TestContext context) { BlockInteractionTrial.minerals(context); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void fireInputs(TestContext context) { ContainerTrial.fire(context); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void barrelContainers(TestContext context) { ContainerTrial.verify(context); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void pressingPacket(TestContext context) { ContainerTrial.pressing(context); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void discoveryCoverage(TestContext c) {
+        var server = c.getWorld().getServer();
+        var manager = server.getRecipeManager();
+        var rewards = new java.util.HashSet<net.minecraft.util.Identifier>();
+        for (var entry : server.getAdvancementLoader().getAdvancements()) {
+            var id = entry.id();
+            if (!id.getNamespace().equals(AlkimiCraft.MOD_ID) || !id.getPath().startsWith("recipes/")) continue;
+            c.assertTrue(!entry.value().criteria().isEmpty(), "Missing material " + id);
+            for (var criterion : entry.value().criteria().values()) {
+                c.assertTrue(criterion.conditions() instanceof net.minecraft.advancement.criterion.InventoryChangedCriterion.Conditions test
+                        && test.items().size() == 1 && net.minecraft.registry.Registries.ITEM.stream()
+                        .anyMatch(item -> test.items().getFirst().test(item.getDefaultStack())), "No matching material " + id);
+            }
+            for (var recipe : entry.value().rewards().recipes()) {
+                c.assertTrue(manager.get(recipe).isPresent(), "Missing recipe " + recipe);
+                c.assertTrue(rewards.add(recipe), "Duplicate discovery " + recipe);
+            }
+        }
+        int count = 0;
+        for (var entry : manager.values()) {
+            if (!entry.id().getNamespace().equals(AlkimiCraft.MOD_ID)) continue;
+            var recipe = entry.value();
+            boolean visible = recipe instanceof net.minecraft.recipe.CraftingRecipe
+                    || recipe instanceof net.minecraft.recipe.AbstractCookingRecipe;
+            c.assertTrue(visible == rewards.contains(entry.id()), "Wrong book coverage " + entry.id());
+            if (!visible) continue;
+            count++;
+            c.assertTrue(!recipe.isIgnoredInRecipeBook() && !recipe.isEmpty(), "Unusable recipe " + entry.id());
+        }
+        c.assertTrue(rewards.contains(net.minecraft.util.Identifier.ofVanilla("bowl")), "Missing vanilla bowl");
+        org.slf4j.LoggerFactory.getLogger("OasisTests").info("BOOK_COVERAGE {} discoverable mod recipes", count);
+        c.complete();
+    }
+
+    private static double turnDegrees(double from, double to) {
+        return Math.toDegrees(Math.abs(Math.IEEEremainder(to - from, Math.TAU)));
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void windCycle(TestContext c) {
-        int peak = 0;
-        float lowest = 1;
-        for (int tick = 0; tick < 18000; tick++) {
+        for (int octant = 0; octant < 8; octant++) {
+            var wind = new AshWind.Weather(Math.toRadians(octant * 45 - 90), .4f, 0);
+            c.assertTrue(wind.bearing() == octant * 45, "Wind compass points the wrong way");
+        }
+        // Cross both day and front boundaries, including turns across the angle wrap.
+        int ticks = 24 * 24000;
+        int north = 0, south = 0, west = 0, peaks = 0;
+        double sumX = 0, sumZ = 0, maxTurn = 0, peakHeading = 0, maxDrift = 0;
+        float lowest = 1, highest = 0, maxChange = 0;
+        var previous = AshWind.forecast(0);
+        for (int tick = 0; tick < ticks; tick++) {
             var weather = AshWind.forecast(tick);
+            if (tick > 0 && tick % 997 == 0)
+                c.assertTrue(previous.equals(AshWind.forecast(tick - 1)), "Wind depends on sampling order");
             float speed = weather.openWind(64);
-            lowest = Math.min(lowest, speed);
             c.assertTrue(speed > 0 && speed <= weather.openWind(180) && weather.openWind(180) <= 1,
                     "Wind out of range");
-            if (weather.storm() == 1) peak++;
+            c.assertTrue(weather.storm() >= 0 && weather.storm() <= 1, "Storm out of range");
+            if (weather.storm() == 1) {
+                if (previous.storm() < 1) {
+                    peaks++;
+                    peakHeading = weather.angle();
+                }
+                maxDrift = Math.max(maxDrift, turnDegrees(peakHeading, weather.angle()));
+            } else if (weather.storm() == 0) {
+                lowest = Math.min(lowest, speed);
+                highest = Math.max(highest, speed);
+            }
+            maxChange = Math.max(maxChange, Math.abs(speed - previous.openWind(64)));
+            maxTurn = Math.max(maxTurn, turnDegrees(previous.angle(), weather.angle()));
+            double x = weather.x(), z = weather.z();
+            sumX += x;
+            sumZ += z;
+            if (z < -.7) north++;
+            if (z > .7) south++;
+            if (x < -.25) west++;
+            previous = weather;
         }
-        c.assertTrue(peak > 0 && lowest < .3f, "Missing gale or calm spell");
+        org.slf4j.LoggerFactory.getLogger("OasisTests").info(
+                "WIND_CYCLE ticks={} north={} south={} west={} meanDegrees={} maxDegreesPerTick={} galeDrift={} breeze={}..{} maxChange={}",
+                ticks, north, south, west, Math.toDegrees(Math.atan2(sumZ, sumX)), maxTurn, maxDrift,
+                lowest, highest, maxChange);
+        c.assertTrue(peaks == ticks / 18000, "Unexpected number of storm peaks");
+        c.assertTrue(maxDrift <= 25, "Gale changed direction during the storm peak");
+        c.assertTrue(lowest < .3f && highest > .5f, "Missing calm spells or gusts between storms");
+        c.assertTrue(maxTurn <= 2 && maxChange <= .025f, "Wind changed abruptly");
+        c.assertTrue(sumX > sumZ && sumZ > 0, "Lost the prevailing east-southeast wind");
+        c.assertTrue(Math.min(west, Math.min(north, south)) >= ticks / 1000, "Missing crosswinds or reversals");
         c.assertTrue(AshWind.strength(c.getWorld(), c.getAbsolutePos(BlockPos.ORIGIN)) == 0, "Overworld wind");
         c.complete();
     }
@@ -253,7 +357,7 @@ public class OasisTests implements FabricGameTest {
         context.assertTrue(registries.get(RegistryKeys.BIOME).containsId(AlkimiCraft.id("gobi")), "Missing Gobi");
         long recipeCount = context.getWorld().getRecipeManager().values().stream()
                 .filter(entry -> entry.id().getNamespace().equals(AlkimiCraft.MOD_ID)).count();
-        context.assertTrue(recipeCount == 39, "Expected 39 recipes, got " + recipeCount);
+        context.assertTrue(recipeCount == 45, "Expected 45 recipes, got " + recipeCount);
         context.complete();
     }
 

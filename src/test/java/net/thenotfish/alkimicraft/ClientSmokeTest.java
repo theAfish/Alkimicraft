@@ -16,6 +16,9 @@ import net.thenotfish.alkimicraft.client.gui.FieldGuideTrial;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.item.Items;
+import net.thenotfish.alkimicraft.client.PlumeInput;
+import net.thenotfish.alkimicraft.weather.PressTrial;
 import net.minecraft.client.gui.screen.TitleScreen;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.resource.DataConfiguration;
@@ -35,10 +38,12 @@ public class ClientSmokeTest implements ClientModInitializer {
     private static final Logger LOGGER = LoggerFactory.getLogger(ClientSmokeTest.class);
     private final FirstRainTrial trial = new FirstRainTrial();
     private final FieldGuideTrial guide = new FieldGuideTrial();
+    private static final boolean BOOK = Boolean.getBoolean("alkimicraft.bookPreview");
     private int phase;
     private int ticks;
     private int opened;
     private String captured;
+    private volatile boolean waitingForResume;
     private volatile boolean terrainVerified;
     private int dustStart;
     private volatile BlockPos plot;
@@ -53,15 +58,17 @@ public class ClientSmokeTest implements ClientModInitializer {
     }
 
     private void tick(MinecraftClient client) {
-        if (++ticks > (FirstRainTrial.REAL_TIME ? 72000 : 12000)) throw new AssertionError("Client smoke test timed out at phase " + phase);
+        if (++ticks > (FirstRainTrial.REAL_TIME ? 300000 : 18000)) throw new AssertionError("Client smoke test timed out at phase " + phase);
         if (phase == 0 && client.isFinishedLoading() && client.getOverlay() == null
                 && client.currentScreen instanceof TitleScreen) {
             phase++;
             client.options.pauseOnLostFocus = false;
+            if (Boolean.getBoolean("alkimicraft.ecologyPreview"))
+                client.options.tutorialStep = net.minecraft.client.tutorial.TutorialStep.NONE;
             client.options.getViewDistance().setValue(3);
             client.options.getSimulationDistance().setValue(5);
             client.options.getMaxFps().setValue(30);
-            var info = new LevelInfo("Oasis test", FirstRainTrial.REAL_TIME ? GameMode.SURVIVAL : GameMode.CREATIVE,
+            var info = new LevelInfo("Oasis test", FirstRainTrial.REAL_TIME || BOOK ? GameMode.SURVIVAL : GameMode.CREATIVE,
                     false, FirstRainTrial.REAL_TIME ? Difficulty.NORMAL : Difficulty.PEACEFUL, !FirstRainTrial.REAL_TIME,
                     new GameRules(), DataConfiguration.SAFE_MODE);
             long seed = Long.getLong("alkimicraft.smokeSeed", 1066L);
@@ -70,7 +77,10 @@ public class ClientSmokeTest implements ClientModInitializer {
                     new GeneratorOptions(seed, false, false),
                     manager -> manager.get(RegistryKeys.WORLD_PRESET).getOrThrow(WorldPresets.DEFAULT)
                             .createDimensionsRegistryHolder(), client.currentScreen);
-        } else if (phase == 1 && client.player != null && client.player.age > 15) {
+        } else if (BOOK && phase == 1 && client.player != null && client.player.age > 25 && client.world != null) {
+            if (dustStart == 0) dustStart = ticks;
+            if (RecipeBookTrial.tick(client, ticks - dustStart)) finish(client);
+        } else if (!BOOK && phase == 1 && client.player != null && client.player.age > 15) {
             phase = FirstRainTrial.REAL_TIME ? 9 : 2;
             var server = client.getServer();
             var uuid = client.player.getUuid();
@@ -85,6 +95,12 @@ public class ClientSmokeTest implements ClientModInitializer {
                     trial.begin(player, new BlockPos(10000, 0, 10000));
                     return;
                 }
+                if (Boolean.getBoolean("alkimicraft.ecologyPreview")) {
+                    checkWind(dry);
+                    ecologyPreview(player);
+                    terrainVerified = true;
+                    return;
+                }
                 checkTerrain(dry);
                 checkWind(dry);
                 var site = player.getBlockPos();
@@ -97,7 +113,17 @@ public class ClientSmokeTest implements ClientModInitializer {
                 LOGGER.info("The Dry generated at {} in {}", player.getBlockPos(), dry.getBiome(player.getBlockPos()));
             });
         } else if (phase == 2 && terrainVerified && client.world != null && client.world.getRegistryKey() == AlkimiCraft.WORLD_KEY
-                && client.player != null && client.player.age > 50 && client.currentScreen == null) {
+                && client.player != null && client.player.age > 50 && (client.currentScreen == null
+                || Boolean.getBoolean("alkimicraft.ecologyPreview") && dustStart > 0)) {
+            if (Boolean.getBoolean("alkimicraft.ecologyPreview")) {
+                if (dustStart == 0) {
+                    dustStart = ticks;
+                    preview(client, "clear");
+                }
+                pressShots(client, ticks - dustStart);
+                if (ticks - dustStart >= 180) verifyGathering(client, ticks - dustStart - 180);
+                return;
+            }
             if (dustStart == 0) {
                 dustStart = ticks;
                 client.options.hudHidden = true;
@@ -238,7 +264,8 @@ public class ClientSmokeTest implements ClientModInitializer {
             var uuid = client.player.getUuid();
             server.execute(() -> trial.begin(server.getPlayerManager().getPlayer(uuid), plot));
             phase++;
-        } else if (phase == 9 && trial.frame() != null && !trial.frame().equals(captured)) {
+        } else if (phase == 9 && trial.frame() != null && (!trial.frame().equals(captured)
+                || "soot-dew".equals(captured) && !waitingForResume)) {
             opened = ticks;
             phase++;
         } else if (phase == 10 && ticks - opened > 45) {
@@ -256,7 +283,11 @@ public class ClientSmokeTest implements ClientModInitializer {
                 phase++;
             } else {
                 captured = name;
-                client.getServer().execute(trial::resume);
+                waitingForResume = true;
+                client.getServer().execute(() -> {
+                    trial.resume();
+                    waitingForResume = false;
+                });
                 phase = 9;
             }
         } else if (phase == 11 && ticks - opened > 75) {
@@ -493,6 +524,215 @@ public class ClientSmokeTest implements ClientModInitializer {
             dry.setBlockState(probe, previous, 2);
         }
         LOGGER.info("DRY_TERRAIN_PASS: checked 18 full-height chunks");
+    }
+
+    private void verifyGathering(MinecraftClient client, int t) {
+        var pos = new BlockPos(8, 210, 7);
+        var server = client.getServer();
+        var id = client.player.getUuid();
+        if (t == 0) client.options.hudHidden = false;
+        if (t == 0 || t == 132) {
+            server.execute(() -> {
+                var player = server.getPlayerManager().getPlayer(id);
+                var w = player.getServerWorld();
+                player.getInventory().clear();
+                player.getInventory().selectedSlot = 0;
+                if (t == 132) player.setStackInHand(Hand.MAIN_HAND, net.minecraft.item.Items.SHEARS.getDefaultStack());
+                w.setBlockState(pos.down(2), Blocks.STONE.getDefaultState());
+                w.setBlockState(pos.down(), Blocks.SAND.getDefaultState());
+                w.setBlockState(pos, BlockInit.PLUMEGRASS.getDefaultState().with(Properties.AGE_3, 3)
+                        .with(net.thenotfish.alkimicraft.blocks.PlumeDew.BEADS, 6));
+                w.setBlockState(new BlockPos(8, 209, 4), Blocks.STONE.getDefaultState());
+                player.teleport(w, 8.5, 210, 4.6, java.util.Set.of(), 0, 21);
+            });
+        }
+        if (t == 15 || t == 35 || t == 147) {
+            require(client.crosshairTarget instanceof net.minecraft.util.hit.BlockHitResult hit
+                    && hit.getBlockPos().equals(pos), "Preview crosshair missed plume");
+            client.options.useKey.setPressed(true);
+        }
+        if (t == 25 || t == 122 || t == 195) client.options.useKey.setPressed(false);
+        if (t == 22 || t == 62 || t == 154) {
+            require(PlumeInput.progress() > 0 && PlumeInput.progress() < 100, "No active progress " + t);
+            LOGGER.info("GATHER_PROGRESS tick={} percent={}", t, PlumeInput.progress());
+            if (t != 22) net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
+                    t == 62 ? "gather.png" : "shears.png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+        }
+        if (t == 11 || t == 28 || t == 119 || t == 192)
+            require(PlumeInput.progress() == 0, "Progress lingered " + t);
+        if (t == 29) client.options.useKey.setPressed(true);
+        if (t == 30) client.player.setPitch(-45);
+        if (t == 33) {
+            require(PlumeInput.progress() == 0, "Aim change kept progress");
+            client.options.useKey.setPressed(false);
+            client.player.setPitch(21);
+        }
+        if (t == 68) require(client.world.getBlockState(pos).get(Properties.AGE_3) == 3, "Release retained progress");
+        if (t == 130 || t == 201) {
+            var inventory = client.player.getInventory();
+            require(client.world.getBlockState(pos).get(Properties.AGE_3) == 2
+                    && inventory.count(ItemInit.WET_PLUME_FIBER) == 1
+                    && inventory.count(ItemInit.PLUME_FIBER) == (t == 130 ? 0 : 1), "Wrong held-use yield at " + t);
+            LOGGER.info("HOLD_PASS {} wet=1 extraDry={}", t == 130 ? "hand after release" : "shears", t == 130 ? 0 : 1);
+        }
+        if (t >= 205 && t < 490) GridTrial.run(client, t - 205);
+        if (t >= 490 && WorkshopTrial.run(client, t - 490)) finish(client);
+    }
+
+    private static void checkBowlTransfer(net.minecraft.server.network.ServerPlayerEntity player, BlockPos pos) {
+        var w = player.getServerWorld();
+        player.getInventory().clear();
+        var press = pos.up();
+        var bowl = Items.BOWL.getDefaultStack();
+        player.getInventory().setStack(10, new net.minecraft.item.ItemStack(ItemInit.WET_PLUME_FIBER, 48));
+        // Keep test inputs away from the selected slot.
+        player.getInventory().selectedSlot = 8;
+        w.setBlockState(pos, BlockInit.WOODEN_BARREL.getDefaultState());
+        var hit = new net.minecraft.util.hit.BlockHitResult(pos.toCenterPos(),
+                net.minecraft.util.math.Direction.UP, pos, false);
+        for (int level = 1; level <= 3; level++) {
+            player.setStackInHand(Hand.MAIN_HAND, net.minecraft.item.ItemStack.EMPTY);
+            if (level == 2) bowl = Items.GLASS_BOTTLE.getDefaultStack();
+            player.setStackInHand(Hand.OFF_HAND, bowl);
+            for (int n = 0; n < 16; n++) PressTrial.cycle(player, press);
+            w.getBlockState(pos).onUseWithItem(player.getOffHandStack(), w, player, Hand.OFF_HAND, hit);
+            bowl = player.getOffHandStack();
+            require(bowl.isOf(level == 1 ? Items.BOWL : Items.GLASS_BOTTLE) && net.thenotfish.alkimicraft.items.DewBowl.amount(bowl) == 0,
+                    "Bowl not emptied");
+            require(w.getBlockState(pos).isOf(BlockInit.WOODEN_BARREL_SEWAGE)
+                    && w.getBlockState(pos).get(Properties.LEVEL_3) == level, "Missing polluted water");
+        }
+        require(player.getInventory().count(ItemInit.WET_PLUME_FIBER) == 0
+                && player.getInventory().count(ItemInit.PLUME_FIBER) == 48, "Fiber not conserved");
+        LOGGER.info("PRESS_PASS 48 wet tufts -> 48 dry tufts + bowl + 2 bottles -> full polluted barrel");
+        player.getInventory().selectedSlot = 0;
+        w.removeBlock(press, false);
+        w.removeBlock(pos, false);
+    }
+
+    private static void ecologyPreview(net.minecraft.server.network.ServerPlayerEntity player) {
+        var world = player.getServerWorld();
+        var p = new BlockPos(8, 210, 8);
+        world.setTimeOfDay(6000);
+        player.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOW_FALLING);
+        checkBowlTransfer(player, p.east(6));
+        net.thenotfish.alkimicraft.weather.WoodlandTrial.verify(world);
+        for (int x = -8; x <= 8; x++)
+            for (int z = -6; z <= 8; z++) {
+                // The preview floats above the terrain. Ash needs solid support just like sand.
+                world.setBlockState(p.add(x, -2, z), Blocks.STONE.getDefaultState());
+                world.setBlockState(p.add(x, -1, z), BlockInit.ASH_BLOCK.getDefaultState());
+            }
+        for (int x = -2; x <= 2; x++) {
+            var spot = p.add(x, 0, 1);
+            world.setBlockState(spot.down(2), Blocks.STONE.getDefaultState());
+            world.setBlockState(spot.down(), Blocks.SAND.getDefaultState());
+            world.setBlockState(spot, BlockInit.PLUMEGRASS.getDefaultState().with(Properties.AGE_3, 3)
+                    .with(net.thenotfish.alkimicraft.blocks.PlumeDew.BEADS, Math.min(6, (x + 2) * 2)));
+        }
+        player.changeGameMode(GameMode.SURVIVAL);
+        for (int x = -4; x <= 4; x++)
+            for (int z = -2; z <= 0; z++) {
+                var at = p.add(x, 0, z);
+                world.removeBlock(at, false);
+                world.setBlockState(at.down(2), Blocks.STONE.getDefaultState());
+                world.setBlockState(at.down(), Blocks.SAND.getDefaultState());
+                if (z == -2 && x >= -1 && x <= 1) continue;
+                place(player, at, ItemInit.BRUSH_BARRIER);
+                var grid = world.getBlockState(at);
+                require(grid.get(Properties.NORTH) && grid.get(Properties.SOUTH)
+                        && grid.get(Properties.EAST) && grid.get(Properties.WEST), "Grid needs more than one click");
+            }
+        for (int x : new int[]{-1, 1}) {
+            var at = p.add(x, 0, -2);
+            place(player, at, ItemInit.PLUME_PRESS);
+            player.setStackInHand(Hand.MAIN_HAND, (x < 0 ? Items.BOWL : Items.GLASS_BOTTLE).getDefaultStack());
+            PressTrial.click(player, at, Hand.MAIN_HAND, true);
+            for (int n = 0; n < (x < 0 ? 15 : 8); n++) {
+                player.setStackInHand(Hand.MAIN_HAND, ItemInit.WET_PLUME_FIBER.getDefaultStack());
+                PressTrial.click(player, at, Hand.MAIN_HAND, false);
+                ((net.thenotfish.alkimicraft.blocks.entities.PressEntity) world.getBlockEntity(at)).finish();
+            }
+        }
+        var inventory = player.getInventory();
+        inventory.clear();
+        int slot = 0;
+        for (var item : java.util.List.of(Items.STICK, ItemInit.BRUSH_BARRIER, Items.CRAFTING_TABLE, ItemInit.PLUME_PRESS,
+                Items.STRING, ItemInit.PLUME_FIBER, ItemInit.WET_PLUME_FIBER, Items.FEATHER, Items.SHEARS,
+                Items.BOWL, Items.MUSHROOM_STEW, ItemInit.DEW_BOWL, Items.GLASS_BOTTLE, ItemInit.GREYWATER_BOTTLE,
+                Items.OAK_PLANKS, ItemInit.DESERT_POPLAR_PLANKS, Items.BARREL, ItemInit.WOODEN_BARREL))
+            inventory.setStack(slot++, item.getDefaultStack());
+        inventory.setStack(11, net.thenotfish.alkimicraft.items.DewBowl.withAmount(Items.BOWL.getDefaultStack(), 16));
+        inventory.setStack(13, net.thenotfish.alkimicraft.items.DewBowl.withAmount(Items.GLASS_BOTTLE.getDefaultStack(), 8));
+        for (int i = 9; i < 18; i++) inventory.setStack(i + 9, inventory.removeStack(i));
+        player.teleport(world, 8.5, 210, 4.35, java.util.Set.of(), 0, 22);
+        LOGGER.info("GRID_PASS placed 24 complete cells and two presses");
+    }
+
+    private static void place(net.minecraft.server.network.ServerPlayerEntity player, BlockPos at, net.minecraft.item.Item item) {
+        player.setStackInHand(Hand.MAIN_HAND, item.getDefaultStack());
+        player.getMainHandStack().useOnBlock(new net.minecraft.item.ItemUsageContext(player, Hand.MAIN_HAND,
+                new net.minecraft.util.hit.BlockHitResult(net.minecraft.util.math.Vec3d.ofBottomCenter(at),
+                        net.minecraft.util.math.Direction.UP, at.down(), false)));
+        require(player.getMainHandStack().isEmpty(), "Placement failed " + item);
+    }
+
+    private void pressShots(MinecraftClient client, int time) {
+        if (time == 25) client.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player));
+        if (time == 48 || time == 82 || time == 112 || time == 149) {
+            String name = switch (time) {
+                case 48 -> "inventory";
+                case 82 -> "workshop";
+                case 112 -> "pressing";
+                default -> "filled";
+            };
+            net.minecraft.client.util.ScreenshotRecorder.saveScreenshot(client.runDirectory,
+                    name + ".png", client.getFramebuffer(), msg -> LOGGER.info(msg.getString()));
+        }
+        if (time == 56) {
+            client.setScreen(null);
+            client.options.hudHidden = true;
+        }
+        var pos = new BlockPos(7, 210, 6);
+        var id = client.player.getUuid();
+        var server = client.getServer();
+        if (time == 86 || time == 107) server.execute(() -> {
+            var player = server.getPlayerManager().getPlayer(id);
+            if (time == 86) {
+                var w = player.getServerWorld();
+                for (int x = 6; x <= 10; x++) for (int z = 3; z <= 5; z++) {
+                    w.setBlockState(new BlockPos(x, 208, z), Blocks.STONE.getDefaultState());
+                    w.removeBlock(new BlockPos(x, 209, z), false);
+                }
+                player.teleport(w, 8.35, 209, 4.95, java.util.Set.of(), 16, 6);
+            }
+            else {
+                player.setStackInHand(Hand.MAIN_HAND, ItemInit.WET_PLUME_FIBER.getDefaultStack());
+                PressTrial.click(player, pos, Hand.MAIN_HAND, false);
+            }
+        });
+        if (time == 152 || time == 164) {
+            boolean bottom = time == 152;
+            client.player.getInventory().selectedSlot = bottom ? 0 : 1;
+            if (!bottom) {
+                server.execute(() -> server.getPlayerManager().getPlayer(id).getInventory().setStack(1,
+                        net.minecraft.item.ItemStack.EMPTY));
+            }
+        }
+        if (time == 154 || time == 168) {
+            var hit = new net.minecraft.util.hit.BlockHitResult(pos.toCenterPos().add(0, time == 154 ? -.3 : .2, -.5),
+                    net.minecraft.util.math.Direction.NORTH, pos, false);
+            client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND, hit);
+        }
+        if (time == 176) {
+            var inv = client.player.getInventory();
+            require(net.thenotfish.alkimicraft.items.DewBowl.amount(inv.getStack(0)) == 16
+                    && inv.getStack(1).isOf(ItemInit.PLUME_FIBER) && inv.getStack(1).getCount() == 16,
+                    "Client did not receive full bowl and residue");
+            LOGGER.info("PRESS_PICKUP_PASS full bowl and 16 dry fibers");
+        }
+        if (time == 149) require(client.world.getBlockState(pos).get(net.thenotfish.alkimicraft.blocks.PressBlock.FILL) == 3,
+                "Press did not finish on scheduled tick");
     }
 
     private void finish(MinecraftClient client) {

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "courses=1": {
+      "model": "alkimicraft:block/stone_pile_1"
+    },
+    "courses=2": {
+      "model": "alkimicraft:block/stone_pile_2"
+    },
+    "courses=3": {
+      "model": "alkimicraft:block/stone_pile_3"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "supply=0": {
+      "model": "alkimicraft:block/ash_fungus"
+    },
+    "supply=1": {
+      "model": "alkimicraft:block/ash_remnant"
+    },
+    "supply=2": {
+      "model": "alkimicraft:block/ash_fungus"
+    }
+  }
+}

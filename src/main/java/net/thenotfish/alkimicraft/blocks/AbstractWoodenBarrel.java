@@ -1,12 +1,6 @@
 package net.thenotfish.alkimicraft.blocks;
 
 import java.util.Map;
-import net.minecraft.text.Text;
-import net.minecraft.world.GameRules;
-import net.thenotfish.alkimicraft.AlkimiCraft;
-import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.ItemInit;
-import net.thenotfish.alkimicraft.weather.DryClimate;
 import net.minecraft.block.*;
 import net.minecraft.block.cauldron.CauldronBehavior;
 import net.minecraft.block.entity.BlockEntity;
@@ -19,11 +13,14 @@ import net.minecraft.fluid.Fluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.item.Items;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
 import net.minecraft.state.property.Properties;
+import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
 import net.minecraft.util.ItemScatterer;
@@ -34,10 +31,16 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.GameRules;
 import net.minecraft.world.World;
+import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.blocks.entities.WoodenBarrelEntity;
 import net.thenotfish.alkimicraft.init.BlockEntityInit;
+import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.init.ItemInit;
 import net.thenotfish.alkimicraft.init.tags.BlockTagsInit;
+import net.thenotfish.alkimicraft.items.DewBowl;
+import net.thenotfish.alkimicraft.weather.DryClimate;
 import org.jetbrains.annotations.Nullable;
 
 public abstract class AbstractWoodenBarrel extends BlockWithEntity implements BlockEntityProvider {
@@ -45,59 +48,81 @@ public abstract class AbstractWoodenBarrel extends BlockWithEntity implements Bl
     private static final VoxelShape RAYCAST_SHAPE = createCuboidShape(2.0D, 4.0D, 2.0D, 14.0D, 16.0D, 14.0D);
     private final Map<Item, CauldronBehavior> behaviorMap;
 
-    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        ItemStack itemStack = player.getStackInHand(hand);
+    @Override
+    public ItemActionResult onUseWithItem(ItemStack heldStack, BlockState state, World world, BlockPos pos,
+                                           PlayerEntity player, Hand hand, BlockHitResult hit) {
+        var stack = player.getStackInHand(hand);
         boolean collector = state.isOf(BlockInit.WOODEN_BARREL_SEWAGE)
                 || (state.isOf(BlockInit.WOODEN_BARREL) && world.getRegistryKey() == AlkimiCraft.WORLD_KEY);
-        if (collector && itemStack.isOf(ItemInit.SOOT_DEW)) {
-            if (world instanceof ServerWorld server && player.canModifyBlocks() && server.canPlayerModifyAt(player, pos)) {
-                int level = getLevel(state);
-                int add = Math.min(3 - level, itemStack.getCount() / 2);
-                if (level == 3) {
-                    player.sendMessage(Text.translatable("rainbarrel.full", level), true);
-                } else if (!(world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel) || !barrel.isEmpty()) {
-                    player.sendMessage(Text.translatable("soot.empty"), true);
-                } else if (add == 0) {
-                    player.sendMessage(Text.translatable("soot.pair"), true);
-                } else if (world.setBlockState(pos, BlockInit.WOODEN_BARREL_SEWAGE.getDefaultState()
-                        .with(Properties.LEVEL_3, level + add))) {
-                    itemStack.decrementUnlessCreative(2 * add, player);
-                    player.sendMessage(Text.translatable(level + add == 3 ? "rainbarrel.full" : "soot.added", level + add), true);
-                }
+        if (collector) {
+            if (DewBowl.filled(stack)) return pourVessel(stack, state, world, pos, player, hand);
+            if (stack.isOf(ItemInit.SOOT_DEW)) {
+                if (world instanceof ServerWorld server) pourLooseDew(stack, state, server, pos, player);
+                return ItemActionResult.success(world.isClient);
             }
-            return ItemActionResult.success(world.isClient);
+            boolean bucket = stack.isOf(ItemInit.WOODEN_BUCKET) || stack.isOf(Items.BUCKET);
+            if ((stack.isEmpty() || (bucket && !isFull(state)))
+                    && world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel && barrel.isEmpty()) {
+                if (player.isSneaking() && player.getMainHandStack().isEmpty() && player.getOffHandStack().isEmpty()
+                        && world instanceof ServerWorld server) showProgress(state, server, pos, player, barrel);
+                return ItemActionResult.success(world.isClient);
+            }
         }
-        boolean bucket = itemStack.isOf(ItemInit.WOODEN_BUCKET) || itemStack.isOf(net.minecraft.item.Items.BUCKET);
-        if (collector && (itemStack.isEmpty() || (bucket && !isFull(state)))
-                && world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel && barrel.isEmpty()) {
-            if (world instanceof ServerWorld server) {
-                var climate = DryClimate.get(server);
-                int level = getLevel(state);
-                String hint = level == 3 ? "full" : !DryClimate.exposed(server, pos) ? "roof"
-                        : !server.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE) ? "paused"
-                        : climate.sample(pos).rain() > .01f ? "wet" : "dry";
-                player.sendMessage(Text.translatable("rainbarrel." + hint, level, Math.round(100 * climate.report(server, pos).humidity()),
-                        barrel.progressPercent()), true);
-            }
-            return ItemActionResult.success(world.isClient);
+        if (!stack.isEmpty()) {
+            var behavior = behaviorMap.get(stack.getItem());
+            return behavior == null ? ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+                    : behavior.interact(state, world, pos, player, hand, stack);
         }
-        if (!itemStack.isEmpty()){
-            CauldronBehavior cauldronBehavior = this.behaviorMap.get(itemStack.getItem());
-            if (cauldronBehavior == null) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
-            return cauldronBehavior.interact(state, world, pos, player, hand, itemStack);
-        } else if (!world.isClient) {
+        if (world.isClient) return ItemActionResult.SUCCESS;
+        var factory = state.createScreenHandlerFactory(world, pos);
+        if (factory == null) return ItemActionResult.FAIL;
+        player.openHandledScreen(factory);
+        player.incrementStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
+        return ItemActionResult.CONSUME;
+    }
 
-            NamedScreenHandlerFactory screenHandlerFactory = state.createScreenHandlerFactory(world, pos);
-
-            if (screenHandlerFactory != null) {
-
-                player.openHandledScreen(screenHandlerFactory);
-                player.incrementStat(Stats.INTERACT_WITH_CRAFTING_TABLE);
-                return ItemActionResult.CONSUME;
-            }
+    private static ItemActionResult pourVessel(ItemStack stack, BlockState state, World world, BlockPos pos,
+                                              PlayerEntity player, Hand hand) {
+        int level = getLevel(state);
+        if (level == 3 || DewBowl.amount(stack) != DewBowl.CAPACITY || !player.canModifyBlocks()
+                || !world.canPlayerModifyAt(player, pos)
+                || !(world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel) || !barrel.isEmpty()) {
             return ItemActionResult.FAIL;
         }
-        return ItemActionResult.SUCCESS;
+        if (!world.isClient && fillGreywater(world, pos, level + 1)) {
+            player.setStackInHand(hand, DewBowl.withAmount(stack, 0));
+        }
+        return ItemActionResult.success(world.isClient);
+    }
+
+    // Loose dew from existing worlds uses pairs, independently of vessel capacity.
+    private static void pourLooseDew(ItemStack stack, BlockState state, ServerWorld world, BlockPos pos,
+                                     PlayerEntity player) {
+        if (!player.canModifyBlocks() || !world.canPlayerModifyAt(player, pos)) return;
+        int level = getLevel(state);
+        int add = Math.min(3 - level, stack.getCount() / 2);
+        if (add > 0 && world.getBlockEntity(pos) instanceof WoodenBarrelEntity barrel && barrel.isEmpty()
+                && fillGreywater(world, pos, level + add)) {
+            stack.decrementUnlessCreative(2 * add, player);
+        }
+    }
+
+    private static boolean fillGreywater(World world, BlockPos pos, int level) {
+        if (!world.setBlockState(pos, BlockInit.WOODEN_BARREL_SEWAGE.getDefaultState().with(Properties.LEVEL_3, level)))
+            return false;
+        world.playSound(null, pos, SoundEvents.ITEM_BOTTLE_EMPTY, SoundCategory.BLOCKS, .8f, 1f);
+        return true;
+    }
+
+    private static void showProgress(BlockState state, ServerWorld world, BlockPos pos,
+                                     PlayerEntity player, WoodenBarrelEntity barrel) {
+        var air = DryClimate.get(world).report(world, pos);
+        int level = getLevel(state);
+        String hint = level == 3 ? "full" : !DryClimate.exposed(world, pos) ? "roof"
+                : !world.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE) ? "paused"
+                : air.rain() > .01f ? "wet" : "dry";
+        player.sendMessage(Text.translatable("rainbarrel." + hint, level, Math.round(100 * air.humidity()),
+                barrel.progressPercent()), true);
     }
 
     @Nullable
@@ -109,10 +134,9 @@ public abstract class AbstractWoodenBarrel extends BlockWithEntity implements Bl
     public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
         if (state.getBlock() != newState.getBlock() && !newState.isIn(BlockTagsInit.WOODEN_BARREL)) {
             BlockEntity blockEntity = world.getBlockEntity(pos);
-            if (blockEntity instanceof WoodenBarrelEntity) {
-                ItemScatterer.spawn(world, pos, (WoodenBarrelEntity)blockEntity);
-
-                world.updateComparators(pos,this);
+            if (blockEntity instanceof WoodenBarrelEntity barrel) {
+                ItemScatterer.spawn(world, pos, barrel);
+                world.updateComparators(pos, this);
             }
             super.onStateReplaced(state, world, pos, newState, moved);
         }
@@ -165,11 +189,8 @@ public abstract class AbstractWoodenBarrel extends BlockWithEntity implements Bl
         OUTLINE_SHAPE = VoxelShapes.combineAndSimplify(VoxelShapes.fullCube(), RAYCAST_SHAPE, BooleanBiFunction.ONLY_FIRST);
     }
 
-    public static int getLevel(BlockState state){
-        if (state.contains(Properties.LEVEL_3)){
-            return state.get(Properties.LEVEL_3);
-        }
-        return 0;
+    public static int getLevel(BlockState state) {
+        return state.contains(Properties.LEVEL_3) ? state.get(Properties.LEVEL_3) : 0;
     }
 
     @Nullable

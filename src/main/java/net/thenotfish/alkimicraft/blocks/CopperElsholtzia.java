@@ -11,10 +11,10 @@ import net.minecraft.world.BlockView;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 
-public class CopperElsholtzia extends CropBlock {
+public class CopperElsholtzia extends ClimateCrop {
 
     public CopperElsholtzia(Settings builder) {
-        super(builder);
+        super(builder, 3);
     }
 
     @Override
@@ -33,16 +33,11 @@ public class CopperElsholtzia extends CropBlock {
     }
 
     @Override
-    public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (world.getBaseLightLevel(pos, 0) >= 3) {
-            int i = this.getAge(state);
-            if (i < this.getMaxAge()){
-                world.setBlockState(pos, this.withAge(i + 1), Block.NOTIFY_LISTENERS);
-            }
-        }
-
+    protected void growNaturally(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (!isMature(state)) advance(state, world, pos);
     }
 
+    @Override
     public ItemConvertible getSeedsItem() {
         return ItemInit.COPPER_ELSHOLTZIA_SEEDS;
     }

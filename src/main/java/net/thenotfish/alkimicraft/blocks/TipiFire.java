@@ -1,6 +1,5 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import java.util.Optional;
 import net.minecraft.block.*;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.block.entity.BlockEntityTicker;
@@ -15,7 +14,6 @@ import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.particle.SimpleParticleType;
-import net.minecraft.recipe.CampfireCookingRecipe;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
 import net.minecraft.stat.Stats;
@@ -60,31 +58,31 @@ public class TipiFire extends BlockWithEntity implements Waterloggable {
         this.setDefaultState(this.stateManager.getDefaultState().with(LIT, false).with(WATERLOGGED, false).with(FACING, Direction.NORTH));
     }
 
-    public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        BlockEntity blockEntity = world.getBlockEntity(pos);
-        if (blockEntity instanceof TipiFireEntity tipiFireEntity) {
-            ItemStack itemStack = player.getStackInHand(hand);
-            Optional<CampfireCookingRecipe> optional = tipiFireEntity.getRecipeFor(itemStack);
-            if (optional.isPresent()) {
-                if (!world.isClient && tipiFireEntity.addItem(player.getAbilities().creativeMode ? itemStack.copy() : itemStack, ((CampfireCookingRecipe)optional.get()).getCookingTime())) {
-                    player.incrementStat(Stats.INTERACT_WITH_CAMPFIRE);
-                    return ItemActionResult.SUCCESS;
-                }
-                return ItemActionResult.CONSUME;
-//            }else if (itemStack.isOf(Items.STICK)||itemStack.isIn(ItemTags.COALS) || itemStack.isIn(ItemTags.LOGS_THAT_BURN)||itemStack.isIn(ItemTags.PLANKS)||itemStack.isIn(ItemTags.LEAVES)){
-            }else if (itemStack.isIn(ItemTagsInit.BURNABLE_ITEMS)){
-                if(!world.isClient && tipiFireEntity.addBurningItem(player.getAbilities().creativeMode ? itemStack.copy() : itemStack, 300)){
-                    player.incrementStat(Stats.INTERACT_WITH_CAMPFIRE);
-                    return ItemActionResult.SUCCESS;
-                }
-            }else if (!world.isClient && heldStack.isEmpty()) {
-                tipiFireEntity.getAsh(world,pos);
+    @Override
+    public ItemActionResult onUseWithItem(ItemStack heldStack, BlockState state, World world, BlockPos pos,
+                                          PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (!(world.getBlockEntity(pos) instanceof TipiFireEntity fire)) {
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        var stack = player.getStackInHand(hand);
+        var recipe = fire.getRecipeFor(stack);
+        if (recipe.isEmpty() && !stack.isIn(ItemTagsInit.BURNABLE_ITEMS)) {
+            if (!world.isClient && heldStack.isEmpty()) fire.getAsh(world, pos);
+            return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!world.isClient) {
+            var offered = player.getAbilities().creativeMode ? stack.copy() : stack;
+            boolean added = recipe.isPresent() ? fire.addItem(offered, recipe.get().getCookingTime())
+                    : fire.addBurningItem(offered, 300);
+            if (added) {
+                player.incrementStat(Stats.INTERACT_WITH_CAMPFIRE);
+                return ItemActionResult.SUCCESS;
             }
         }
-
-        return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        return recipe.isPresent() ? ItemActionResult.CONSUME : ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
+    @Override
     public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
         if (!entity.isFireImmune() && state.get(LIT) && entity instanceof LivingEntity) {
             entity.damage(world.getDamageSources().campfire(), (float)this.fireDamage);

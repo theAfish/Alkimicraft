@@ -1,0 +1,74 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "alkimicraft:block/ash_block",
+    "ash": "alkimicraft:block/ash_block",
+    "powder": "alkimicraft:block/ash_block_2"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        1,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#ash"
+        },
+        "up": {
+          "texture": "#ash"
+        },
+        "north": {
+          "texture": "#ash"
+        },
+        "south": {
+          "texture": "#ash"
+        },
+        "west": {
+          "texture": "#ash"
+        },
+        "east": {
+          "texture": "#ash"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        1,
+        3
+      ],
+      "to": [
+        13,
+        2,
+        13
+      ],
+      "faces": {
+        "down": {
+          "texture": "#powder"
+        },
+        "up": {
+          "texture": "#powder"
+        },
+        "north": {
+          "texture": "#powder"
+        },
+        "south": {
+          "texture": "#powder"
+        },
+        "west": {
+          "texture": "#powder"
+        },
+        "east": {
+          "texture": "#powder"
+        }
+      }
+    }
+  ]
+}

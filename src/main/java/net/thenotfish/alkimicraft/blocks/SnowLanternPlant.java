@@ -48,7 +48,7 @@ public class SnowLanternPlant extends PlantBlock {
 //            serverWorld.setBlockState(blockPos, blockState.with(LIT, true),3);
 //        }
 //    }
-    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {builder.add(LIT);}
+    protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {builder.add(LIT, PlantVitality.STRESS);}
 
     static {
         LIT = Properties.LIT;

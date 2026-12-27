@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["##", "##"],
+  "key": {
+    "#": { "item": "alkimicraft:pebble" }
+  },
+  "result": { "id": "alkimicraft:stone_mortar" }
+}

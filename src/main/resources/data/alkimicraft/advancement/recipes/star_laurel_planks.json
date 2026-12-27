@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "alkimicraft:star_laurel/star_laurel_planks"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "material"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "alkimicraft:star_laurel/star_laurel_slab",
+      "alkimicraft:star_laurel/star_laurel_stairs",
+      "alkimicraft:star_laurel/star_laurel_fence",
+      "alkimicraft:star_laurel/star_laurel_fence_gate",
+      "alkimicraft:star_laurel/star_laurel_button",
+      "alkimicraft:star_laurel/star_laurel_pressure_plate",
+      "alkimicraft:star_laurel/star_laurel_trapdoor",
+      "alkimicraft:star_laurel/star_laurel_door"
+    ]
+  }
+}

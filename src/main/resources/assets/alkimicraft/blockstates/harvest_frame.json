@@ -1,0 +1,8 @@
+{
+  "variants": {
+    "facing=north": { "model": "alkimicraft:block/harvest_frame" },
+    "facing=east":  { "model": "alkimicraft:block/harvest_frame", "y": 90 },
+    "facing=south": { "model": "alkimicraft:block/harvest_frame", "y": 180 },
+    "facing=west":  { "model": "alkimicraft:block/harvest_frame", "y": 270 }
+  }
+}

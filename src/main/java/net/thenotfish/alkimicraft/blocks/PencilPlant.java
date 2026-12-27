@@ -1,6 +1,5 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import java.util.Iterator;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ConnectingBlock;
@@ -29,7 +28,8 @@ public class PencilPlant extends ConnectingBlock {
 
     public PencilPlant(Settings settings) {
         super(0.3125F, settings);
-        this.setDefaultState(this.stateManager.getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false).with(WEST, false).with(UP, false).with(DOWN, false));
+        setDefaultState(getDefaultState().with(NORTH, false).with(EAST, false).with(SOUTH, false)
+                .with(WEST, false).with(UP, false).with(DOWN, false));
     }
 
     @Override
@@ -40,65 +40,38 @@ public class PencilPlant extends ConnectingBlock {
         return super.onBreak(world, pos, state, player);
     }
 
+    @Override
     public BlockState getPlacementState(ItemPlacementContext ctx) {
         return this.withConnectionProperties(ctx.getWorld(), ctx.getBlockPos());
     }
 
     public BlockState withConnectionProperties(BlockView world, BlockPos pos) {
-        BlockState blockState = world.getBlockState(pos.down());
-        BlockState blockState2 = world.getBlockState(pos.up());
-        BlockState blockState3 = world.getBlockState(pos.north());
-        BlockState blockState4 = world.getBlockState(pos.east());
-        BlockState blockState5 = world.getBlockState(pos.south());
-        BlockState blockState6 = world.getBlockState(pos.west());
-        return this.getDefaultState().with(DOWN, blockState.isOf(this) || blockState.isOf(BlockInit.PENCIL_PLANT_TOP) || blockState.isOf(BlockInit.LOAMY_SAND)).with(UP, blockState2.isOf(this) || blockState2.isOf(BlockInit.PENCIL_PLANT_TOP)).with(NORTH, blockState3.isOf(this)).with(EAST, blockState4.isOf(this)).with(SOUTH, blockState5.isOf(this)).with(WEST, blockState6.isOf(this));
+        return ThinTreeLog.connections(this, world, pos);
     }
 
-    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
+    @Override
+    public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighbor,
+                                                WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         if (!state.canPlaceAt(world, pos)) {
             world.scheduleBlockTick(pos, this, 1);
-            return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
-        } else {
-            boolean bl = neighborState.isOf(this) || neighborState.isOf(BlockInit.PENCIL_PLANT_TOP) || direction == Direction.DOWN && neighborState.isOf(BlockInit.LOAMY_SAND);
-            return state.with(FACING_PROPERTIES.get(direction), bl);
+            return super.getStateForNeighborUpdate(state, direction, neighbor, world, pos, neighborPos);
         }
+        return state.with(FACING_PROPERTIES.get(direction), ThinTreeLog.connects(this, direction, neighbor));
     }
 
+    @Override
     public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         if (!state.canPlaceAt(world, pos)) {
             world.breakBlock(pos, true);
         }
     }
 
+    @Override
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        BlockState blockState = world.getBlockState(pos.down());
-        boolean bl = !world.getBlockState(pos.up()).isAir();// && !blockState.isAir();
-        Iterator var6 = Direction.Type.HORIZONTAL.iterator();
-
-        BlockState blockState3;
-        do {
-            BlockPos blockPos;
-            BlockState blockState2;
-            do {
-                if (!var6.hasNext()) {
-                    return blockState.isOf(this) || blockState.isOf(BlockInit.LOAMY_SAND);
-                }
-
-                Direction direction = (Direction)var6.next();
-                blockPos = pos.offset(direction);
-                blockState2 = world.getBlockState(blockPos);
-            } while(!blockState2.isOf(this));
-
-//            if (bl) {
-//                return false;
-//            }
-
-            blockState3 = world.getBlockState(blockPos.down());
-        } while(!blockState3.isOf(this) && !blockState3.isOf(BlockInit.LOAMY_SAND));
-
-        return true;
+        return ThinTreeLog.hasSupport(this, world, pos, soil -> soil.isOf(BlockInit.LOAMY_SAND));
     }
 
+    @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
         builder.add(NORTH, EAST, SOUTH, WEST, UP, DOWN);
     }

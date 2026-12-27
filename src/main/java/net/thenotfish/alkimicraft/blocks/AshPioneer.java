@@ -7,12 +7,9 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.PlantBlock;
 import net.minecraft.block.ShapeContext;
-import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.state.StateManager;
@@ -28,15 +25,14 @@ import net.minecraft.world.Heightmap;
 import net.minecraft.world.World;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.FluidInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 import net.thenotfish.alkimicraft.weather.AshWind;
 import net.thenotfish.alkimicraft.weather.DryClimate;
+import net.thenotfish.alkimicraft.world.LoadedChunks;
 
 import static net.minecraft.state.property.Properties.AGE_3;
 
-/** The first succession uses short, scheduled growth cycles so even one small
- * patch can reliably establish a colony without changing global random tick speed. */
+/** Local growth schedules are independent of the world's random tick speed. */
 public class AshPioneer extends PlantBlock {
     public enum Kind { EMBERBUD, CINDERMOSS, PLUMEGRASS, OCHRE_ROSETTE, FROSTBELL }
     private enum Need { GROW, WEATHER, GUST, SHELTER, WIND, SKY, WATER, POLLUTED, LIGHT, NIGHT, READY }
@@ -57,19 +53,21 @@ public class AshPioneer extends PlantBlock {
         return createCodec(settings -> new AshPioneer(kind, settings));
     }
 
+    protected net.minecraft.state.property.IntProperty healthProperty() { return PlantVitality.STRESS; }
+
     @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(AGE_3);
+        builder.add(AGE_3, healthProperty());
     }
 
     @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext ctx) {
         int age = state.get(AGE_3);
-        return switch (kind) {
+        return BrushBarrier.outline(state, switch (kind) {
             case CINDERMOSS -> MatConnections.outline(world, pos, state);
             case EMBERBUD -> PlantOutlines.EMBERBUD[age];
             case OCHRE_ROSETTE -> PlantOutlines.ROSETTE[age];
             case FROSTBELL -> PlantOutlines.FROSTBELL[age];
             case PLUMEGRASS -> PlantOutlines.PLUMEGRASS[age];
-        };
+        });
     }
 
     @Override public BlockState getPlacementState(ItemPlacementContext ctx) {
@@ -80,15 +78,8 @@ public class AshPioneer extends PlantBlock {
         // A colony can remain on the sand it just made, but cannot be sown there.
         if (kind == Kind.CINDERMOSS && !soil.isOf(BlockInit.ASH_BLOCK)) return null;
         if (kind == Kind.OCHRE_ROSETTE && !soil.isOf(Blocks.GRAVEL)) return null;
-        if (kind == Kind.FROSTBELL) {
-            Need supply = water(world, pos);
-            if (supply != Need.GROW) {
-                if (!world.isClient() && ctx.getPlayer() != null)
-                    ctx.getPlayer().sendMessage(Text.translatable("ashplant." + supply.name().toLowerCase(Locale.ROOT)), true);
-                return null;
-            }
-        }
-        return getDefaultState();
+        if (kind == Kind.FROSTBELL && water(world, pos) != Need.GROW) return null;
+        return BrushBarrier.plant(getDefaultState(), world.getBlockState(pos));
     }
 
     @Override protected boolean canPlantOnTop(BlockState soil, BlockView world, BlockPos pos) {
@@ -102,19 +93,14 @@ public class AshPioneer extends PlantBlock {
     }
 
     private static Need water(World world, BlockPos pos) {
-        boolean fresh = false;
-        for (var p : BlockPos.iterate(pos.add(-2, -2, -2), pos.add(2, 1, 2))) {
-            if (!world.isChunkLoaded(p)) continue;
-            var fluid = world.getFluidState(p).getFluid();
-            if (fluid == FluidInit.TOXIC_SEWAGE_STILL || fluid == FluidInit.TOXIC_SEWAGE_FLOW) return Need.POLLUTED;
-            fresh |= Fluids.WATER.matchesType(fluid);
-        }
-        return fresh ? Need.GROW : Need.WATER;
+        return switch (PlantWater.nearRoots(world, pos)) {
+            case POLLUTED -> Need.POLLUTED;
+            case FRESH -> Need.GROW;
+            case DRY, EDGE -> Need.WATER;
+        };
     }
 
-    private Need condition(ServerWorld world, BlockPos pos, int age) {
-        if (age == 3) return Need.READY;
-        float wind = AshWind.strength(world, pos);
+    private Need condition(ServerWorld world, BlockPos pos, int age, float wind) {
         return switch (kind) {
             case EMBERBUD -> wind >= (age == 0 ? .30f : .50f) ? Need.SHELTER : Need.GROW;
             case CINDERMOSS -> wind > .70f ? Need.GUST : Need.GROW;
@@ -139,15 +125,34 @@ public class AshPioneer extends PlantBlock {
         };
     }
 
+    // Wind dries the growing tips. Slight variation keeps adjacent plants out of sync.
+    private static int localDelay(ServerWorld world, BlockPos pos, float seconds) {
+        float drying = 1f + .5f * AshWind.strength(world, pos);
+        return Math.round(seconds * drying * (.92f + .16f * world.random.nextFloat()));
+    }
+
     protected int delay(ServerWorld world, BlockPos pos) {
         return switch (kind) {
-            case EMBERBUD -> 16;
-            case CINDERMOSS -> switch (AshWind.emberScore(world, pos) / 10) {
-                case 3 -> 12;
-                case 2 -> 16;
-                case 1 -> 20;
-                default -> 24;
-            };
+            case EMBERBUD -> localDelay(world, pos, 45);
+            case CINDERMOSS -> {
+                // Expose the first grains early. Re-evaluate nearby buds between layers
+                // so a bud planted alongside the spores can speed up the deeper work.
+                var soil = world.getBlockState(pos.down());
+                int layer = soil.isOf(BlockInit.ASH_BLOCK) ? soil.get(AshBlock.CLEANED) : 0;
+                int seconds = switch (layer) {
+                    case 0 -> 135;
+                    case 1 -> 210;
+                    case 2 -> 240;
+                    default -> 255;
+                };
+                float pace = switch (AshWind.emberScore(world, pos) / 10) {
+                    case 3 -> .25f;
+                    case 2 -> .50f;
+                    case 1 -> .75f;
+                    default -> 1f;
+                };
+                yield localDelay(world, pos, seconds * pace / 4);
+            }
             case PLUMEGRASS -> 22;
             case OCHRE_ROSETTE -> world.getRegistryKey() == AlkimiCraft.WORLD_KEY
                     && water(world, pos) != Need.GROW ? DryClimate.weatheringSeconds(world, pos) : 28;
@@ -170,7 +175,19 @@ public class AshPioneer extends PlantBlock {
     @Override public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
         int age = state.get(AGE_3);
         if (age >= 3 || !state.canPlaceAt(world, pos)) return;
-        var need = condition(world, pos, age);
+        float wind = AshWind.strength(world, pos);
+        if (!PlantVitality.canGrow(world, pos, state, wind)) {
+            world.scheduleBlockTick(pos, this, 100);
+            return;
+        }
+        growIfReady(state, world, pos, random, wind);
+    }
+
+    // The caller has checked placement and health for this stage. Wind
+    // pioneers also complete their intermediate phases before arriving here.
+    final void growIfReady(BlockState state, ServerWorld world, BlockPos pos, Random random, float wind) {
+        int age = state.get(AGE_3);
+        var need = condition(world, pos, age, wind);
         if (need != Need.GROW && need != Need.WEATHER) {
             world.scheduleBlockTick(pos, this, 100);
             return;
@@ -202,10 +219,11 @@ public class AshPioneer extends PlantBlock {
         BlockPos target = null;
         for (var dir : Direction.Type.HORIZONTAL) {
             var p = pos.offset(dir);
-            if (!world.isChunkLoaded(p)) continue;
+            if (!LoadedChunks.contains(world, p)) continue;
             if (world.getBlockState(p).isOf(BlockInit.ASH_BLOCK)) p = p.up();
             else if (world.isAir(p.down())) p = p.down();
-            if (!world.isAir(p) || !world.getBlockState(p.down()).isOf(BlockInit.ASH_BLOCK)) continue;
+            if ((!world.isAir(p) && world.getBlockState(p) != BlockInit.BRUSH_BARRIER.getDefaultState())
+                    || !world.getBlockState(p.down()).isOf(BlockInit.ASH_BLOCK)) continue;
             int score = AshWind.emberScore(world, p);
             if (score <= 0 || score < best) continue;
             if (score > best) {
@@ -214,17 +232,12 @@ public class AshPioneer extends PlantBlock {
             }
             if (random.nextInt(++ties) == 0) target = p;
         }
-        if (target != null) world.setBlockState(target, getDefaultState());
-    }
-
-    @Override public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-        if (world instanceof ServerWorld server && placer instanceof PlayerEntity player)
-            inspect(server, pos, state, player);
+        if (target != null) world.setBlockState(target, BrushBarrier.plant(getDefaultState(), world.getBlockState(target)));
     }
 
     protected void inspect(ServerWorld world, BlockPos pos, BlockState state, PlayerEntity player) {
         int age = state.get(AGE_3);
-        var need = condition(world, pos, age);
+        var need = age == 3 ? Need.READY : condition(world, pos, age, AshWind.strength(world, pos));
         String key = "ashplant." + need.name().toLowerCase(Locale.ROOT);
         if (need == Need.READY) key += "." + kind.name().toLowerCase(Locale.ROOT);
         if (kind == Kind.CINDERMOSS && need == Need.GROW) {
@@ -235,16 +248,23 @@ public class AshPioneer extends PlantBlock {
     }
 
     @Override protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+        if (BrushBarrier.dismantle(state, world, pos, player, hit)) return ActionResult.success(world.isClient());
         if (!player.getMainHandStack().isEmpty()) return ActionResult.PASS;
+        if (player.isSneaking() && player.getOffHandStack().isEmpty()) {
+            if (world instanceof ServerWorld server) inspect(server, pos, state, player);
+            return ActionResult.success(world.isClient());
+        }
+        if (state.get(AGE_3) != 3 || kind == Kind.EMBERBUD || kind == Kind.PLUMEGRASS || player.isSneaking()
+                || !player.canModifyBlocks() || !world.canPlayerModifyAt(player, pos)) return ActionResult.PASS;
         if (world instanceof ServerWorld server) {
-            if (state.get(AGE_3) != 3 || kind == Kind.EMBERBUD || player.isSneaking()
-                    || !player.canModifyBlocks() || !world.canPlayerModifyAt(player, pos)) {
-                inspect(server, pos, state, player);
-            } else if (kind == Kind.FROSTBELL || kind == Kind.PLUMEGRASS) {
-                var crop = kind == Kind.FROSTBELL ? new ItemStack(ItemInit.DEWDROP) : new ItemStack(Items.STICK, 2);
-                world.setBlockState(pos, getDefaultState().with(AGE_3, 1));
+            if (kind == Kind.FROSTBELL) {
+                var crop = new ItemStack(ItemInit.DEWDROP);
+                world.setBlockState(pos, state.with(AGE_3, 1));
                 world.scheduleBlockTick(pos, this, delay(server, pos) * 20);
                 player.getInventory().offerOrDrop(crop);
+            } else if (BrushBarrier.planted(state)) {
+                if (world.setBlockState(pos, BlockInit.BRUSH_BARRIER.getDefaultState()))
+                    Block.dropStacks(state.with(BrushBarrier.GRID, false), server, pos, null, player, ItemStack.EMPTY);
             } else {
                 world.breakBlock(pos, true, player);
             }

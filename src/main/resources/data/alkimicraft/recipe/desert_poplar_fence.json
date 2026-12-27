@@ -1,4 +1,6 @@
 {
+  "category": "misc",
+  "group": "wooden_fence",
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "#i#",

@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "alkimicraft:dust_net",
+    "alkimicraft:harvest_frame",
     "alkimicraft:jujube_log",
     "alkimicraft:jujube_planks",
     "alkimicraft:jujube_stairs",

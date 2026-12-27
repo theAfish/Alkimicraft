@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "wood": "alkimicraft:block/stripped_desert_poplar_log",
+    "end": "alkimicraft:block/stripped_desert_poplar_log_top",
+    "ties": "alkimicraft:block/dust_net_0",
+    "mesh": "alkimicraft:block/dust_net_0",
+    "particle": "#wood"
+  },
+  "elements": [
+    {
+      "from": [0.25, 0, 7], "to": [2, 16, 9],
+      "faces": {
+        "up": { "texture": "#end" }, "down": { "texture": "#end" },
+        "north": { "texture": "#wood" }, "south": { "texture": "#wood" },
+        "west": { "texture": "#wood" }, "east": { "texture": "#wood" }
+      }
+    },
+    {
+      "from": [14, 0, 7], "to": [15.75, 16, 9],
+      "faces": {
+        "up": { "texture": "#end" }, "down": { "texture": "#end" },
+        "north": { "texture": "#wood" }, "south": { "texture": "#wood" },
+        "west": { "texture": "#wood" }, "east": { "texture": "#wood" }
+      }
+    },
+    {
+      "from": [2, 0, 8], "to": [14, 16, 8],
+      "faces": {
+        "north": { "texture": "#mesh", "uv": [2, 0, 14, 16] },
+        "south": { "texture": "#mesh", "uv": [14, 0, 2, 16] }
+      }
+    },
+    {
+      "from": [0, 1, 6.75], "to": [2.25, 15, 9.25],
+      "faces": {
+        "north": { "texture": "#ties", "uv": [0, 1, 2, 15] },
+        "south": { "texture": "#ties", "uv": [0, 1, 2, 15] },
+        "west": { "texture": "#ties", "uv": [0, 1, 2, 15] },
+        "east": { "texture": "#ties", "uv": [0, 1, 2, 15] }
+      }
+    },
+    {
+      "from": [13.75, 1, 6.75], "to": [16, 15, 9.25],
+      "faces": {
+        "north": { "texture": "#ties", "uv": [14, 1, 16, 15] },
+        "south": { "texture": "#ties", "uv": [14, 1, 16, 15] },
+        "west": { "texture": "#ties", "uv": [14, 1, 16, 15] },
+        "east": { "texture": "#ties", "uv": [14, 1, 16, 15] }
+      }
+    }
+  ]
+}

@@ -1,11 +1,15 @@
 package net.thenotfish.alkimicraft;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.api.EnvType;
+import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
-import net.minecraft.util.Identifier;
+import net.thenotfish.alkimicraft.client.DustWeather;
+import net.thenotfish.alkimicraft.client.PlumeInput;
+import net.thenotfish.alkimicraft.client.WorkshopPreview;
 import net.thenotfish.alkimicraft.client.model.ColonyModel;
 import net.thenotfish.alkimicraft.client.model.CoppoiseEntityModel;
 import net.thenotfish.alkimicraft.client.model.StarryBodyEntityModel;
@@ -20,16 +24,19 @@ import net.thenotfish.alkimicraft.utils.BlockRenders;
 import net.thenotfish.alkimicraft.utils.FluidRenders;
 import net.thenotfish.alkimicraft.utils.ItemRenders;
 
-@net.fabricmc.api.Environment(net.fabricmc.api.EnvType.CLIENT)
+@Environment(EnvType.CLIENT)
 public class AlkimiCraftClient implements ClientModInitializer {
 
-    public static final EntityModelLayer MODEL_STARRY_BODY_LAYER = new EntityModelLayer(Identifier.of(AlkimiCraft.MOD_ID, "starry_body"), "main");
-    public static final EntityModelLayer MODEL_COPPOISE_LAYER = new EntityModelLayer(Identifier.of(AlkimiCraft.MOD_ID, "coppoise"), "main");
+    public static final EntityModelLayer MODEL_STARRY_BODY_LAYER =
+            new EntityModelLayer(AlkimiCraft.id("starry_body"), "main");
+    public static final EntityModelLayer MODEL_COPPOISE_LAYER =
+            new EntityModelLayer(AlkimiCraft.id("coppoise"), "main");
 
     @Override
     public void onInitializeClient() {
-        net.thenotfish.alkimicraft.client.DustWeather.init();
-
+        DustWeather.init();
+        PlumeInput.init();
+        WorkshopPreview.init();
         ColonyModel.init();
         BlockRenders.defineRenders();
         ItemRenders.defineRenders();
@@ -43,7 +50,5 @@ public class AlkimiCraftClient implements ClientModInitializer {
 
         EntityRendererRegistry.register(EntityInit.COPPOISE, CoppoiseEntityRenderer::new);
         EntityModelLayerRegistry.registerModelLayer(MODEL_COPPOISE_LAYER, CoppoiseEntityModel::getTexturedModelData);
-
     }
-
 }

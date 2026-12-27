@@ -1,0 +1,9 @@
+{
+  "parent":"minecraft:block/block",
+  "textures":{"wood": "minecraft:block/spruce_planks", "frame": "minecraft:block/stripped_spruce_log", "edge": "minecraft:block/dark_oak_planks", "light": "minecraft:block/oak_planks", "pin": "minecraft:block/stripped_dark_oak_log", "silver": "minecraft:block/light_blue_terracotta", "wet": "minecraft:block/cyan_terracotta", "dry": "minecraft:block/white_wool", "glass": "minecraft:block/light_blue_concrete_powder", "water": "minecraft:block/prismarine", "particle": "#wood"},
+  "elements":[
+    {"to": [10, 4, 11], "faces": {"north": {"texture": "#water"}, "south": {"texture": "#water"}, "west": {"texture": "#water"}, "east": {"texture": "#water"}, "up": {"texture": "#water"}, "down": {"texture": "#water"}}, "from": [6, 2, 5]},
+    {"to": [6, 4, 10], "faces": {"north": {"texture": "#water"}, "south": {"texture": "#water"}, "west": {"texture": "#water"}, "east": {"texture": "#water"}, "up": {"texture": "#water"}, "down": {"texture": "#water"}}, "from": [5, 2, 6]},
+    {"to": [11, 4, 10], "faces": {"north": {"texture": "#water"}, "south": {"texture": "#water"}, "west": {"texture": "#water"}, "east": {"texture": "#water"}, "up": {"texture": "#water"}, "down": {"texture": "#water"}}, "from": [10, 2, 6]}
+  ]
+}

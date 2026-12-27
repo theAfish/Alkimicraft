@@ -94,20 +94,38 @@
     },
     {
       "when": {
-        "age": "3",
-        "beads": "1|2|3|4|5"
+        "brush_grid": "true"
       },
       "apply": {
-        "model": "alkimicraft:block/plume_beads_forming"
+        "model": "alkimicraft:block/brush_barrier",
+        "y": 0
       }
     },
     {
       "when": {
-        "age": "3",
-        "beads": "6"
+        "brush_grid": "true"
       },
       "apply": {
-        "model": "alkimicraft:block/plume_beads_ready"
+        "model": "alkimicraft:block/brush_barrier",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "brush_grid": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/brush_barrier",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "brush_grid": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/brush_barrier",
+        "y": 270
       }
     }
   ]

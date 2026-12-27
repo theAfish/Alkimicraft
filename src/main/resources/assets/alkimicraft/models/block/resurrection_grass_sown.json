@@ -17,7 +17,7 @@
       ],
       "faces": {
         "up": {
-          "texture": "#seed",
+          "texture": "#seed", "tintindex": 0,
           "uv": [
             0,
             0,

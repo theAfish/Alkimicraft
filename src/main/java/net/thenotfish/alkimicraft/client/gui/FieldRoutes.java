@@ -14,7 +14,7 @@ enum FieldRoutes {
     WEATHER("open1", "rockTip", new FieldEntry[]{LICHEN, ROSETTE},
             item(Items.STONE), item(Items.GRAVEL), item(Items.SAND)),
     BASIN("open2", "poolTip", new FieldEntry[]{PLUME, ARTEMISIA},
-            PLUME.full(), item(ItemInit.SOOT_DEW), item(ItemInit.WOODEN_BARREL)),
+            item(ItemInit.WET_PLUME_FIBER), item(net.minecraft.item.Items.BOWL), item(ItemInit.WOODEN_BARREL)),
     FILTER("open3", "reedTip", new FieldEntry[]{REED, BELL},
             REED.full(), picture("clear_pool"), BELL.full()),
     BIND("soil0", "method0", new FieldEntry[]{ARTEMISIA, POPLAR},

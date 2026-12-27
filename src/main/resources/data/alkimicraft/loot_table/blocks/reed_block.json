@@ -5,15 +5,48 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "alkimicraft:reed_seeds",
-          "functions": [
+          "type": "minecraft:alternatives",
+          "children": [
             {
-              "function": "minecraft:set_count",
-              "count": {
-                "min": 0,
-                "max": 1
-              }
+              "type": "minecraft:item",
+              "name": "alkimicraft:reed_seeds",
+              "conditions": [
+                {
+                  "condition": "minecraft:any_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:reed_block",
+                      "properties": { "waterlogged": "true" }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:reed_block",
+                      "properties": { "fluid_logged": "toxic_sewage" }
+                    },
+                    {
+                      "condition": "minecraft:location_check",
+                      "offsetY": -1,
+                      "predicate": { "block": { "blocks": "#minecraft:sand" } }
+                    },
+                    {
+                      "condition": "minecraft:location_check",
+                      "offsetY": -1,
+                      "predicate": { "block": { "blocks": "#minecraft:dirt" } }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "alkimicraft:reed_sticks",
+              "functions": [
+                {
+                  "function": "minecraft:set_count",
+                  "count": { "type": "minecraft:uniform", "min": 1, "max": 3 }
+                }
+              ]
             }
           ]
         }
@@ -24,18 +57,23 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "alkimicraft:reed_sticks",
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
+          "name": "alkimicraft:reed_seeds"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:location_check",
+          "offsetY": -1,
+          "predicate": { "block": { "blocks": "alkimicraft:reed_block" } }
+        },
+        {
+          "condition": "minecraft:random_chance",
+          "chance": 0.5
         }
       ]
     }
+  ],
+  "functions": [
+    { "function": "minecraft:explosion_decay" }
   ]
 }

@@ -2,7 +2,6 @@ package net.thenotfish.alkimicraft.items;
 
 import java.util.List;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.ItemUsageContext;
@@ -26,8 +25,8 @@ public final class Dewdrop extends Item {
         var stack = context.getStack();
         if (context.getWorld() instanceof ServerWorld world) {
             if (context.getSide() != Direction.UP || !DryClimate.basin(world, pos))
-                return fail(player, "basin");
-            if (stack.getCount() < 4) return fail(player, "four");
+                return ActionResult.FAIL;
+            if (stack.getCount() < 4) return ActionResult.FAIL;
             if (!world.canPlayerModifyAt(player, pos) || !player.canPlaceOn(pos, Direction.UP, stack)
                     || !world.getWorldBorder().contains(pos) || !world.setBlockState(pos, Blocks.WATER.getDefaultState()))
                 return ActionResult.FAIL;
@@ -35,11 +34,6 @@ public final class Dewdrop extends Item {
             world.emitGameEvent(player, GameEvent.FLUID_PLACE, pos);
         }
         return ActionResult.success(context.getWorld().isClient());
-    }
-
-    private static ActionResult fail(PlayerEntity player, String reason) {
-        player.sendMessage(Text.translatable("ashplant.dew." + reason), true);
-        return ActionResult.FAIL;
     }
 
     @Override public void appendTooltip(ItemStack stack, TooltipContext ctx, List<Text> tooltip, TooltipType type) {

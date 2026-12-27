@@ -1,0 +1,9 @@
+{
+  "multipart": [
+    { "apply": { "model": "alkimicraft:block/grinding_table" } },
+    { "when": { "phase": "0" }, "apply": { "model": "alkimicraft:block/millstone" } },
+    { "when": { "phase": "1" }, "apply": { "model": "alkimicraft:block/millstone", "y": 90 } },
+    { "when": { "phase": "2" }, "apply": { "model": "alkimicraft:block/millstone", "y": 180 } },
+    { "when": { "phase": "3" }, "apply": { "model": "alkimicraft:block/millstone", "y": 270 } }
+  ]
+}

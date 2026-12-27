@@ -1,4 +1,6 @@
 {
+  "category": "redstone",
+  "group": "wooden_trapdoor",
   "type": "minecraft:crafting_shaped",
   "pattern": [
     "###",

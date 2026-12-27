@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
+    "alkimicraft:stone_mortar",
+    "alkimicraft:grinding_table",
     "alkimicraft:porous_stone",
     "alkimicraft:iron_cobblestone",
     "alkimicraft:sedimentary_rock",

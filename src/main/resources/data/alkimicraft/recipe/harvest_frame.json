@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["FS", "II"],
+  "key": {
+    "F": { "item": "minecraft:flint" },
+    "S": { "item": "minecraft:string" },
+    "I": { "item": "minecraft:stick" }
+  },
+  "result": { "id": "alkimicraft:harvest_frame", "count": 2 }
+}

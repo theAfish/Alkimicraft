@@ -31,7 +31,9 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
         return createCodec(SeaBuckthorn::new);
     }
 
-    private static final float field_31260 = 0.003F;
+    // Ages 3 and 4 share the full branch sprite. Fruit appears at 5.
+    private static final int BRANCHED = 3;
+    private static final Vec3d BRANCH_DRAG = new Vec3d(.8, .75, .8);
     public static final int MAX_AGE = 5;
     public static final IntProperty AGE;
 
@@ -53,6 +55,7 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
     }
 
     public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (!PlantVitality.canGrow(world, pos, state)) return;
         int i = state.get(AGE);
         if (i < MAX_AGE && random.nextInt(5) == 0 && world.getBaseLightLevel(pos.up(), 0) >= 9) {
             world.setBlockState(pos, state.with(AGE, i + 1), Block.NOTIFY_LISTENERS);
@@ -60,18 +63,16 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
 
     }
 
+    @Override
     public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-        if (entity instanceof LivingEntity && entity.getType() != EntityType.FOX && entity.getType() != EntityType.BEE) {
-            entity.slowMovement(state, new Vec3d(0.800000011920929D, 0.75D, 0.800000011920929D));
-            if (!world.isClient && state.get(AGE) > 0 && (entity.lastRenderX != entity.getX() || entity.lastRenderZ != entity.getZ())) {
-                double d = Math.abs(entity.getX() - entity.lastRenderX);
-                double e = Math.abs(entity.getZ() - entity.lastRenderZ);
-                if (d >= 0.003000000026077032D || e >= 0.003000000026077032D) {
-                    entity.damage(world.getDamageSources().sweetBerryBush(), 1.0F);
-                }
-            }
-
-        }
+        int age = state.get(AGE);
+        if (age < BRANCHED || !(entity instanceof LivingEntity)
+                || entity.getType() == EntityType.FOX || entity.getType() == EntityType.BEE
+                || !PlantOutlines.BUCKTHORN[age].getBoundingBox().offset(pos).intersects(entity.getBoundingBox())) return;
+        entity.slowMovement(state, BRANCH_DRAG);
+        if (!world.isClient && (Math.abs(entity.getX() - entity.lastRenderX) >= .003
+                || Math.abs(entity.getZ() - entity.lastRenderZ) >= .003))
+            entity.damage(world.getDamageSources().sweetBerryBush(), 1f);
     }
 
     public ItemActionResult onUseWithItem(net.minecraft.item.ItemStack heldStack, BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
@@ -91,7 +92,7 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(AGE);
+        builder.add(AGE, PlantVitality.STRESS);
     }
 
     public boolean isFertilizable(net.minecraft.world.WorldView world, BlockPos pos, BlockState state) {
@@ -103,6 +104,7 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
     }
 
     public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
+        if (!PlantVitality.canGrow(world, pos, state)) return;
         int i = Math.min(5, state.get(AGE) + 1);
         world.setBlockState(pos, state.with(AGE, i), Block.NOTIFY_LISTENERS);
     }

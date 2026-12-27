@@ -35,6 +35,27 @@
           }
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "alkimicraft:brush_barrier"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "alkimicraft:emberbud",
+          "properties": {
+            "brush_grid": "true"
+          }
+        }
+      ]
     }
   ]
 }

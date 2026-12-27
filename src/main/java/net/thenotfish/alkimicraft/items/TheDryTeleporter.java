@@ -40,6 +40,5 @@ public class TheDryTeleporter extends Item {
     public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> tooltip, TooltipType type) {
         tooltip.add(Text.translatable("the_dry_teleporter.warning").formatted(Formatting.RED));
         tooltip.add(Text.translatable("guide.alkimicraft.convert").formatted(Formatting.GREEN));
-        tooltip.add(Text.translatable("the_dry_teleporter.hint").formatted(Formatting.GRAY));
     }
 }

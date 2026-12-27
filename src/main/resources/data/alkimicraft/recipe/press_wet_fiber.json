@@ -1,0 +1,11 @@
+{
+  "type": "alkimicraft:pressing",
+  "input": {
+    "item": "alkimicraft:wet_plume_fiber"
+  },
+  "residue": {
+    "id": "alkimicraft:plume_fiber"
+  },
+  "liquid": "alkimicraft:greywater",
+  "units": 1
+}

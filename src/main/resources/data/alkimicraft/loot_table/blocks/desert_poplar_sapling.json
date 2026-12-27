@@ -2,11 +2,34 @@
   "type": "minecraft:block",
   "pools": [
     {
-      "rolls": 4,
+      "rolls": 1,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "minecraft:stick"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "alkimicraft:desert_poplar_seeds",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "alkimicraft:desert_poplar_sapling",
+                  "properties": { "age": "0" }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "alkimicraft:desert_poplar_sapling",
+              "functions": [
+                {
+                  "function": "minecraft:copy_state",
+                  "block": "alkimicraft:desert_poplar_sapling",
+                  "properties": ["age", "stage", "stress"]
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

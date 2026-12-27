@@ -1,0 +1,103 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "alkimicraft:block/plume_press"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_open"
+      },
+      "when": {
+        "loaded": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_closed"
+      },
+      "when": {
+        "loaded": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_out"
+      },
+      "when": {
+        "output": "true"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_bowl"
+      },
+      "when": {
+        "vessel": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_bottle"
+      },
+      "when": {
+        "vessel": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_bowl_1"
+      },
+      "when": {
+        "vessel": "1",
+        "fill": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_bottle_1"
+      },
+      "when": {
+        "vessel": "2",
+        "fill": "1"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_bowl_2"
+      },
+      "when": {
+        "vessel": "1",
+        "fill": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_bottle_2"
+      },
+      "when": {
+        "vessel": "2",
+        "fill": "2"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_bowl_3"
+      },
+      "when": {
+        "vessel": "1",
+        "fill": "3"
+      }
+    },
+    {
+      "apply": {
+        "model": "alkimicraft:block/press_bottle_3"
+      },
+      "when": {
+        "vessel": "2",
+        "fill": "3"
+      }
+    }
+  ]
+}

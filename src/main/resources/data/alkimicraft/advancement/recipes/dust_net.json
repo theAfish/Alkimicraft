@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "thread": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:string" }] }
+    }
+  },
+  "requirements": [["thread"]],
+  "rewards": { "recipes": ["alkimicraft:dust_net"] }
+}

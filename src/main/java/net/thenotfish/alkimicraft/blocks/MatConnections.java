@@ -12,6 +12,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import net.thenotfish.alkimicraft.world.LoadedChunks;
 
 /** Shared by selection rays and the client mesh. Connections are derived from the
  * live surface, so there is nothing extra to save, synchronize or repair on reload. */
@@ -38,7 +39,7 @@ public final class MatConnections {
     }
 
     private static int link(BlockView view, BlockPos p, BlockState state, Direction face) {
-        if (view instanceof World level && !level.isChunkLoaded(p)) return 0;
+        if (view instanceof World level && !LoadedChunks.contains(level, p)) return 0;
         var other = view.getBlockState(p);
         if (!other.isOf(state.getBlock()) || face(other) != face) return 0;
         // Two plants agree on the width of the join even when they differ in age.

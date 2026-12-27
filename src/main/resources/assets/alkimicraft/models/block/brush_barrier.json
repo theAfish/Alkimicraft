@@ -1,0 +1,10 @@
+{
+  "parent":"minecraft:block/block",
+  "textures":{"wood": "minecraft:block/spruce_planks", "frame": "minecraft:block/stripped_spruce_log", "edge": "minecraft:block/dark_oak_planks", "light": "minecraft:block/oak_planks", "pin": "minecraft:block/stripped_dark_oak_log", "silver": "minecraft:block/light_blue_terracotta", "wet": "minecraft:block/cyan_terracotta", "dry": "minecraft:block/white_wool", "glass": "minecraft:block/light_blue_concrete_powder", "water": "minecraft:block/prismarine", "particle": "#wood"},
+  "elements":[
+    {"to": [2, 3, 2], "faces": {"north": {"texture": "#pin"}, "south": {"texture": "#pin"}, "west": {"texture": "#pin"}, "east": {"texture": "#pin"}, "up": {"texture": "#pin"}, "down": {"texture": "#pin"}}, "from": [0, 0, 0]},
+    {"to": [14, 1, 2], "faces": {"north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "west": {"texture": "#wood"}, "east": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"}}, "from": [2, 0, 0]},
+    {"to": [14, 3, 2], "faces": {"north": {"texture": "#light"}, "south": {"texture": "#light"}, "west": {"texture": "#light"}, "east": {"texture": "#light"}, "up": {"texture": "#light"}, "down": {"texture": "#light"}}, "from": [2, 2, 0]},
+    {"to": [9, 2, 2], "faces": {"north": {"texture": "#frame"}, "south": {"texture": "#frame"}, "west": {"texture": "#frame"}, "east": {"texture": "#frame"}, "up": {"texture": "#frame"}, "down": {"texture": "#frame"}}, "from": [7, 1, 0]}
+  ]
+}

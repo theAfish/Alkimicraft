@@ -9,6 +9,13 @@
           "functions": [
             {
               "function": "minecraft:apply_bonus",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "alkimicraft:pencil_plant_top",
+                  "properties": { "age": "5" }
+                }
+              ],
               "enchantment": "minecraft:fortune",
               "formula": "minecraft:binomial_with_bonus_count",
               "parameters": {
@@ -18,15 +25,6 @@
             }
           ],
           "name": "alkimicraft:pencil_plant_seeds"
-        }
-      ],
-      "conditions": [
-        {
-          "condition": "minecraft:block_state_property",
-          "block": "alkimicraft:pencil_plant_top",
-          "properties": {
-            "age": "5"
-          }
         }
       ]
     }

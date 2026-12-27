@@ -13,6 +13,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.random.Random;
 import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.world.LoadedChunks;
 
 public final class PoplarRootBlock extends PoplarSoilBlock {
     public static final IntProperty AGE = Properties.AGE_15;
@@ -28,7 +29,7 @@ public final class PoplarRootBlock extends PoplarSoilBlock {
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(AGE);
+        builder.add(AGE, PlantVitality.STRESS);
     }
 
     @Override
@@ -41,17 +42,11 @@ public final class PoplarRootBlock extends PoplarSoilBlock {
         if (!hasRandomTicks(state)) return;
         var trunk = world.getBlockState(origin.up());
         if (!trunk.isOf(BlockInit.DESERT_POPLAR_LOG) && !trunk.isOf(BlockInit.STRIPPED_DESERT_POPLAR_LOG)) {
-            var remnant = rootedSand();
-            for (var dir : DIRECTIONS) {
-                var neighbor = world.getBlockState(origin.offset(dir));
-                if (neighbor.isOf(BlockInit.LOAMY_SAND) && neighbor.get(LoamySandBlock.branch(dir.getOpposite()))) {
-                    remnant = remnant.with(LoamySandBlock.branch(dir), true);
-                }
-            }
-            world.setBlockState(origin, remnant);
+            world.setBlockState(origin, remnant(world, origin));
             return;
         }
 
+        if (!PlantVitality.canGrow(world, origin, state)) return;
         // Trace only connected roots. Reservoir sampling gives each frontier cell one chance.
         var queue = new ArrayDeque<BlockPos>();
         var seen = new HashSet<BlockPos>();
@@ -68,7 +63,7 @@ public final class PoplarRootBlock extends PoplarSoilBlock {
                 var next = pos.offset(direction);
                 int depth = origin.getY() - next.getY();
                 if (depth < 0 || depth > MAX_DEPTH || origin.getSquaredDistance(next) > RADIUS * RADIUS || seen.contains(next)
-                        || !world.isChunkLoaded(next)) continue;
+                        || !LoadedChunks.contains(world, next)) continue;
                 var soil = world.getBlockState(next);
                 if (soil.isOf(BlockInit.LOAMY_SAND) && soil.get(LoamySandBlock.ROOTED)) {
                     if ((pos.equals(origin) || current.get(LoamySandBlock.branch(direction)))
@@ -107,6 +102,19 @@ public final class PoplarRootBlock extends PoplarSoilBlock {
             }
             world.setBlockState(origin, state.cycle(AGE), NOTIFY_LISTENERS);
         }
+    }
+
+    static BlockState remnant(ServerWorld world, BlockPos origin) {
+        var remnant = rootedSand();
+        for (var dir : DIRECTIONS) {
+            var pos = origin.offset(dir);
+            if (!LoadedChunks.contains(world, pos)) continue;
+            var neighbor = world.getBlockState(pos);
+            if (neighbor.isOf(BlockInit.LOAMY_SAND) && neighbor.get(LoamySandBlock.branch(dir.getOpposite()))) {
+                remnant = remnant.with(LoamySandBlock.branch(dir), true);
+            }
+        }
+        return remnant;
     }
 
     private static BlockState rootedSand() {

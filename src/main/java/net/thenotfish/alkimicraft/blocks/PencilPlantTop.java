@@ -1,6 +1,5 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import java.util.Iterator;
 import net.minecraft.block.*;
 import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.registry.tag.EntityTypeTags;
@@ -8,7 +7,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 import net.minecraft.state.property.Properties;
-import net.minecraft.state.property.Property;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -50,6 +48,7 @@ public class PencilPlantTop extends Block {
     }
 
     public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
+        if (!PlantVitality.canGrow(world, pos, state)) return;
         BlockPos blockPos = pos.up();
         if (world.isAir(blockPos) && blockPos.getY() < world.getTopY()) {
             int i = state.get(AGE);
@@ -82,7 +81,7 @@ public class PencilPlantTop extends Block {
                     bl = true;
                 }
 
-                if (bl && isSurroundedByAir(world, blockPos, (Direction)null) && world.isAir(pos.up(2))) {
+                if (bl && isSurroundedByAir(world, blockPos, null) && world.isAir(pos.up(2))) {
                     world.setBlockState(pos, this.plantBlock.withConnectionProperties(world, pos), 2);
                     this.grow(world, blockPos, i);
                 } else if (i < 4) {
@@ -127,20 +126,13 @@ public class PencilPlantTop extends Block {
     }
 
     private static boolean isSurroundedByAir(WorldView world, BlockPos pos, @Nullable Direction exceptDirection) {
-        Iterator var3 = Direction.Type.HORIZONTAL.iterator();
-
-        Direction direction;
-        do {
-            if (!var3.hasNext()) {
-                return true;
-            }
-
-            direction = (Direction)var3.next();
-        } while(direction == exceptDirection || world.isAir(pos.offset(direction)));
-
-        return false;
+        for (var direction : Direction.Type.HORIZONTAL) {
+            if (direction != exceptDirection && !world.isAir(pos.offset(direction))) return false;
+        }
+        return true;
     }
 
+    @Override
     public BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState, WorldAccess world, BlockPos pos, BlockPos neighborPos) {
         if (direction != Direction.UP && !state.canPlaceAt(world, pos)) {
             world.scheduleBlockTick(pos, this, 1);
@@ -155,7 +147,7 @@ public class PencilPlantTop extends Block {
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        builder.add(new Property[]{AGE});
+        builder.add(AGE, PlantVitality.STRESS);
     }
 
     public static void generate(WorldAccess world, BlockPos pos, Random random, int size) {
@@ -172,7 +164,7 @@ public class PencilPlantTop extends Block {
 
         for(int j = 0; j < i; ++j) {
             BlockPos blockPos = pos.up(j + 1);
-            if (!isSurroundedByAir(world, blockPos, (Direction)null)) {
+            if (!isSurroundedByAir(world, blockPos, null)) {
                 return;
             }
 

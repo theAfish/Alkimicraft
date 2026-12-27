@@ -38,7 +38,7 @@
               "functions": [
                 {
                   "function": "minecraft:set_count",
-                  "count": 5
+                  "count": 4
                 }
               ],
               "name": "minecraft:stick"

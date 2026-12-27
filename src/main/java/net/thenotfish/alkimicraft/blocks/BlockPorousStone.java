@@ -1,6 +1,5 @@
 package net.thenotfish.alkimicraft.blocks;
 
-import java.util.Optional;
 import net.minecraft.block.*;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.ItemEntity;
@@ -19,32 +18,25 @@ public class BlockPorousStone extends FluidLoggedStone {
         super(settings);
     }
 
+    @Override
     public VoxelShape getCollisionShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        if (context instanceof EntityShapeContext) {
-            EntityShapeContext entityShapeContext = (EntityShapeContext)context;
-            Optional<Entity> optional = Optional.ofNullable(entityShapeContext.getEntity());
-            if (optional.isPresent()) {
-                Entity entity = (Entity)optional.get();
-
-                if (!isPowder(entity)) {
-                    return super.getCollisionShape(state, world, pos, context);
-                }
-            }
+        if (context instanceof EntityShapeContext shape) {
+            var entity = shape.getEntity();
+            if (entity != null && !isPowder(entity)) return super.getCollisionShape(state, world, pos, context);
         }
         return VoxelShapes.empty();
     }
 
+    @Override
     public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
         if (!(entity instanceof LivingEntity) || entity.getBlockStateAtPos().isOf(this)) {
             entity.slowMovement(state, new Vec3d(0.8999999761581421D, 0.9D, 0.9D));
         }
     }
 
-    public static boolean isPowder(Entity entity){
-        if (entity instanceof ItemEntity) {
-            Item item = ((ItemEntity)entity).getStack().getItem();
-            return item == Items.SUGAR || item == Items.REDSTONE || item == Items.IRON_NUGGET || item == Items.GOLD_NUGGET;
-        }
-        return false;
+    public static boolean isPowder(Entity entity) {
+        if (!(entity instanceof ItemEntity drop)) return false;
+        Item item = drop.getStack().getItem();
+        return item == Items.SUGAR || item == Items.REDSTONE || item == Items.IRON_NUGGET || item == Items.GOLD_NUGGET;
     }
 }

@@ -1,0 +1,36 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "sticks": "1|2|3|4"
+      },
+      "apply": {
+        "model": "alkimicraft:block/kindling_1"
+      }
+    },
+    {
+      "when": {
+        "sticks": "2|3|4"
+      },
+      "apply": {
+        "model": "alkimicraft:block/kindling_2"
+      }
+    },
+    {
+      "when": {
+        "sticks": "3|4"
+      },
+      "apply": {
+        "model": "alkimicraft:block/kindling_3"
+      }
+    },
+    {
+      "when": {
+        "sticks": "4"
+      },
+      "apply": {
+        "model": "alkimicraft:block/kindling_4"
+      }
+    }
+  ]
+}

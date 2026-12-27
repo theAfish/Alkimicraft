@@ -8,7 +8,7 @@ import net.minecraft.state.StateManager;
 import net.minecraft.state.property.IntProperty;
 
 /** Each step exposes another quarter of the sand. Old ash blocks start at zero. */
-public final class AshBlock extends Block {
+public final class AshBlock extends SettlingAsh {
     public static final IntProperty CLEANED = IntProperty.of("cleaned", 0, 3);
     public static final MapCodec<AshBlock> CODEC = createCodec(AshBlock::new);
 

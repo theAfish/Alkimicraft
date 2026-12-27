@@ -70,6 +70,11 @@ loom {
             source sourceSets.test
             runDir (project.hasProperty('realTimeRain') ? 'build/rain-client' : 'build/smoke-client')
             vmArg '-Dalkimicraft.smokeTest=true'
+            if (project.hasProperty('ecologyPreview')) {
+                runDir 'build/ecology-preview'
+                vmArg '-Dalkimicraft.ecologyPreview=true'
+                if (project.hasProperty('bookPreview')) vmArg '-Dalkimicraft.bookPreview=true'
+            }
             vmArg "-Dalkimicraft.realTimeRain=${project.hasProperty('realTimeRain')}"
             vmArg "-Dalkimicraft.smokeSeed=${project.findProperty('smokeSeed') ?: '1066'}"
             programArgs '--width', '854', '--height', '480'
@@ -92,7 +97,8 @@ tasks.named('test') {
 }
 
 tasks.named('runSmokeClient') {
-    def options = layout.buildDirectory.file(project.hasProperty('realTimeRain') ? 'rain-client/options.txt' : 'smoke-client/options.txt').get().asFile
+    def options = layout.buildDirectory.file(project.hasProperty('ecologyPreview') ? 'ecology-preview/options.txt' :
+            project.hasProperty('realTimeRain') ? 'rain-client/options.txt' : 'smoke-client/options.txt').get().asFile
     doFirst {
         if (!options.exists()) {
             options.parentFile.mkdirs()
