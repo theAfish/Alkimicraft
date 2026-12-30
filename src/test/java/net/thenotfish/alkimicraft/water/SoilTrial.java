@@ -1,6 +1,8 @@
 package net.thenotfish.alkimicraft.water;
 
 import net.minecraft.block.Blocks;
+import net.minecraft.block.FluidDrainable;
+import net.minecraft.fluid.FlowableFluid;
 import net.minecraft.fluid.Fluids;
 import net.minecraft.item.BucketItem;
 import net.minecraft.item.Items;
@@ -8,8 +10,6 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.thenotfish.alkimicraft.blocks.StandingWaterBlock;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.FluidInit;
 import org.slf4j.LoggerFactory;
@@ -43,6 +43,7 @@ public final class SoilTrial {
                     && SoilMoisture.capacity(Blocks.FARMLAND.getDefaultState()) == 4
                     && SoilMoisture.capacity(BlockInit.ASH_BLOCK.getDefaultState()) == 5
                     && SoilMoisture.capacity(Blocks.STONE.getDefaultState()) == 0, "Wrong pore capacities");
+            nativeFlow(world, origin);
             distribution(world, origin.west(3), origin.east(3), origin.north(3).west(2), origin);
             covers(world, origin.south(3));
             openGround(world, origin.down(9).east(2));
@@ -79,14 +80,62 @@ public final class SoilTrial {
     private static void standing(ServerWorld w, BlockPos bed, int expected) {
         var p = bed.up();
         var fluid = w.getFluidState(p);
-        check(SoilMoisture.get(w).surface(bed) == expected && StandingWaterBlock.amount(w.getBlockState(p)) == expected
-                && fluid.isOf(expected < 0 ? FluidInit.STANDING_SEWAGE : FluidInit.STANDING_WATER)
-                && fluid.isStill() && fluid.getLevel() == Math.abs(expected) && fluid.getVelocity(w, p).equals(Vec3d.ZERO),
-                "Expected " + expected + " units of still water at " + p);
-        float height = Math.abs(expected) / 8f;
-        check(fluid.getHeight() == height && fluid.getHeight(w, p) == height
-                && fluid.getShape(w, p).getMax(Direction.Axis.Y) == height,
-                "Expected still water height " + height + " at " + p);
+        int units = Math.abs(expected);
+        FlowableFluid type = expected < 0 ? FluidInit.TOXIC_SEWAGE_STILL : Fluids.WATER;
+        var vanilla = units == 8 ? type.getStill(false) : type.getFlowing(units, false);
+        check(SoilMoisture.get(w).surface(bed) == expected && fluid == vanilla
+                && w.getBlockState(p) == vanilla.getBlockState() && fluid.isStill() == (units == 8)
+                && fluid.getHeight() == units / 9f && fluid.getHeight(w, p) == fluid.getHeight()
+                && Math.abs(fluid.getShape(w, p).getMax(Direction.Axis.Y) - fluid.getHeight()) < 1e-6,
+                "Expected native fluid level " + expected + " at " + p + ", got " + fluid);
+    }
+
+    private static void nativeFlow(ServerWorld world, BlockPos bed) {
+        var source = bed.up();
+        var trench = BlockPos.iterate(bed.add(-1, 0, -1), bed.add(3, 1, 1));
+        try {
+            for (var p : trench)
+                if (p.getY() == bed.getY() || p.getX() < source.getX() || p.getZ() != source.getZ())
+                    world.setBlockState(p, Blocks.STONE.getDefaultState());
+            world.setBlockState(bed, BlockInit.ASH_BLOCK.getDefaultState());
+            world.setBlockState(source.east(), BlockInit.POROUS_STONE.getDefaultState());
+            check(WATER.placeFluid(null, world, source, null), "Bucket placement failed");
+            standing(world, bed, 8);
+            // Invoke the same fluid ticks that the server schedules, with no soil ticks in between.
+            for (int i = 0; i <= 2; i++) {
+                var p = source.east(i);
+                var fluid = world.getFluidState(p);
+                check(fluid.getLevel() == 8 - 3 * i && SoilMoisture.isFinite(world, p), "Runoff at " + i);
+                fluid.onScheduledTick(world, p);
+            }
+            check(world.isAir(source.east(3)) && world.getBlockState(source.east()).isOf(BlockInit.POROUS_STONE)
+                    && world.getFluidState(source.east()).isOf(Fluids.FLOWING_WATER),
+                    "Wrong reach or non-vanilla runoff");
+            settle(world);
+            for (int pass = 0; pass < 4; pass++) for (int i = 0; i <= 2; i++) {
+                var p = source.east(i);
+                var fluid = world.getFluidState(p);
+                if (!fluid.isEmpty()) fluid.onScheduledTick(world, p);
+            }
+            standing(world, bed, 3);
+            check(world.getBlockState(source.east()).isOf(BlockInit.POROUS_STONE)
+                    && world.getFluidState(source.east()).isEmpty() && world.isAir(source.east(2))
+                    && !SoilMoisture.isFinite(world, source.east()) && SoilMoisture.at(world, bed) == 5,
+                    "Runoff persisted or duplicated the pour");
+            world.setBlockState(source, Blocks.AIR.getDefaultState());
+            world.setBlockState(source.east(), Blocks.AIR.getDefaultState());
+            world.setBlockState(bed, Blocks.STONE.getDefaultState());
+            check(WATER.placeFluid(null, world, source, null), "Stone bucket refused");
+            for (int i = 0; i <= 3; i++) {
+                var p = source.east(i);
+                var fluid = world.getFluidState(p);
+                check(fluid.getLevel() == 8 - i && !SoilMoisture.isFinite(world, p), "Changed ordinary water at " + i);
+                if (i < 3) fluid.onScheduledTick(world, p);
+            }
+            LoggerFactory.getLogger("SoilTrial").info("NATIVE_FLOW_PASS water 8/5/2, recession, residual 3, stone 8/7/6/5");
+        } finally {
+            for (var p : trench) if (!world.isAir(p)) world.setBlockState(p, Blocks.AIR.getDefaultState());
+        }
     }
 
     private static void distribution(ServerWorld w, BlockPos sand, BlockPos mixed, BlockPos row, BlockPos ash) {
@@ -150,7 +199,7 @@ public final class SoilTrial {
 
         standing(w, ash, -3);
         check(soil.amount(ash) == -5 && soil.amount(ash.down()) == 0
-                && BlockInit.STANDING_WATER.tryDrainFluid(null, w, ash.up(), w.getBlockState(ash.up())).isEmpty()
+                && ((FluidDrainable) BlockInit.TOXIC_SEWAGE).tryDrainFluid(null, w, ash.up(), w.getBlockState(ash.up())).isEmpty()
                 && !WATER.placeFluid(null, w, ash.up(), null) && !WATER.placeFluid(null, w, ash.up(2), null),
                 "Wet ash leaked or partial water filled a bucket");
         standing(w, ash, -3);
@@ -172,7 +221,7 @@ public final class SoilTrial {
         check(soil.amount(bed) == 0, "Exposed sand did not dry");
         w.setBlockState(top, Fluids.FLOWING_WATER.getFlowing(4, false).getBlockState());
         check(WATER.placeFluid(null, w, top, null) && soil.surface(bed) == 8
-                && w.getFluidState(top).isOf(Fluids.FLOWING_WATER), "Flowing water bypassed infiltration");
+                && w.getFluidState(top).isOf(Fluids.WATER), "Bucket did not replace the existing flow");
         w.setBlockState(top, Blocks.AIR.getDefaultState());
         w.setBlockState(bed, Blocks.STONE.getDefaultState());
         SoilMoisture.rain(w, bed);

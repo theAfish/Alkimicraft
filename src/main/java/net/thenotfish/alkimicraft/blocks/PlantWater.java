@@ -23,8 +23,7 @@ public enum PlantWater {
     public static final int CHANNEL_REACH = 2;
 
     public static boolean polluted(Fluid fluid) {
-        return fluid == FluidInit.TOXIC_SEWAGE_STILL || fluid == FluidInit.TOXIC_SEWAGE_FLOW
-                || fluid == FluidInit.STANDING_SEWAGE;
+        return fluid == FluidInit.TOXIC_SEWAGE_STILL || fluid == FluidInit.TOXIC_SEWAGE_FLOW;
     }
 
     static boolean fresh(BlockState state, int heightAboveRoot) {

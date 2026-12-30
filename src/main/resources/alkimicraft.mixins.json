@@ -21,7 +21,6 @@
     "DustSkyMixin",
     "ClimateSkyMixin",
     "HeldItemRendererMixin",
-    "StandingFluidRendererMixin",
     "WorkshopSlotAccess",
     "WorkshopSearchAccess"
   ],

@@ -8,7 +8,7 @@ Alkimicraft is a Fabric mod for Minecraft Java Edition **1.21.1**. Travel to **T
 
 Use **Java 21** with Minecraft **1.21.1**. This preview was tested with Fabric Loader **0.18.3** and [Fabric API **0.116.7+1.21.1**](https://modrinth.com/mod/fabric-api/versions?g=1.21.1).
 
-1. Put `alkimicraft-0.1.13-shallows+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
+1. Put `alkimicraft-0.1.14-flow+1.21.1.jar` and one copy of Fabric API in your instance's `mods` folder. You can [build the mod from source](#development). The `-sources.jar` contains the source code. The field guide is built in, so Patchouli is optional.
 2. For multiplayer, install matching versions of the mod and Fabric API on the client and server.
 3. **Start a new Creative world.** Find the Mysterious Cube in the AlkimiCraft tab. You can also use this command with cheats enabled.
 
@@ -55,7 +55,9 @@ You can walk through the plants. Aim at the leaves to check their growth or at t
 
 ### Store water and irrigate
 
-In The Dry, a bucket of water starts one block high where you pour it. Each of its eight units lowers the surface by one eighth of a block as it soaks in. The whole soil block darkens with moisture. Sand drains into deeper layers, loamy sand and dirt release water more slowly, and wet fine ash seals. Dry fine ash absorbs five units and leaves a still layer three eighths of a block deep. Only a full eight units can be collected with a bucket. Compare the three materials in the [infiltration trial](docs/irrigation/soak.mp4).
+In The Dry, pouring a bucket onto open, absorbent ground places a normal water source. It flows up to two blocks on level ground and follows drops in the terrain. As the soil absorbs each of the eight units, the water at the landing spot drops one vanilla level. Only a full source can fill a bucket. Existing lakes, water placed on stone and water in other dimensions keep their usual reach.
+
+The whole soil block darkens with moisture. Sand drains quickly, loamy sand and dirt release water more slowly, and fine ash seals after absorbing five units. Watch the remaining three units settle on the ash in the [infiltration trial](docs/irrigation/soak.mp4).
 
 Carry fresh water to a **wooden cistern**. Read the water level on its 12-mark gauge. One bucket or four dew drops add three levels. A water bottle adds one. Draw water with an empty bucket or bottle. In The Dry, fill bottles from a clean barrel or cistern.
 

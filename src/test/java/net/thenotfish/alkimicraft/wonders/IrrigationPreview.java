@@ -129,6 +129,15 @@ final class IrrigationPreview {
         }
     }
 
+    static void waterCrop(ServerWorld world, BlockPos centre) {
+        var pos = centre.east(4);
+        world.setBlockState(pos.down(), Blocks.FARMLAND.getDefaultState());
+        world.setBlockState(pos, Blocks.WHEAT.getDefaultState().with(AGE_7, 7));
+        if (!((BucketItem) Items.WATER_BUCKET).placeFluid(null, world, pos, null)
+                || !world.getBlockState(pos).isOf(Blocks.WHEAT))
+            throw new AssertionError("Crop could not share its cell with a pour");
+    }
+
     static void checkModels(MinecraftClient client, BlockPos p, boolean wet) {
         var drop = p.add(0,1,1);
         var still = Identifier.ofVanilla("block/water_still");

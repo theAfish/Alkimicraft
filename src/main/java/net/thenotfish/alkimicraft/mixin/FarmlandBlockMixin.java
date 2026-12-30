@@ -11,7 +11,7 @@ import net.minecraft.world.WorldView;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.blocks.IrrigationChannel;
 import net.thenotfish.alkimicraft.blocks.PlantWater;
-import net.thenotfish.alkimicraft.fluid.StandingFluid;
+import net.thenotfish.alkimicraft.water.SoilMoisture;
 import net.thenotfish.alkimicraft.world.LoadedChunks;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,7 +40,7 @@ public abstract class FarmlandBlockMixin {
                 && IrrigationChannel.isWet(world.getBlockState(sample))) return Fluids.WATER.getDefaultState();
         var fluid = original.call(view, sample);
         // A partial layer feeds roots through the soil budget, never as a free four-block source.
-        if (world.getRegistryKey() == AlkimiCraft.WORLD_KEY && (fluid.getFluid() instanceof StandingFluid
+        if (world.getRegistryKey() == AlkimiCraft.WORLD_KEY && (SoilMoisture.isFinite(world, sample)
                 || PlantWater.polluted(fluid.getFluid())))
             return Fluids.EMPTY.getDefaultState();
         return fluid;

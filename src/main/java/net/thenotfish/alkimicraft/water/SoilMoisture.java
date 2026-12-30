@@ -13,6 +13,7 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.FarmlandBlock;
 import net.minecraft.block.PlantBlock;
+import net.minecraft.fluid.FluidState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.particle.ParticleTypes;
@@ -51,6 +52,8 @@ public final class SoilMoisture extends PersistentState {
     public enum Pour { PASS, PLACED, BLOCKED }
     // Manual pours run on a seconds-long clock, independent of the soil's 30 s drainage queue.
     private final Long2ObjectOpenHashMap<Puddle> puddles = new Long2ObjectOpenHashMap<>();
+    // Vanilla owns these downstream blocks. Only the pour itself has a spendable water budget.
+    private final LongOpenHashSet runoff = new LongOpenHashSet();
     // Index only hand-watered positions. Sending a chunk must never scan all rain-soaked soil.
     private final Long2ObjectOpenHashMap<LongOpenHashSet> patches = new Long2ObjectOpenHashMap<>();
     // Every write goes to the tail with the same delay. A flood cannot stall a server tick.
@@ -137,8 +140,11 @@ public final class SoilMoisture extends PersistentState {
             return;
         }
         var layer = soil.puddles.remove(key);
-        if (layer != null && layer.physical && world.getBlockState(pos.up()).isOf(BlockInit.STANDING_WATER))
-            soil.writeSurface(world, pos, 0);
+        if (layer != null && layer.physical) {
+            var above = pos.up();
+            var fluid = world.getFluidState(above).getFluid();
+            world.scheduleFluidTick(above, fluid, fluid.getTickRate(world));
+        }
         soil.scheduled.remove(key);
         boolean visible = layer != null || old != null && old.poured;
         soil.store(pos, 0, world.getTime());
@@ -161,12 +167,25 @@ public final class SoilMoisture extends PersistentState {
         return true;
     }
 
-    /** A covered bed can hold a finite film without displacing a crop or a pre-existing flow. */
-    public static Pour pour(World world, BlockPos soil, boolean polluted) {
-        if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !LoadedChunks.contains(world, soil)) return Pour.PASS;
+    private static boolean absorbsPour(World world, BlockPos soil) {
+        if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !LoadedChunks.contains(world, soil)) return false;
         var ground = world.getBlockState(soil);
-        if (capacity(ground) == 0 || (ground.isIn(BlockTags.SAND) || ground.isOf(Blocks.DIRT))
-                && linedPond(world, soil)) return Pour.PASS;
+        return capacity(ground) > 0 && !((ground.isIn(BlockTags.SAND) || ground.isOf(Blocks.DIRT))
+                && linedPond(world, soil));
+    }
+
+    /** Called only after a bucket actually placed a source, never for lakes or flowing neighbors. */
+    public static void placed(ServerWorld world, BlockPos surface, BlockState state) {
+        int volume = SurfaceWater.volume(state);
+        if (Math.abs(volume) != BUCKET || world.getBlockState(surface) != state) return;
+        var soil = surface.down();
+        if (absorbsPour(world, soil)) get(world).startPour(world, soil, volume, true);
+    }
+
+    /** Dew and occupied beds use the same levels without displacing a crop. */
+    public static Pour pour(World world, BlockPos soil, boolean polluted) {
+        if (!absorbsPour(world, soil)) return Pour.PASS;
+        var ground = world.getBlockState(soil);
         var above = world.getBlockState(soil.up());
         if (above.isOf(BlockInit.STANDING_WATER)) return Pour.BLOCKED;
         if (!(world instanceof ServerWorld server)) return Pour.PLACED;
@@ -176,27 +195,49 @@ public final class SoilMoisture extends PersistentState {
             return Pour.BLOCKED;
         if (above.isFullCube(world, soil.up()) || above.getFluidState().isStill() && !above.getFluidState().isEmpty())
             return Pour.BLOCKED;
-        // Keep the full pour at the landing cell. Lateral transfer happens below the surface.
         int volume = polluted ? -BUCKET : BUCKET;
-        if (above.isAir()) {
-            if (!world.setBlockState(soil.up(), StandingWaterBlock.state(volume))) return Pour.BLOCKED;
-        } else {
-            moisture.startPour(server, soil, volume, false);
-        }
-        server.spawnParticles(ParticleTypes.SPLASH, soil.getX() + .5, soil.getY() + 2, soil.getZ() + .5,
+        if (above.isAir() && !moisture.writeSurface(server, soil, volume)) return Pour.BLOCKED;
+        moisture.startPour(server, soil, volume, above.isAir());
+        server.spawnParticles(ParticleTypes.SPLASH, soil.getX() + .5,
+                soil.getY() + 1 + SurfaceWater.fluid(volume).getHeight(), soil.getZ() + .5,
                 10, .2, .03, .2, .06);
         return Pour.PLACED;
     }
 
-    // The block owns the volume. Picking it up cancels the timer immediately, even between two ticks.
-    public static void surfaceChanged(ServerWorld world, BlockPos surface, BlockState state) {
-        var soil = surface.down();
+    private boolean hasPour(BlockPos surface) {
+        var layer = puddles.get(surface.down().asLong());
+        return layer != null && layer.physical;
+    }
+
+    public static boolean isPour(World world, BlockPos surface) {
+        return world instanceof ServerWorld server && world.getRegistryKey() == AlkimiCraft.WORLD_KEY
+                && get(server).hasPour(surface);
+    }
+
+    public static boolean isFinite(World world, BlockPos surface) {
+        if (!(world instanceof ServerWorld server) || world.getRegistryKey() != AlkimiCraft.WORLD_KEY) return false;
+        var moisture = get(server);
+        return moisture.runoff.contains(surface.asLong()) || moisture.hasPour(surface);
+    }
+
+    public static void flowed(ServerWorld world, BlockPos target, Direction direction, FluidState flow) {
+        if (flow.isEmpty() || flow.isStill() || !isFinite(world, target.offset(direction.getOpposite()))) return;
+        var actual = world.getFluidState(target);
+        if (actual.isStill() || !flow.getFluid().matchesType(actual.getFluid())) return;
         var moisture = get(world);
+        if (moisture.runoff.add(target.asLong())) moisture.markDirty();
+    }
+
+    // Picking up or replacing a source cancels its timer, including between two soil ticks.
+    public static void surfaceChanged(ServerWorld world, BlockPos surface, FluidState old, FluidState next) {
+        var moisture = get(world);
+        if ((next.isStill() || !old.getFluid().matchesType(next.getFluid())) && moisture.runoff.remove(surface.asLong()))
+            moisture.markDirty();
         if (moisture.writingSurface) return;
-        int water = StandingWaterBlock.amount(state);
-        if (water != 0 && capacity(world.getBlockState(soil)) > 0) {
-            moisture.startPour(world, soil, water, true);
-        } else if (moisture.puddles.remove(soil.asLong()) != null) {
+        var soil = surface.down();
+        var layer = moisture.puddles.get(soil.asLong());
+        if (layer != null && layer.physical) {
+            moisture.puddles.remove(soil.asLong());
             moisture.markDirty();
             moisture.index(soil);
             new SurfaceWater(soil, 0, 0, 0, moisture.amount(soil)).send(world);
@@ -206,7 +247,7 @@ public final class SoilMoisture extends PersistentState {
     private boolean writeSurface(ServerWorld world, BlockPos soil, int water) {
         writingSurface = true;
         try {
-            return world.setBlockState(soil.up(), StandingWaterBlock.state(water));
+            return world.setBlockState(soil.up(), SurfaceWater.fluid(water).getBlockState());
         } finally {
             writingSurface = false;
         }
@@ -308,7 +349,11 @@ public final class SoilMoisture extends PersistentState {
             var above = soil.up();
             var cover = world.getBlockState(above);
             var profile = SoilProfile.of(world.getBlockState(soil));
-            int volume = layer.physical ? StandingWaterBlock.amount(cover) : layer.water;
+            if (layer.physical && cover.isOf(BlockInit.STANDING_WATER)) {
+                if (!writeSurface(world, soil, StandingWaterBlock.amount(cover))) continue;
+                cover = world.getBlockState(above);
+            }
+            int volume = layer.physical ? SurfaceWater.volume(cover) : layer.water;
             if (volume == 0 || profile.capacity == 0 || cover.isFullCube(world, above)) {
                 it.remove();
                 index(soil);
@@ -392,7 +437,8 @@ public final class SoilMoisture extends PersistentState {
         // Previous saves could hold up to eight units in a single cell. Preserve the excess.
         if (n > profile.capacity && cover.isAir() && !puddles.containsKey(pos.asLong())) {
             int excess = Integer.signum(water) * (n - profile.capacity);
-            if (world.setBlockState(top, StandingWaterBlock.state(excess))) {
+            if (writeSurface(world, pos, excess)) {
+                startPour(world, pos, excess, true);
                 setMoisture(world, pos, Integer.signum(water) * profile.capacity, world.getTime(), true);
                 return;
             }
@@ -401,13 +447,12 @@ public final class SoilMoisture extends PersistentState {
         if (cell.ponded && cover.getFluidState().isStill()
                 && (cover.isOf(Blocks.WATER) || cover.isOf(BlockInit.TOXIC_SEWAGE))) {
             int volume = cover.isOf(BlockInit.TOXIC_SEWAGE) ? -BUCKET : BUCKET;
-            if (world.setBlockState(top, StandingWaterBlock.state(volume))) {
-                store(pos, water, world.getTime(), false, true);
-                return;
-            }
+            startPour(world, pos, volume, true);
+            store(pos, water, world.getTime(), false, true);
+            return;
         }
         boolean exposed = !cover.isFullCube(world, top)
-                && world.isSkyVisible(cover.isOf(BlockInit.STANDING_WATER) ? top.up() : top);
+                && world.isSkyVisible(puddles.containsKey(pos.asLong()) ? top.up() : top);
         boolean rain = exposed && world.getGameRules().getBoolean(GameRules.DO_WEATHER_CYCLE)
                 && DryClimate.get(world).rainAt(pos) > .01f;
         if (rain && n < profile.capacity) n++;
@@ -440,11 +485,13 @@ public final class SoilMoisture extends PersistentState {
             surface.add(entry);
         });
         nbt.put("surface", surface);
+        if (!runoff.isEmpty()) nbt.putLongArray("runoff", runoff.toLongArray());
         return nbt;
     }
 
     static SoilMoisture read(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
         var result = new SoilMoisture();
+        for (long key : nbt.getLongArray("runoff")) result.runoff.add(key);
         for (var element : nbt.getList("soil", NbtCompound.COMPOUND_TYPE)) {
             var entry = (NbtCompound) element;
             int water = entry.getByte("water");

@@ -5,7 +5,6 @@ import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
 import net.minecraft.block.Block;
@@ -13,24 +12,16 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.PlantBlock;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.texture.SpriteAtlasTexture;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.fluid.Fluids;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
 import net.minecraft.world.BlockView;
 import net.thenotfish.alkimicraft.AlkimiCraft;
-import net.thenotfish.alkimicraft.fluid.StandingFluid;
 import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.FluidInit;
 import net.thenotfish.alkimicraft.water.SoilMoisture;
 import net.thenotfish.alkimicraft.water.SurfaceWater;
 import net.thenotfish.alkimicraft.world.LoadedChunks;
@@ -91,24 +82,12 @@ public final class SurfaceWaterRenderer {
             // Only a crop or a loose ash pile needs a shared film. Bare soil uses the fluid renderer.
             if (state.level() != 0 && cover.getFluidState().isEmpty()
                     && (cover.getBlock() instanceof PlantBlock || cover.isOf(BlockInit.LOOSE_ASH))) {
-                var out = buffers.getBuffer(RenderLayer.getEntityTranslucentCull(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE));
-                if (cover.isOf(BlockInit.LOOSE_ASH)) matrices.translate(0, .125, 0);
-                int light = WorldRenderer.getLightmapCoordinates(world, above);
-                var fluid = state.level() < 0 ? FluidInit.TOXIC_SEWAGE_STILL : Fluids.WATER;
-                var handler = FluidRenderHandlerRegistry.INSTANCE.get(fluid);
-                var sprites = handler.getFluidSprites(world, above, fluid.getDefaultState());
-                int color = 0xff000000 | handler.getFluidColor(world, above, fluid.getDefaultState());
-                float h = StandingFluid.height(state.level());
-                float r = .499f;
-                top(matrices.peek(), out, sprites[0], color, light, r, h);
-                for (int side = 0; side < 4; side++) {
-                    var m = matrices.peek();
-                    vertex(m, out, sprites[1], color, light, -r, h, -r, .25f, .25f);
-                    vertex(m, out, sprites[1], color, light, r, h, -r, .25f + r, .25f);
-                    vertex(m, out, sprites[1], color, light, r, 0, -r, .25f + r, .25f + h / 2);
-                    vertex(m, out, sprites[1], color, light, -r, 0, -r, .25f, .25f + h / 2);
-                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(90));
-                }
+                var fluid = SurfaceWater.fluid(state.level());
+                // FluidRenderer emits section-local vertices. Draw them at the occupied block without
+                // replacing the crop, using exactly the same corners, sprites and light as open water.
+                matrices.translate(-.5 - (above.getX() & 15), -(above.getY() & 15), -.5 - (above.getZ() & 15));
+                var out = new FilmVertices(matrices.peek(), buffers.getBuffer(RenderLayer.getTranslucent()));
+                client.getBlockRenderManager().renderFluid(above, world, out, fluid.getBlockState(), fluid);
             }
             matrices.pop();
         }
@@ -135,18 +114,12 @@ public final class SurfaceWaterRenderer {
         matrices.pop();
     }
 
-    private static void top(MatrixStack.Entry m, VertexConsumer out, Sprite sprite, int color, int light,
-                            float r, float y) {
-        vertex(m, out, sprite, color, light, -r, y, -r, .5f-r, .5f-r);
-        vertex(m, out, sprite, color, light, -r, y, r, .5f-r, .5f+r);
-        vertex(m, out, sprite, color, light, r, y, r, .5f+r, .5f+r);
-        vertex(m, out, sprite, color, light, r, y, -r, .5f+r, .5f-r);
-    }
-
-    private static void vertex(MatrixStack.Entry m, VertexConsumer out, Sprite sprite, int color, int light,
-                               float x, float y, float z, float u, float v) {
-        out.vertex(m, x, y, z).color(color)
-                .texture(sprite.getFrameU(.001f + .998f * u), sprite.getFrameV(.001f + .998f * v))
-                .overlay(OverlayTexture.DEFAULT_UV).light(light).normal(m, 0, 1, 0);
+    private record FilmVertices(MatrixStack.Entry matrix, VertexConsumer out) implements VertexConsumer {
+        @Override public VertexConsumer vertex(float x, float y, float z) { return out.vertex(matrix, x, y, z); }
+        @Override public VertexConsumer color(int r, int g, int b, int a) { return out.color(r, g, b, a); }
+        @Override public VertexConsumer texture(float u, float v) { return out.texture(u, v); }
+        @Override public VertexConsumer overlay(int u, int v) { return out.overlay(u, v); }
+        @Override public VertexConsumer light(int u, int v) { return out.light(u, v); }
+        @Override public VertexConsumer normal(float x, float y, float z) { return out.normal(x, y, z); }
     }
 }

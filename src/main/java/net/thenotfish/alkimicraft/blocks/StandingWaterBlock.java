@@ -26,10 +26,10 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.thenotfish.alkimicraft.init.BlockInit;
-import net.thenotfish.alkimicraft.init.FluidInit;
+import net.thenotfish.alkimicraft.water.SurfaceWater;
 import net.thenotfish.alkimicraft.init.ItemInit;
 
-/** Signed amounts follow the soil convention. A negative volume denotes sewage. */
+/** Read-only compatibility for 0.1.12 and 0.1.13 saves. SoilMoisture migrates these on load. */
 public final class StandingWaterBlock extends Block implements FluidDrainable {
     private static final MapCodec<StandingWaterBlock> CODEC = createCodec(StandingWaterBlock::new);
     public static final BooleanProperty POLLUTED = BooleanProperty.of("polluted");
@@ -44,12 +44,6 @@ public final class StandingWaterBlock extends Block implements FluidDrainable {
         builder.add(Properties.LEVEL_1_8, POLLUTED);
     }
 
-    public static BlockState state(int signedAmount) {
-        if (signedAmount == 0) return Blocks.AIR.getDefaultState();
-        return BlockInit.STANDING_WATER.getDefaultState()
-                .with(Properties.LEVEL_1_8, Math.abs(signedAmount)).with(POLLUTED, signedAmount < 0);
-    }
-
     public static int amount(BlockState state) {
         if (!(state.getBlock() instanceof StandingWaterBlock)) return 0;
         int level = state.get(Properties.LEVEL_1_8);
@@ -57,8 +51,7 @@ public final class StandingWaterBlock extends Block implements FluidDrainable {
     }
 
     @Override protected FluidState getFluidState(BlockState state) {
-        var fluid = state.get(POLLUTED) ? FluidInit.STANDING_SEWAGE : FluidInit.STANDING_WATER;
-        return fluid.getDefaultState().with(Properties.LEVEL_1_8, state.get(Properties.LEVEL_1_8));
+        return SurfaceWater.fluid(amount(state));
     }
 
     @Override protected BlockRenderType getRenderType(BlockState state) { return BlockRenderType.INVISIBLE; }

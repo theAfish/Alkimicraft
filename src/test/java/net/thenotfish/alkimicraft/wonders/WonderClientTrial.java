@@ -180,7 +180,9 @@ public final class WonderClientTrial implements ClientModInitializer {
             if (age == 34) shot(c, "irrigation-half");
             if (age == 72) shot(c, "irrigation-sand");
             if (age == 130) shot(c, "irrigation-soaked");
-            if (age == 148) {
+            if (age == 145) server(c, p -> IrrigationPreview.waterCrop(p.getServerWorld(), beds));
+            if (age == 178) shot(c, "irrigation-crop");
+            if (age == 185) {
                 LOG.info("IRRIGATION CLIENT PASS at {}", site);
                 c.scheduleStop();
             }

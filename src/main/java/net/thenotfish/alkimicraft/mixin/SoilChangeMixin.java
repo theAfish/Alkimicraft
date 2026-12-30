@@ -5,7 +5,6 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.chunk.WorldChunk;
 import net.thenotfish.alkimicraft.AlkimiCraft;
-import net.thenotfish.alkimicraft.blocks.StandingWaterBlock;
 import net.thenotfish.alkimicraft.water.SoilMoisture;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -20,11 +19,12 @@ public abstract class SoilChangeMixin {
                                          CallbackInfoReturnable<BlockState> result) {
         var previous = result.getReturnValue();
         if (previous == null || previous == state) return;
-        boolean surface = previous.getBlock() instanceof StandingWaterBlock || state.getBlock() instanceof StandingWaterBlock;
+        boolean surface = !previous.getFluidState().isEmpty() && (previous.getFluidState() != state.getFluidState()
+                || !previous.isOf(state.getBlock()));
         if (!surface && (previous.isAir() || previous.isOf(state.getBlock()))) return;
         if (((WorldChunk)(Object)this).getWorld() instanceof ServerWorld world
                 && world.getRegistryKey() == AlkimiCraft.WORLD_KEY && world.getServer().isOnThread()) {
-            if (surface) SoilMoisture.surfaceChanged(world, pos, state);
+            if (surface) SoilMoisture.surfaceChanged(world, pos, previous.getFluidState(), state.getFluidState());
             if (!previous.isAir() && !previous.isOf(state.getBlock())) SoilMoisture.replaced(world, pos, state);
         }
     }
