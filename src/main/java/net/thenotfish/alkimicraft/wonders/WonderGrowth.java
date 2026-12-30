@@ -11,6 +11,7 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction.Axis;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.world.chunk.ChunkStatus;
+import net.thenotfish.alkimicraft.blocks.Burial;
 
 import static net.thenotfish.alkimicraft.wonders.AshWonders.*;
 
@@ -70,24 +71,30 @@ public final class WonderGrowth {
                 && world.getChunk(p.getX() >> 4, p.getZ() >> 4, ChunkStatus.FULL, false) != null;
     }
 
+    private static boolean soft(BlockState state) {
+        return loose(state) || state.isOf(Blocks.SAND);
+    }
+
     private boolean available(BlockPos p) {
-        if (!loose(world.getBlockState(p))) return false;
-        if (p.up().equals(crown)) return true;
+        var ground = world.getBlockState(p);
+        if (p.up().equals(crown)) return loose(ground);
+        if (!soft(ground)) return false;
         var above = world.getBlockState(p.up());
-        return above.isAir() || loose(above) || above.isOf(tissue) || above.isOf(BOUND);
+        return above.isAir() || soft(above) || above.isOf(tissue) || above.isOf(BOUND);
     }
 
     // Calls here only use a column that was checked by surface() or loaded().
     private boolean place(BlockPos p, Axis axis) {
         if (world.getBlockState(p).isOf(tissue)) return true;
         if (!available(p)) return false;
-        var state = tissue.getDefaultState().with(Properties.AXIS, axis);
-        if (tissue == ROOT && p.up().equals(crown)) state = state.with(InvertedRootBlock.IN_ASH, true);
+        var state = tissue.getDefaultState().with(Properties.AXIS, axis)
+                .with(tissue == ROOT ? Burial.ROOT_COVER : Burial.CHANNEL_COVER, Burial.material(world.getBlockState(p)));
         return world.setBlockState(p, state, UPDATE);
     }
 
     private boolean bind(BlockPos p) {
-        return loaded(p) && available(p) && world.setBlockState(p, BOUND.getDefaultState(), UPDATE);
+        return loaded(p) && loose(world.getBlockState(p)) && available(p)
+                && world.setBlockState(p, BOUND.getDefaultState(), UPDATE);
     }
 
     // A shelf must touch the root with a whole face, even along diagonal arms.
@@ -113,7 +120,7 @@ public final class WonderGrowth {
         for (int dy = 2; dy >= -5; dy--) {
             var p = column.withY(crown.getY() + dy);
             var state = world.getBlockState(p);
-            if (state.isOf(tissue) || loose(state)) return p;
+            if (state.isOf(tissue) || soft(state)) return p;
             if (!state.isAir() && !state.isOf(PIPE) && !p.equals(crown)) break;
         }
         return null;
@@ -144,7 +151,7 @@ public final class WonderGrowth {
             var goal = top;
             for (int i = 1; i < depth; i++) {
                 var next = world.getBlockState(goal.down());
-                if (!loose(next) && !next.isOf(tissue)) break;
+                if (!soft(next) && !next.isOf(tissue)) break;
                 goal = goal.down();
             }
             while (p.getY() < goal.getY()) {
@@ -268,7 +275,8 @@ public final class WonderGrowth {
         var p = crown.down();
         while (world.getBlockState(p).isOf(ROOT) && p.getY() > crown.getY() - 22) p = p.down();
         if (world.getBlockState(p).isOf(Blocks.STONE)) {
-            world.setBlockState(p, ROOT.getDefaultState().with(Properties.AXIS, Axis.Y), UPDATE);
+            world.setBlockState(p, ROOT.getDefaultState().with(Properties.AXIS, Axis.Y)
+                    .with(Burial.ROOT_COVER, Burial.STONE), UPDATE);
             var flank = p.offset(Direction.fromHorizontal(variation.nextInt(4)));
             if (loaded(flank) && world.getBlockState(flank).isOf(Blocks.STONE)
                     && world.getBlockState(flank.down()).isOf(Blocks.STONE))

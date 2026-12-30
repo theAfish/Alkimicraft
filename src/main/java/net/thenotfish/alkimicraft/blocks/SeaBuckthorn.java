@@ -22,7 +22,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
-import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 
 public class SeaBuckthorn extends PlantBlock implements Fertilizable {
@@ -111,7 +110,7 @@ public class SeaBuckthorn extends PlantBlock implements Fertilizable {
 
     @Override
     protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
-        return floor.isOf(BlockInit.LOAMY_SAND) || floor.isOf(Blocks.SAND);
+        return LoamySandBlock.isSoil(floor) || floor.isOf(Blocks.SAND);
     }
 
     static {

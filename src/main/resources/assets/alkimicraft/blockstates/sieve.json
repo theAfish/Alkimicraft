@@ -1,0 +1,73 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "alkimicraft:block/sieve"
+      }
+    },
+    {
+      "when": {
+        "stage": "1|2|3|4|5|22"
+      },
+      "apply": {
+        "model": "alkimicraft:block/sieve_load_1"
+      }
+    },
+    {
+      "when": {
+        "stage": "6|7|8|9|10|21"
+      },
+      "apply": {
+        "model": "alkimicraft:block/sieve_load_2"
+      }
+    },
+    {
+      "when": {
+        "stage": "11|12|13|14|15|20"
+      },
+      "apply": {
+        "model": "alkimicraft:block/sieve_load_3"
+      }
+    },
+    {
+      "when": {
+        "stage": "20|21|22|17"
+      },
+      "apply": {
+        "model": "alkimicraft:block/sieve_lower_ash"
+      }
+    },
+    {
+      "when": {
+        "stage": "16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/sieve_loaded"
+      }
+    },
+    {
+      "when": {
+        "stage": "17"
+      },
+      "apply": {
+        "model": "alkimicraft:block/sieve_coarse"
+      }
+    },
+    {
+      "when": {
+        "stage": "18"
+      },
+      "apply": {
+        "model": "alkimicraft:block/sieve_ready"
+      }
+    },
+    {
+      "when": {
+        "stage": "19"
+      },
+      "apply": {
+        "model": "alkimicraft:block/sieve_winnowed"
+      }
+    }
+  ]
+}

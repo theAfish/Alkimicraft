@@ -5,7 +5,6 @@ import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.MapColor;
-import net.minecraft.block.PillarBlock;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -32,8 +31,9 @@ public final class AshWonders {
     public static final IntProperty THICKNESS = IntProperty.of("thickness", 1, 3);
     public static final BooleanProperty TIP = BooleanProperty.of("tip");
     public static final Block BOUND = register("bound_ash", new Block(earth().strength(.55f)));
-    public static final Block CHANNEL = register("organ_channel", new PillarBlock(earth().strength(.7f)));
-    public static final Block ROOT = register("inverted_root", new InvertedRootBlock(AbstractBlock.Settings.create()
+    public static final Block CHANNEL = register("organ_channel", new VeinBlock.Channel(
+            earth().nonOpaque().dynamicBounds().strength(.7f)));
+    public static final Block ROOT = register("inverted_root", new VeinBlock(AbstractBlock.Settings.create()
             .nonOpaque().dynamicBounds().mapColor(MapColor.SPRUCE_BROWN).strength(1.3f).sounds(BlockSoundGroup.WOOD)));
     public static final Block PIPE = register("organ_pipe", new OrganPipe());
     public static final PioneerCrown ORGAN = register("wind_organ", new PioneerCrown(true));
@@ -76,7 +76,6 @@ public final class AshWonders {
                     && world.random.nextInt(12) == 0) {
                 var seed = world.random.nextBoolean() ? ORGAN_SEED : TREE_SEED;
                 Block.dropStack(world, pos, seed.getDefaultStack());
-                player.sendMessage(Text.translatable("wonder.find", seed.getName()), true);
             }
         });
     }

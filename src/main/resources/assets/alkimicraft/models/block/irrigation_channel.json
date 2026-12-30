@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#wall","wall":"alkimicraft:block/irrigation_channel","floor":"alkimicraft:block/irrigation_channel_floor"},
+  "elements": [
+    {"from":[4,0,4],"to":[12,2,12],"faces":{"down":{"texture":"#floor","uv":[4,4,12,12]},"up":{"texture":"#floor","uv":[4,4,12,12]}}},
+    {"from":[2,0,2],"to":[4,7,4],"faces":{"west":{"texture":"#wall","uv":[0,2,2,9]},"down":{"texture":"#wall","uv":[2,14,4,16]},"up":{"texture":"#wall","uv":[0,0,2,2]},"north":{"texture":"#wall","uv":[0,2,2,9]}}},
+    {"from":[2,0,12],"to":[4,7,14],"faces":{"west":{"texture":"#wall","uv":[0,2,2,9]},"down":{"texture":"#wall","uv":[2,14,4,16]},"up":{"texture":"#wall","uv":[0,0,2,2]},"south":{"texture":"#wall","uv":[0,2,2,9]}}},
+    {"from":[12,0,2],"to":[14,7,4],"faces":{"east":{"texture":"#wall","uv":[14,2,16,9]},"down":{"texture":"#wall","uv":[2,14,4,16]},"up":{"texture":"#wall","uv":[0,0,2,2]},"north":{"texture":"#wall","uv":[14,2,16,9]}}},
+    {"from":[12,0,12],"to":[14,7,14],"faces":{"east":{"texture":"#wall","uv":[14,2,16,9]},"down":{"texture":"#wall","uv":[2,14,4,16]},"up":{"texture":"#wall","uv":[0,0,2,2]},"south":{"texture":"#wall","uv":[14,2,16,9]}}}
+  ]
+}

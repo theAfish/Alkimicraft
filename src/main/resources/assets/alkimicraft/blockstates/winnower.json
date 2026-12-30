@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "alkimicraft:block/winnower"
+    },
+    "axis=x": {
+      "model": "alkimicraft:block/winnower",
+      "y": 90
+    }
+  }
+}

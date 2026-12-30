@@ -90,7 +90,7 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
         rainUnits = Math.clamp(nbt.getInt("wetSteps"), 0, 2) * 100
                 + Math.clamp(nbt.getInt("drizzle"), 0, 99);
         this.mixingTime = nbt.getShort("MixingTime");
-//        this.maxTime = nbt.getShort("MaxTime");
+        this.maxTime = nbt.contains("MaxTime") ? Math.max(1, nbt.getShort("MaxTime")) : 40;
     }
 
     @Override
@@ -100,7 +100,7 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
         nbt.putInt("wetSteps", rainUnits / 100);
         nbt.putInt("drizzle", rainUnits % 100);
         nbt.putShort("MixingTime", (short)this.mixingTime);
-//        nbt.putShort("MaxTime", (short)this.maxTime);
+        nbt.putShort("MaxTime", (short)this.maxTime);
 //        return nbt;
     }
 
@@ -131,6 +131,10 @@ public class WoodenBarrelEntity extends BlockEntity implements NamedScreenHandle
                 barrel.markDirty();
             }
             return;
+        }
+        if (barrel.maxTime != recipe.duration()) {
+            barrel.maxTime = recipe.duration();
+            barrel.mixingTime = 0;
         }
         if (++barrel.mixingTime >= barrel.maxTime) {
             ItemStack output = barrel.inventory.get(4);

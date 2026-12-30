@@ -4,6 +4,9 @@ import net.minecraft.state.property.Properties;
 import net.thenotfish.alkimicraft.weather.AshWind;
 import net.thenotfish.alkimicraft.blocks.LoamySandBlock;
 import net.thenotfish.alkimicraft.blocks.PlantWaterTrial;
+import net.thenotfish.alkimicraft.blocks.IrrigationTrial;
+import net.thenotfish.alkimicraft.blocks.IrrigatedPlantsTrial;
+import net.thenotfish.alkimicraft.blocks.WaterBasinTrial;
 import net.thenotfish.alkimicraft.init.StructureInit;
 import net.thenotfish.alkimicraft.blocks.entities.TipiFireEntity;
 
@@ -44,6 +47,15 @@ public class OasisTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void waterAtChunkEdge(TestContext c) { PlantWaterTrial.verify(c); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void channelNetwork(TestContext c) { IrrigationTrial.verify(c); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void irrigatedPlants(TestContext c) { IrrigatedPlantsTrial.verify(c); }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
+    public void bucketOutsideDry(TestContext c) { WaterBasinTrial.verify(c); }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void stoneMortar(TestContext c) { MortarTrial.verify(c); }
@@ -357,7 +369,7 @@ public class OasisTests implements FabricGameTest {
         context.assertTrue(registries.get(RegistryKeys.BIOME).containsId(AlkimiCraft.id("gobi")), "Missing Gobi");
         long recipeCount = context.getWorld().getRecipeManager().values().stream()
                 .filter(entry -> entry.id().getNamespace().equals(AlkimiCraft.MOD_ID)).count();
-        context.assertTrue(recipeCount == 45, "Expected 45 recipes, got " + recipeCount);
+        context.assertTrue(recipeCount == 75, "Expected 75 recipes, got " + recipeCount);
         context.complete();
     }
 
@@ -629,7 +641,7 @@ public class OasisTests implements FabricGameTest {
         for (var pos : java.util.List.of(soil, core)) {
             var hit = new net.minecraft.util.hit.BlockHitResult(pos.toCenterPos(), net.minecraft.util.math.Direction.NORTH, pos, false);
             var state = world.getBlockState(pos);
-            state.onUseWithItem(new ItemStack(Items.IRON_SHOVEL), world, player, hand, hit);
+            state.onUseWithItem(new ItemStack(Items.IRON_AXE), world, player, hand, hit);
             context.assertTrue(world.getBlockState(pos) == state, "Wrong tool removed roots");
             state.onUseWithItem(hoe, world, player, hand, hit);
             context.assertTrue(world.getBlockState(pos) == BlockInit.LOAMY_SAND.getDefaultState(), "Soil lost or still rooted");

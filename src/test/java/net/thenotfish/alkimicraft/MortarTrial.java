@@ -60,6 +60,7 @@ final class MortarTrial {
         c.assertTrue(display.feed().isEmpty() && display.tray().isOf(Items.GRAVEL) && display.tray().getCount() == 16,
                 "Client display did not follow material through the mill");
         var gravel = new ItemStack(Items.GRAVEL, 6);
+        c.assertTrue(table.canInsert(0, gravel, Direction.UP), "Gravel cannot reach the millstones");
         table.use(w, player, gravel, true);
         c.assertTrue(gravel.getCount() == 6 && table.feed().isEmpty(), "Blocked tray took new feed");
         table.setStack(0, new ItemStack(Items.GRAVEL, 19));
@@ -67,10 +68,17 @@ final class MortarTrial {
         var trayHit = new BlockHitResult(pos.toCenterPos().add(0, 0, -.425), Direction.UP, pos, false);
         w.getBlockState(pos).onUseWithItem(ItemStack.EMPTY, w, player, Hand.MAIN_HAND, trayHit);
         c.assertTrue(player.getInventory().count(Items.GRAVEL) == 16 && table.getStack(1).isEmpty(), "Empty tray");
+        player.getInventory().selectedSlot = 2;
+        use(player, pos, Hand.MAIN_HAND);
+        for (int i = 0; i < 3; i++) w.getBlockState(pos).scheduledTick(w, pos, w.random);
+        c.assertTrue(table.feed().getCount() == 3 && table.tray().isOf(Items.SAND) && table.tray().getCount() == 16,
+                "One full turn must grind 16 gravel into 16 sand");
+        w.getBlockState(pos).onUseWithItem(ItemStack.EMPTY, w, player, Hand.MAIN_HAND, trayHit);
+        c.assertTrue(player.getInventory().count(Items.SAND) == 16 && table.tray().isEmpty(), "Cannot take the sand");
         table.setStack(1, new ItemStack(Items.SAND, 63));
         table.turn(w);
         table.turn(w);
-        c.assertTrue(table.getStack(0).getCount() == 18 && table.getStack(1).getCount() == 64,
+        c.assertTrue(table.getStack(0).getCount() == 2 && table.getStack(1).getCount() == 64,
                 "Full tray consumed excess input");
         w.removeBlock(pos, false);
         c.assertTrue(table.isEmpty(), "Dismantled table kept its contents");
@@ -109,8 +117,11 @@ final class MortarTrial {
         player.setStackInHand(Hand.OFF_HAND, new ItemStack(Items.GRAVEL, 3));
         c.assertTrue(use(player, pos, Hand.MAIN_HAND) == ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION,
                 "Empty main hand blocked grinding from the other hand");
-        c.assertTrue(use(player, pos, Hand.OFF_HAND).isAccepted() && inv.count(Items.SAND) == 3
-                && player.getOffHandStack().isEmpty(), "Offhand gravel did not become sand");
+        c.assertTrue(!use(player, pos, Hand.OFF_HAND).isAccepted() && inv.count(Items.SAND) == 0
+                && player.getOffHandStack().getCount() == 3, "Mortar milled offhand gravel");
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.GRAVEL, 4));
+        c.assertTrue(!use(player, pos, Hand.MAIN_HAND).isAccepted() && inv.count(Items.SAND) == 0
+                && inv.count(Items.GRAVEL) == 7, "Mortar milled main-hand gravel");
         inv.clear();
         player.setStackInHand(Hand.OFF_HAND, new ItemStack(ItemInit.PEBBLE, 4));
         use(player, pos, Hand.OFF_HAND);

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#wall","wall":"alkimicraft:block/water_cistern","rim":"alkimicraft:block/barrel_rim","inside":"alkimicraft:block/barrel_inner","fit":"alkimicraft:block/cistern_fittings"},
+  "elements": [
+    {"from":[7,7,0],"to":[9,14,1],"faces":{"west":{"texture":"#wall","uv":[6,4,7,11]},"east":{"texture":"#wall","uv":[6,4,7,11]},"north":{"texture":"#wall","uv":[6,4,8,11]}}},
+    {"from":[5,14,0],"to":[11,16,1],"faces":{"west":{"texture":"#fit","uv":[0,14,1,16]},"east":{"texture":"#fit","uv":[0,14,1,16]},"down":{"texture":"#fit","uv":[0,14,6,15]},"up":{"texture":"#fit","uv":[0,14,6,15]},"north":{"texture":"#fit","uv":[0,14,6,16]}}}
+  ]
+}

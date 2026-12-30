@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "material": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          { "items": ["alkimicraft:glasswort_sprig", "alkimicraft:soda_ash", "alkimicraft:potash"] }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "material"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "alkimicraft:soda_ash",
+      "alkimicraft:glass_batch"
+    ]
+  }
+}

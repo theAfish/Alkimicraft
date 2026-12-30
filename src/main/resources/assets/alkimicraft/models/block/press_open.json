@@ -1,8 +1,8 @@
 {
-  "parent":"minecraft:block/block",
-  "textures":{"wood": "minecraft:block/spruce_planks", "frame": "minecraft:block/stripped_spruce_log", "edge": "minecraft:block/dark_oak_planks", "light": "minecraft:block/oak_planks", "pin": "minecraft:block/stripped_dark_oak_log", "silver": "minecraft:block/light_blue_terracotta", "wet": "minecraft:block/cyan_terracotta", "dry": "minecraft:block/white_wool", "glass": "minecraft:block/light_blue_concrete_powder", "water": "minecraft:block/prismarine", "particle": "#wood"},
-  "elements":[
-    {"to": [10, 13, 10], "faces": {"north": {"texture": "#pin"}, "south": {"texture": "#pin"}, "west": {"texture": "#pin"}, "east": {"texture": "#pin"}, "up": {"texture": "#pin"}, "down": {"texture": "#pin"}}, "from": [6, 11, 6]},
-    {"to": [13, 11, 13], "faces": {"north": {"texture": "#wood"}, "south": {"texture": "#wood"}, "west": {"texture": "#wood"}, "east": {"texture": "#wood"}, "up": {"texture": "#wood"}, "down": {"texture": "#wood"}}, "from": [3, 10, 3]}
+  "parent": "minecraft:block/block",
+  "textures": {"wood":"alkimicraft:block/press_wood","frame":"alkimicraft:block/branchwood","edge":"minecraft:block/dark_oak_planks","light":"alkimicraft:block/rack_sticks","pin":"minecraft:block/stripped_dark_oak_log","particle":"#wood","wet":"minecraft:block/cyan_terracotta"},
+  "elements": [
+    {"from":[6,11,6],"to":[10,13,10],"faces":{"north":{"texture":"#pin"},"south":{"texture":"#pin"},"west":{"texture":"#pin"},"east":{"texture":"#pin"}}},
+    {"from":[3,10,3],"to":[13,11,13],"faces":{"north":{"texture":"#wood"},"south":{"texture":"#wood"},"west":{"texture":"#wood"},"east":{"texture":"#wood"},"up":{"texture":"#wood"},"down":{"texture":"#wood"}}}
   ]
 }

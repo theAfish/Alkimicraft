@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B",
+    "B"
+  ],
+  "key": {
+    "B": {
+      "item": "alkimicraft:branch_beam"
+    }
+  },
+  "result": {
+    "id": "alkimicraft:wattle_wall",
+    "count": 1
+  }
+}

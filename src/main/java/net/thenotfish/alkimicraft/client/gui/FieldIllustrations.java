@@ -293,7 +293,7 @@ final class FieldIllustrations {
             case BELL -> {
                 sample(BELL.full(), x + w / 6, y + 42, 33);
                 for (int j = 0; j < 4; j++) item(ItemInit.DEWDROP, cx - 8 + (j % 2) * 16, y + 17 + (j / 2) * 15, 22);
-                tub(x + w * 5 / 6, y + 24, WATER);
+                item(ItemInit.WATER_CISTERN, x + w * 5 / 6, y + 26, 29);
                 arrow(x + w / 3, y + 26, RUST, 1);
                 arrow(x + w * 2 / 3, y + 26, RUST, 1);
             }

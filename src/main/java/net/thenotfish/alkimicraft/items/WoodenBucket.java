@@ -48,7 +48,8 @@ public class WoodenBucket extends BucketItem {
                     blockState = world.getBlockState(blockPos);
                     if (blockState.getBlock() instanceof FluidDrainable fluidDrainable) {
                         Fluid source = blockState.getFluidState().getFluid();
-                        if (source != Fluids.WATER && source != net.thenotfish.alkimicraft.init.FluidInit.TOXIC_SEWAGE_STILL) {
+                        if (source != Fluids.WATER && source != net.thenotfish.alkimicraft.init.FluidInit.TOXIC_SEWAGE_STILL
+                                && !blockState.isOf(net.thenotfish.alkimicraft.init.BlockInit.STANDING_WATER)) {
                             return TypedActionResult.pass(itemStack);
                         }
                         ItemStack itemStack2 = fluidDrainable.tryDrainFluid(user, world, blockPos, blockState);

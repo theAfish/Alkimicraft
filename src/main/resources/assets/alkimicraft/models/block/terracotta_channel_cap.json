@@ -1,0 +1,8 @@
+{
+  "parent": "alkimicraft:block/irrigation_channel_cap",
+  "textures": {
+    "particle": "#wall",
+    "wall": "alkimicraft:block/terracotta_channel",
+    "floor": "alkimicraft:block/terracotta_channel_floor"
+  }
+}

@@ -21,9 +21,11 @@ import net.minecraft.world.World;
 import net.thenotfish.alkimicraft.blocks.Kindling;
 import net.thenotfish.alkimicraft.blocks.PlumeHarvest;
 import net.thenotfish.alkimicraft.blocks.SettlingAsh;
+import net.thenotfish.alkimicraft.blocks.SieveStroke;
 import net.thenotfish.alkimicraft.init.*;
 import net.thenotfish.alkimicraft.items.DewBowl;
 import net.thenotfish.alkimicraft.items.PlantGuide;
+import net.thenotfish.alkimicraft.water.SoilMoisture;
 import net.thenotfish.alkimicraft.weather.DryClimate;
 import net.thenotfish.alkimicraft.wonders.AshWonders;
 
@@ -45,9 +47,12 @@ public class AlkimiCraft implements ModInitializer {
         Kindling.init();
         ItemInit.init();
         AshWonders.init();
+        net.thenotfish.alkimicraft.glass.Glassworks.init();
         PlantGuide.init();
         PlumeHarvest.init();
+        SieveStroke.init();
         DryClimate.init();
+        SoilMoisture.init();
         BlockEntityInit.init();
         RecipeInit.init();
         EntityInit.init();

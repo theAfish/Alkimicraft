@@ -86,9 +86,9 @@ public class AshPioneer extends PlantBlock {
         return switch (kind) {
             case EMBERBUD -> soil.isOf(BlockInit.ASH_BLOCK);
             case CINDERMOSS -> soil.isOf(BlockInit.ASH_BLOCK) || soil.isOf(Blocks.SAND);
-            case PLUMEGRASS -> soil.isOf(Blocks.SAND) || soil.isOf(BlockInit.LOAMY_SAND);
+            case PLUMEGRASS -> soil.isOf(Blocks.SAND) || LoamySandBlock.isSoil(soil);
             case OCHRE_ROSETTE -> soil.isOf(Blocks.GRAVEL) || soil.isOf(Blocks.SAND);
-            case FROSTBELL -> soil.isOf(Blocks.SAND) || soil.isOf(BlockInit.LOAMY_SAND) || soil.isOf(BlockInit.SANDY_LOAM);
+            case FROSTBELL -> soil.isOf(Blocks.SAND) || LoamySandBlock.isSoil(soil) || soil.isOf(BlockInit.SANDY_LOAM);
         };
     }
 

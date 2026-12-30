@@ -5,8 +5,24 @@
       "rolls": 1,
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "alkimicraft:loamy_sand"
+          "type": "minecraft:alternatives",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "minecraft:stick",
+              "conditions": [
+                {
+                  "condition": "minecraft:block_state_property",
+                  "block": "alkimicraft:loamy_sand",
+                  "properties": { "exposed": "true" }
+                }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "alkimicraft:loamy_sand"
+            }
+          ]
         }
       ],
       "conditions": [

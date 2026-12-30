@@ -1,31 +1,7 @@
 {
-  "textures": {
-    "seed": "alkimicraft:item/resurrection_grass",
-    "particle": "alkimicraft:item/resurrection_grass"
-  },
+  "parent": "minecraft:block/block",
+  "textures": {"seed":"alkimicraft:block/resurrection_grass_sown","particle":"#seed"},
   "elements": [
-    {
-      "from": [
-        3,
-        0,
-        3
-      ],
-      "to": [
-        13,
-        0.6,
-        13
-      ],
-      "faces": {
-        "up": {
-          "texture": "#seed", "tintindex": 0,
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ]
-        }
-      }
-    }
+    {"from":[3,0,3],"to":[13,0.6,13],"faces":{"up":{"texture":"#seed","tintindex":0}}}
   ]
 }

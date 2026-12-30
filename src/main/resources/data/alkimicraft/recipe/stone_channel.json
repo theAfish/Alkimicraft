@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["C C", "CCC"],
+  "key": {
+    "C": { "item": "minecraft:cobblestone" }
+  },
+  "result": { "id": "alkimicraft:stone_channel", "count": 4 }
+}

@@ -51,7 +51,7 @@ public abstract class ThinTreeLog extends ConnectingBlock {
 
     static boolean connects(Block stem, Direction side, BlockState neighbor) {
         return neighbor.isOf(stem) || neighbor.isOf(BlockInit.PENCIL_PLANT_TOP)
-                || side == Direction.DOWN && neighbor.isOf(BlockInit.LOAMY_SAND);
+                || side == Direction.DOWN && LoamySandBlock.isSoil(neighbor);
     }
 
     @Override

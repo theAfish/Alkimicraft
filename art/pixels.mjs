@@ -10,7 +10,8 @@ function chunk(tag, data) {
 }
 export function encode(name, palette, rows) {
   const height = rows.length, width = rows[0].length, stride = width * 4 + 1
-  const colors = palette.split(' ').map(c => parseInt(c + 'ff',16))
+  // A palette entry may include an alpha channel for translucent materials.
+  const colors = palette.split(' ').map(c => parseInt(c.length === 8 ? c : c + 'ff',16))
   const pixels = Buffer.alloc(height * stride)
   rows.forEach((row,y) => {
     if (row.length !== width) throw Error(name + ': ' + row)

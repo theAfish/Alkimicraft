@@ -1,0 +1,8 @@
+{
+  "parent": "alkimicraft:block/irrigation_channel_arm",
+  "textures": {
+    "particle": "#wall",
+    "wall": "alkimicraft:block/stone_channel",
+    "floor": "alkimicraft:block/stone_channel_floor"
+  }
+}

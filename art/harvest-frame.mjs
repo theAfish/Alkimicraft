@@ -1,9 +1,10 @@
 // Eight pixels of split wood, followed by end grain, rope, leather and flint.
+import { pixels, axes } from './texels.mjs'
 import { encode } from './pixels.mjs'
 import { writeFileSync } from 'node:fs'
 
-const wood = '452e28 61402e 875538 a46d41 be8854 dfae6e'
-const rope = '715240 997450 c69b62 f1dcab'
+const wood = '352c2c 473b36 5d493e 79604d 937557 b59974'
+const rope = '664d39 83694f ad9064 d9c095'
 const flint = '272633 464452 646679 878e9f c4cdd0'
 encode('block/harvest_frame', [wood, rope, flint].join(' '), [
   '4332412354433211',
@@ -25,53 +26,33 @@ encode('block/harvest_frame', [wood, rope, flint].join(' '), [
 ])
 
 const elements = []
-const uv = (u, v, w, h, rotation = 0) => ({
-  texture: '#frame', uv: [u, v, u + w, v + h], ...(rotation && { rotation })
-})
-const end = uv(8, 0, 4, 4), peg = uv(12, 0, 4, 4)
-const shaft = uv(0, 4, 3, 5), drum = uv(8, 4, 4, 6), cord = uv(12, 4, 4, 5)
-const strap = uv(12, 10, 4, 6), edge = uv(8, 10, 4, 6)
-function box(from, to, side, overrides = {}, rotation) {
-  const faces = {}
-  for (const dir of ['north', 'east', 'south', 'west', 'up', 'down']) {
-    const face = overrides[dir] ?? side
-    if (face) faces[dir] = face
+// Select the material swatch, then cut the exact number of texels for each face.
+const end=[8,0], peg=[12,0], drum=[8,4], strap=[12,10], edge=[8,10]
+function box(from,to,material,overrides={},rotation) {
+  const el={from,to,...(rotation && {rotation}),faces:{}}
+  for(const [dir,[u]] of Object.entries(axes)){
+    const patch=overrides[dir]??material
+    if(!patch) continue
+    const [x,y,grain]=patch
+    el.faces[dir]=pixels(el,dir,'frame',x,y,u===grain?90:0)
   }
-  elements.push({ from, to, ...(rotation && { rotation }), faces })
+  elements.push(el)
 }
 
-// Runners, braced legs and windlasses. The two ropes leave towards -Z at Y=13.
-for (const x of [4, 12]) {
-  const leg = x === 4 ? 2 : 11
-  const cut = x === 4 ? 0 : 4
-  box([leg - 1, 0, 2], [leg + 4, 2, 14], uv(cut, 2, 2, 12, 90), {
-    north: end, south: end, up: uv(cut, 2, 4, 12), down: uv(4, 1, 4, 12)
-  })
-  box([leg, 2, 7], [leg + 3, 9, 11], uv(cut, 4, 3, 7), { up: false, down: false })
-  for (const d of [-1, 1]) {
-    const z = 9 + d * 3.5
-    box([leg + .5, 1.3, z - .75], [leg + 2.5, 6.7, z + .75], shaft,
-      { up: end, down: end }, { origin: [leg + 1.5, 4, z], axis: 'x', angle: -45 * d })
-  }
-  box([leg - .25, 5.5, 6.75], [leg + 3.25, 7, 11.25], cord)
-  box([x - 1.5, 11.5, 6.5], [x + 1.5, 14.5, 9.5], drum, { west: false, east: false })
-  for (const dx of [-2, 2]) {
-    box([x + dx - .5, 11, 5.5], [x + dx + .5, 15.5, 10.5], strap,
-      { west: end, east: end, up: uv(2, 4, 1, 5) })
-  }
+// Rollers have a single drum with a wound surface. The moving line and
+// knife are still drawn independently by HarvestFrameRenderer.
+for(const x of [4,12]) {
+  const wood=[x===4?0:4,0,1]
+  box([x-2,0,2],[x+2,2,14],[wood[0],0,2],{north:end,south:end})
+  box([x-1.5,2,7],[x+1.5,9,11],wood,{up:false,down:false})
+  box([x-2.5,11,6],[x+2.5,15,10],drum,{west:peg,east:peg,down:false})
 }
-box([1, 9, 7], [15, 11, 11], uv(0, 1, 2, 14, 90),
-  { west: end, east: end, up: uv(0, 1, 4, 14, 90), down: uv(4, 1, 4, 14, 90) })
-// The axle is visible between and outside the reels.
-for (const [left, right] of [[.5, 1.5], [6.5, 9.5], [14.5, 15.5]]) {
-  box([left, 12, 7], [right, 14, 9], strap, { west: peg, east: peg })
-}
-// Hand crank on the rear and the spare chipped blade strapped to the front.
-box([7, 12, 9], [9, 14, 13.5], shaft, { north: false, south: peg })
-box([7, 7.5, 11.5], [9, 12, 13.5], strap, { up: false })
-box([6, 7, 13.5], [10, 9, 15.5], uv(0, 4, 2, 4, 90), { west: end, east: end })
-box([6, 8.5, 6.25], [10, 10.5, 7], edge, { south: false, west: false, east: false })
-for (const x of [5, 10]) box([x, 8.5, 6], [x + 1, 10.75, 7], strap, { south: false })
+box([1,9,7],[15,11,11],[0,1,0],{west:end,east:end})
+box([.5,12,7],[15.5,14,9],[4,1,0],{west:peg,east:peg})
+box([7,12,9],[9,14,14],[0,4,2],{north:false,south:peg})
+box([7,8,12],[9,12,14],strap,{up:false})
+box([6,7,14],[10,9,16],[0,4,0],{west:end,east:end})
+box([6,8.5,6],[10,10.5,7],edge,{south:false})
 
 const model = new URL('../src/main/resources/assets/alkimicraft/models/block/harvest_frame.json', import.meta.url)
 const parts = elements.map(part => JSON.stringify(part)).join(',\n    ')

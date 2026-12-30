@@ -1,13 +1,18 @@
 package net.thenotfish.alkimicraft.client.model;
 
+import java.util.function.Function;
 import java.util.function.Supplier;
 import net.fabricmc.fabric.api.client.model.loading.v1.ModelLoadingPlugin;
 import net.fabricmc.fabric.api.renderer.v1.model.ForwardingBakedModel;
 import net.fabricmc.fabric.api.renderer.v1.render.RenderContext;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.render.model.BakedModel;
+import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.ModelIdentifier;
+import net.minecraft.client.util.SpriteIdentifier;
+import net.minecraft.screen.PlayerScreenHandler;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
@@ -17,7 +22,18 @@ import net.thenotfish.alkimicraft.wonders.WindFold;
 
 /** A single swept membrane, shaped once when the chunk mesh is built. */
 public final class WindFoldModel extends ForwardingBakedModel {
-    private WindFoldModel(BakedModel model) { super(model); }
+    private final Sprite stem, bell, bore;
+
+    private WindFoldModel(BakedModel model, Function<SpriteIdentifier, Sprite> atlas) {
+        super(model);
+        stem = atlas.apply(sprite("organ_flute"));
+        bell = atlas.apply(sprite("organ_bell"));
+        bore = atlas.apply(sprite("organ_bore"));
+    }
+
+    private static SpriteIdentifier sprite(String name) {
+        return new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, AlkimiCraft.id("block/" + name));
+    }
 
     public static void init() {
         var pipe = AlkimiCraft.id("organ_pipe");
@@ -25,7 +41,7 @@ public final class WindFoldModel extends ForwardingBakedModel {
             var key = bake.topLevelId();
             if (model == null || key == null || !key.id().equals(pipe)
                     || key.variant().equals(ModelIdentifier.INVENTORY_VARIANT)) return model;
-            return new WindFoldModel(model);
+            return new WindFoldModel(model, bake.textureGetter());
         }));
     }
 
@@ -60,6 +76,10 @@ public final class WindFoldModel extends ForwardingBakedModel {
         float spread = 1.65f + ((seed >> 12) & 15) * .089f;
         float shoulder = .6f + ((seed >> 20) & 7) * .16f;
         context.pushTransform(quad -> {
+            var axis = quad.lightFace().getAxis();
+            boolean edge = axis == Direction.Axis.X;
+            boolean slit = tip && edge && Math.abs(quad.x(0) - .5f) < radius * .3f;
+            Sprite sprite = slit ? bore : tip ? bell : stem;
             for (int i = 0; i < 4; i++) {
                 float x = (quad.x(i) - .5f) / radius, y = quad.y(i), z = quad.z(i) - .5f;
                 float width = MathHelper.lerp(y, bottom.scale, top.scale);
@@ -75,8 +95,16 @@ public final class WindFoldModel extends ForwardingBakedModel {
                 }
                 // One rounded ridge on each side, thinning out at the exposed edges.
                 float depth = Math.abs(x) > .8f ? .21f : Math.abs(x) > .4f ? 1 : .54f;
-                dx += width * x * radius;
-                dz += width * (depth * z + .07f * x * x);
+                float across = width * x * radius;
+                float through = width * depth * z;
+                // Project the folded width onto the sprite before applying the sway.
+                // The same local point on two strips samples the same texel.
+                float u = edge ? (slit ? .25f : .5f + Math.signum(x) * radius) + through : .5f + across;
+                float v = axis == Direction.Axis.Y ? .5f + through : 1 - y * height;
+                quad.uv(i, sprite.getFrameU(MathHelper.clamp(u, .001f, .999f)),
+                        sprite.getFrameV(MathHelper.clamp(v, .001f, .999f)));
+                dx += across;
+                dz += through + width * .07f * x * x;
                 quad.pos(i, .5f + dx * cos - dz * sin, y * height, .5f + dz * cos + dx * sin);
                 int shade = 255 - (int) (seed & 31);
                 if (foot) shade = Math.round(MathHelper.lerp(y, 127, shade));

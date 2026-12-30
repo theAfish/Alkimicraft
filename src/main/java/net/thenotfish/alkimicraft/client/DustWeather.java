@@ -35,7 +35,6 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommandManager.lit
 public final class DustWeather {
     private static final DustParticleEffect ASH = new DustParticleEffect(new Vector3f(.38f, .38f, .42f), .65f);
     private static final Text EMPTY_LINE = Text.empty();
-    private static final String[] COMPASS = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
     private static final java.util.Random WIND = new java.util.Random();
     private static float exposure, storm, localWind, footWind;
     private static double upwindX, upwindZ;
@@ -100,7 +99,7 @@ public final class DustWeather {
 
     // Particle placement uses the current column. Only the broad haze and
     // sound transitions are allowed to lag a change in the weather.
-    static float rainAt(double x, double z) {
+    public static float rainAt(double x, double z) {
         return field == null || preview >= 0 ? 0 : field.at(MathHelper.floor(x), MathHelper.floor(z));
     }
 
@@ -197,7 +196,7 @@ public final class DustWeather {
         int local = Math.round(100 * ground);
         int open = Math.round(100 * actual.openWind(feet.getY()));
         int degrees = actual.bearing();
-        var direction = Text.translatable("wind.alkimicraft." + COMPASS[((degrees + 22) / 45) % 8]);
+        var direction = actual.direction();
         var phase = Text.translatable("wind.alkimicraft." + (actual.storm() > 0 ? "storm"
                 : rainAt(feet.getX(), feet.getZ()) > .01f ? "rain" : "clear"));
         windLine = Text.translatable("wind.alkimicraft.reading", phase, direction, degrees, local, open);

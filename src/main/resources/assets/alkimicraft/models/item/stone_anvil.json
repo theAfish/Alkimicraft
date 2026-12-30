@@ -1,0 +1,22 @@
+{
+  "parent": "alkimicraft:block/stone_anvil",
+  "display": {
+    "gui": {
+      "rotation": [
+        32,
+        210,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.69,
+        0.69,
+        0.69
+      ]
+    }
+  }
+}

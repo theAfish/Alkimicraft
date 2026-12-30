@@ -17,9 +17,21 @@
         }
       ],
       "entries": [{
-        "type": "minecraft:item",
-        "name": "alkimicraft:plant_ash",
-        "functions": [
+        "type": "minecraft:alternatives",
+        "children": [
+          {
+            "type": "minecraft:item",
+            "name": "alkimicraft:fine_earth",
+            "conditions": [{
+              "condition": "minecraft:block_state_property",
+              "block": "alkimicraft:dust_net",
+              "properties": { "lined": "true" }
+            }]
+          },
+          { "type": "minecraft:item", "name": "alkimicraft:ash" }
+        ]
+      }],
+      "functions": [
           {
             "function": "minecraft:set_count",
             "count": 2,
@@ -47,8 +59,19 @@
               "properties": { "dust": "4" }
             }]
           }
-        ]
-      }]
+      ]
+    },
+    {
+      "rolls": 1,
+      "conditions": [
+        { "condition": "minecraft:survives_explosion" },
+        {
+          "condition": "minecraft:block_state_property",
+          "block": "alkimicraft:dust_net",
+          "properties": { "lined": "true" }
+        }
+      ],
+      "entries": [{ "type": "minecraft:item", "name": "alkimicraft:plume_fiber" }]
     }
   ]
 }

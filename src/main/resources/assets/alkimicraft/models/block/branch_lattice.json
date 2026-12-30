@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"b":"alkimicraft:block/branchwood","particle":"#b"},
+  "elements": [
+    {"from":[1,0,7],"to":[3,16,9],"faces":{"west":{"texture":"#b","uv":[0,0,2,16]},"east":{"texture":"#b","uv":[0,0,2,16]},"down":{"texture":"#b","uv":[8,0,10,2]},"up":{"texture":"#b","uv":[8,0,10,2]},"north":{"texture":"#b","uv":[0,0,2,16]},"south":{"texture":"#b","uv":[0,0,2,16]}}},
+    {"from":[13,0,7],"to":[15,16,9],"faces":{"west":{"texture":"#b","uv":[0,0,2,16]},"east":{"texture":"#b","uv":[0,0,2,16]},"down":{"texture":"#b","uv":[8,0,10,2]},"up":{"texture":"#b","uv":[8,0,10,2]},"north":{"texture":"#b","uv":[0,0,2,16]},"south":{"texture":"#b","uv":[0,0,2,16]}}},
+    {"from":[0,2,6],"to":[16,4,8],"faces":{"west":{"texture":"#b","uv":[8,0,10,2]},"east":{"texture":"#b","uv":[8,0,10,2]},"down":{"texture":"#b","uv":[4,0,6,16],"rotation":90},"up":{"texture":"#b","uv":[4,0,6,16],"rotation":90},"north":{"texture":"#b","uv":[4,0,6,16],"rotation":90},"south":{"texture":"#b","uv":[4,0,6,16],"rotation":90}}},
+    {"from":[0,12,6],"to":[16,14,8],"faces":{"west":{"texture":"#b","uv":[8,0,10,2]},"east":{"texture":"#b","uv":[8,0,10,2]},"down":{"texture":"#b","uv":[4,0,6,16],"rotation":90},"up":{"texture":"#b","uv":[4,0,6,16],"rotation":90},"north":{"texture":"#b","uv":[4,0,6,16],"rotation":90},"south":{"texture":"#b","uv":[4,0,6,16],"rotation":90}}},
+    {"from":[7.5,0.5,7.75],"to":[8.5,15.5,8.75],"rotation":{"origin":[8,8,9],"axis":"z","angle":-45},"faces":{"west":{"texture":"#b","uv":[4,0,5,15]},"east":{"texture":"#b","uv":[4,0,5,15]},"down":{"texture":"#b","uv":[8,0,9,1]},"up":{"texture":"#b","uv":[8,0,9,1]},"north":{"texture":"#b","uv":[4,0,5,15]},"south":{"texture":"#b","uv":[4,0,5,15]}}},
+    {"from":[7.5,0.5,8.75],"to":[8.5,15.5,9.75],"rotation":{"origin":[8,8,9],"axis":"z","angle":45},"faces":{"west":{"texture":"#b","uv":[0,0,1,15]},"east":{"texture":"#b","uv":[0,0,1,15]},"down":{"texture":"#b","uv":[8,0,9,1]},"up":{"texture":"#b","uv":[8,0,9,1]},"north":{"texture":"#b","uv":[0,0,1,15]},"south":{"texture":"#b","uv":[0,0,1,15]}}}
+  ]
+}

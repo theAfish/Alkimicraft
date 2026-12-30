@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#wood","wood":"alkimicraft:block/branchwood","rock":"alkimicraft:block/quarried_stone"},
+  "elements": [
+    {"from":[5,5.55,6],"to":[8,8.25,9],"faces":{"west":{"texture":"#rock","uv":[4,3,7,5.7]},"east":{"texture":"#rock","uv":[4,3,7,5.7]},"down":{"texture":"#rock","uv":[4,3,7,6]},"up":{"texture":"#rock","uv":[4,3,7,6]},"north":{"texture":"#rock","uv":[4,3,7,5.7]},"south":{"texture":"#rock","uv":[4,3,7,5.7]}}},
+    {"from":[5.5,8.25,6.45],"to":[7.55,8.95,8.55],"faces":{"west":{"texture":"#rock","uv":[3,11,5.1,11.7]},"east":{"texture":"#rock","uv":[3,11,5.1,11.7]},"down":{"texture":"#rock","uv":[3,11,5.05,13.1]},"up":{"texture":"#rock","uv":[3,11,5.05,13.1]},"north":{"texture":"#rock","uv":[3,11,5.05,11.7]},"south":{"texture":"#rock","uv":[3,11,5.05,11.7]}}}
+  ]
+}

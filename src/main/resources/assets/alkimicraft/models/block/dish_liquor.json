@@ -1,0 +1,9 @@
+{
+  "parent":"minecraft:block/block",
+  "textures":{"particle":"#clay","clay":"alkimicraft:block/dish_clay","fill":"alkimicraft:block/dish_liquor"},
+  "elements":[
+    {"from":[3,1,4],"to":[13,2.82,12],"faces":{"up":{"texture":"#fill","uv":[3,4,13,12]}}},
+    {"from":[4,1,3],"to":[12,2.82,4],"faces":{"up":{"texture":"#fill","uv":[4,3,12,4]}}},
+    {"from":[4,1,12],"to":[12,2.82,13],"faces":{"up":{"texture":"#fill","uv":[4,12,12,13]}}}
+  ]
+}

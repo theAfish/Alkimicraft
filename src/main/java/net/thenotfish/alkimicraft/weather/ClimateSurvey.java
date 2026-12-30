@@ -25,6 +25,7 @@ import net.minecraft.world.chunk.ChunkStatus;
 import net.thenotfish.alkimicraft.blocks.AshBlock;
 import net.thenotfish.alkimicraft.blocks.BrushBarrier;
 import net.thenotfish.alkimicraft.blocks.DustNet;
+import net.thenotfish.alkimicraft.blocks.LoamySandBlock;
 import net.thenotfish.alkimicraft.blocks.PlantVitality;
 import net.thenotfish.alkimicraft.init.BlockInit;
 
@@ -155,7 +156,7 @@ final class ClimateSurvey {
                 if (bed >= 1) interior.restored(x, z, canopy);
                 if (wet || hot || earth != 0 || canopy != 0) {
                     var soil = tree || useBelow ? chunk.getBlockState(below) : top;
-                    boolean rich = soil.isOf(BlockInit.LOAMY_SAND) || soil.isOf(BlockInit.SANDY_LOAM)
+                    boolean rich = LoamySandBlock.isSoil(soil) || soil.isOf(BlockInit.SANDY_LOAM)
                             || soil.isOf(BlockInit.POPLAR_ROOT) || soil.isIn(BlockTags.DIRT);
                     boolean shrub = top.isIn(SHRUBS);
                     distribute(x, z, earth, canopy, wet, hot, tree && bed >= 1, shrub, rich, top.isIn(MARSH));
@@ -191,7 +192,7 @@ final class ClimateSurvey {
     private static float ground(BlockState state) {
         if (state.isOf(BlockInit.ASH_BLOCK)) return state.get(AshBlock.CLEANED) * .25f;
         if (state.isOf(Blocks.SAND) || state.isOf(Blocks.RED_SAND) || state.isIn(BlockTags.DIRT)
-                || state.isOf(Blocks.FARMLAND) || state.isOf(BlockInit.LOAMY_SAND)
+                || state.isOf(Blocks.FARMLAND) || LoamySandBlock.isSoil(state)
                 || state.isOf(BlockInit.SANDY_LOAM) || state.isOf(BlockInit.BARREN_LOAM)
                 || state.isOf(BlockInit.SPARSE_GRASS_BLOCK) || state.isOf(BlockInit.POPLAR_ROOT)) return 1;
         return 0;

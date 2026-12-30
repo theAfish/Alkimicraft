@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:cobblestone" }] }
+    }
+  },
+  "rewards": { "recipes": ["alkimicraft:stone_anvil"] }
+}

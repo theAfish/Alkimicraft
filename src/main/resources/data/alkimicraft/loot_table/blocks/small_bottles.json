@@ -1,0 +1,131 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:glass_bottle",
+          "functions": [
+            {
+              "function": "minecraft:set_count",
+              "count": 2,
+              "conditions": [
+                {
+                  "condition": "minecraft:any_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "3"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "5"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "6"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "9"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "10"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "12"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 3,
+              "conditions": [
+                {
+                  "condition": "minecraft:any_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "7"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "11"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "13"
+                      }
+                    },
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "14"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "function": "minecraft:set_count",
+              "count": 4,
+              "conditions": [
+                {
+                  "condition": "minecraft:any_of",
+                  "terms": [
+                    {
+                      "condition": "minecraft:block_state_property",
+                      "block": "alkimicraft:small_bottles",
+                      "properties": {
+                        "slots": "15"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

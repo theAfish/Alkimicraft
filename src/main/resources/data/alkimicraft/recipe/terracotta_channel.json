@@ -1,0 +1,9 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": ["B B", "BBB"],
+  "key": {
+    "B": { "item": "minecraft:brick" }
+  },
+  "result": { "id": "alkimicraft:terracotta_channel", "count": 4 }
+}

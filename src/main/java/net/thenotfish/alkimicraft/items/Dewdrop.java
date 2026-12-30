@@ -12,6 +12,7 @@ import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.Direction;
 import net.minecraft.world.event.GameEvent;
 import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.water.SoilMoisture;
 import net.thenotfish.alkimicraft.weather.DryClimate;
 
 /** Portable irrigation after the first rain and reed bed. */
@@ -24,12 +25,14 @@ public final class Dewdrop extends Item {
         var pos = context.getBlockPos().up();
         var stack = context.getStack();
         if (context.getWorld() instanceof ServerWorld world) {
-            if (context.getSide() != Direction.UP || !DryClimate.basin(world, pos))
+            if (stack.getCount() < 4 || context.getSide() != Direction.UP || !DryClimate.basin(world, pos)) {
                 return ActionResult.FAIL;
-            if (stack.getCount() < 4) return ActionResult.FAIL;
+            }
             if (!world.canPlayerModifyAt(player, pos) || !player.canPlaceOn(pos, Direction.UP, stack)
-                    || !world.getWorldBorder().contains(pos) || !world.setBlockState(pos, Blocks.WATER.getDefaultState()))
-                return ActionResult.FAIL;
+                    || !world.getWorldBorder().contains(pos)) return ActionResult.FAIL;
+            var pour = SoilMoisture.pour(world, pos.down(), false);
+            if (pour == SoilMoisture.Pour.BLOCKED || pour == SoilMoisture.Pour.PASS
+                    && !world.setBlockState(pos, Blocks.WATER.getDefaultState())) return ActionResult.FAIL;
             stack.decrementUnlessCreative(4, player);
             world.emitGameEvent(player, GameEvent.FLUID_PLACE, pos);
         }

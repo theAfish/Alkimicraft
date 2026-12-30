@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alkimicraft:kiln_bricks"
+    },
+    {
+      "item": "alkimicraft:kiln_bricks"
+    },
+    {
+      "item": "minecraft:brick"
+    }
+  ],
+  "result": {
+    "id": "alkimicraft:kiln_crown",
+    "count": 1
+  }
+}

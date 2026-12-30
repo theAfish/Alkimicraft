@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "category": "equipment",
+  "pattern": ["PP", "ST"],
+  "key": {
+    "P": { "item": "alkimicraft:pebble" },
+    "S": { "item": "minecraft:stick" },
+    "T": { "item": "minecraft:string" }
+  },
+  "result": { "id": "alkimicraft:stone_hammer" }
+}

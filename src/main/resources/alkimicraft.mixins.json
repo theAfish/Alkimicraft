@@ -6,16 +6,24 @@
   "mixins": [
     "DryChunkRegionMixin",
     "DrySurfaceMixin",
+    "FarmlandBlockMixin",
+    "SoilChangeMixin",
+    "SoilChunkMixin",
     "FenceMixin",
     "FlowableFluidMixin",
     "BucketItemMixin",
+    "GlassBottleItemMixin",
+    "BottleDispenserMixin",
     "ItemEntityMixin"
   ],
   "client": [
     "DustFogMixin",
     "DustSkyMixin",
     "ClimateSkyMixin",
-    "HeldItemRendererMixin"
+    "HeldItemRendererMixin",
+    "StandingFluidRendererMixin",
+    "WorkshopSlotAccess",
+    "WorkshopSearchAccess"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alkimicraft:kiln_bricks"
+    },
+    {
+      "item": "alkimicraft:kiln_bricks"
+    },
+    {
+      "item": "alkimicraft:ash"
+    },
+    {
+      "item": "alkimicraft:pebble"
+    }
+  ],
+  "result": {
+    "id": "alkimicraft:annealing_chamber",
+    "count": 1
+  }
+}

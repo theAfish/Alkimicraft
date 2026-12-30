@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "alkimicraft:block/wattle_wall"
+    },
+    "axis=z": {
+      "model": "alkimicraft:block/wattle_wall",
+      "y": 90
+    }
+  }
+}

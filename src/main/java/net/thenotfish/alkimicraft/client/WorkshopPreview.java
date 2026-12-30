@@ -21,6 +21,7 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.blocks.HarvestFrame;
+import net.thenotfish.alkimicraft.blocks.SortingBlock;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 import net.thenotfish.alkimicraft.items.HarvestFrameItem;
@@ -34,12 +35,18 @@ public final class WorkshopPreview {
     private static final int VALID = 0xff82ffe1, INVALID = 0xffff755d;
 
     public static void init() {
+        SortingBlock.setGrainEffect(SortingGrain::scatter);
         WorldRenderEvents.AFTER_ENTITIES.register(WorkshopPreview::render);
     }
 
     private static boolean tool(ItemStack stack) {
         return stack.isOf(ItemInit.HARVEST_FRAME) || stack.isOf(ItemInit.DUST_NET)
-                || stack.isOf(ItemInit.STONE_MORTAR) || stack.isOf(ItemInit.GRINDING_TABLE);
+                || stack.isOf(ItemInit.SIEVE) || stack.isOf(ItemInit.WINNOWER)
+                || stack.isOf(ItemInit.STONE_MORTAR) || stack.isOf(ItemInit.GRINDING_TABLE)
+                || stack.isOf(ItemInit.BRANCH_BEAM) || stack.isOf(ItemInit.BRANCH_ROOF)
+                || stack.isOf(ItemInit.BRANCH_DECK) || stack.isOf(ItemInit.WATTLE_WALL)
+                || stack.isOf(ItemInit.BRANCH_LATTICE) || stack.isOf(ItemInit.WIND_VANE)
+                || stack.isOf(ItemInit.STICK_RACK) || stack.isOf(ItemInit.DRYING_RACK);
     }
 
     private static void render(WorldRenderContext context) {
@@ -79,13 +86,17 @@ public final class WorkshopPreview {
         matrices.translate(origin.getX() - camera.x, origin.getY() - camera.y, origin.getZ() - camera.z);
         var offset = target != null ? target.subtract(origin) : BlockPos.ORIGIN;
         if (state != null) ghost(client, matrices, buffers, state, offset);
+        if (stack.isOf(ItemInit.SIEVE) || stack.isOf(ItemInit.WINNOWER) || stack.isOf(ItemInit.DUST_NET)) {
+            matrices.pop();
+            return;
+        }
         var lines = buffers.getBuffer(RenderLayer.getLines());
         var m = matrices.peek();
         if (first != null && state == null) landingSpots(m, lines, player, hand, (HarvestFrameItem) item, first);
         if (state != null) {
             if (first != null) ropes(m, lines, state.get(HORIZONTAL_FACING).getOpposite(), target.getManhattanDistance(first));
             marker(m, lines, offset, .46f, VALID);
-            if (state.isOf(BlockInit.DUST_NET) && world.getRegistryKey() == AlkimiCraft.WORLD_KEY) {
+            if (state.isOf(BlockInit.WIND_VANE) && world.getRegistryKey() == AlkimiCraft.WORLD_KEY) {
                 windArrow(m, lines, AshWind.forecast(world.getTime()));
             }
         } else if (target != null) {

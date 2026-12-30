@@ -1,6 +1,7 @@
 {
   "multipart": [
     {
+      "when": { "exposed": "false" },
       "apply": [
         {
           "model": "alkimicraft:block/loamy_sand",
@@ -22,6 +23,7 @@
     },
     {
       "when": {
+        "exposed": "false",
         "rooted": "true"
       },
       "apply": [
@@ -45,6 +47,7 @@
     },
     {
       "when": {
+        "exposed": "false",
         "rooted": "true",
         "north": "true"
       },
@@ -55,6 +58,7 @@
     },
     {
       "when": {
+        "exposed": "false",
         "rooted": "true",
         "east": "true"
       },
@@ -65,6 +69,7 @@
     },
     {
       "when": {
+        "exposed": "false",
         "rooted": "true",
         "south": "true"
       },
@@ -75,6 +80,7 @@
     },
     {
       "when": {
+        "exposed": "false",
         "rooted": "true",
         "west": "true"
       },
@@ -85,6 +91,7 @@
     },
     {
       "when": {
+        "exposed": "false",
         "rooted": "true",
         "down": "true"
       },
@@ -95,6 +102,7 @@
     },
     {
       "when": {
+        "exposed": "false",
         "rooted": "true",
         "up": "true"
       },
@@ -102,6 +110,37 @@
         "model": "alkimicraft:block/poplar_branch",
         "x": 270
       }
-    }
+    },
+    { "when": { "exposed": "true" }, "apply": { "model": "alkimicraft:block/poplar_root_knot" } },
+    { "when": { "exposed": "true", "north": "true" }, "apply": [
+      { "model": "alkimicraft:block/poplar_root_arm", "y": 0, "weight": 2 },
+      { "model": "alkimicraft:block/poplar_root_step", "y": 0 }
+    ] },
+    { "when": { "exposed": "true", "east": "true" }, "apply": [
+      { "model": "alkimicraft:block/poplar_root_arm", "y": 90, "weight": 1 },
+      { "model": "alkimicraft:block/poplar_root_step", "y": 90 }
+    ] },
+    { "when": { "exposed": "true", "south": "true" }, "apply": [
+      { "model": "alkimicraft:block/poplar_root_arm", "y": 180, "weight": 1 },
+      { "model": "alkimicraft:block/poplar_root_step", "y": 180 }
+    ] },
+    { "when": { "exposed": "true", "west": "true" }, "apply": [
+      { "model": "alkimicraft:block/poplar_root_arm", "y": 270, "weight": 2 },
+      { "model": "alkimicraft:block/poplar_root_step", "y": 270 }
+    ] },
+    { "when": { "exposed": "true", "down": "true" }, "apply": [
+      { "model": "alkimicraft:block/poplar_root_arm", "x": 90, "weight": 2 },
+      { "model": "alkimicraft:block/poplar_root_step", "x": 90 }
+    ] },
+    { "when": { "exposed": "true", "up": "true" }, "apply": [
+      { "model": "alkimicraft:block/poplar_root_arm", "x": 270, "weight": 2 },
+      { "model": "alkimicraft:block/poplar_root_step", "x": 270 }
+    ] },
+    { "when": { "exposed": "true", "down": "false" }, "apply": [
+      { "model": "alkimicraft:block/poplar_root_feeder" },
+      { "model": "alkimicraft:block/poplar_root_feeder", "y": 90 },
+      { "model": "alkimicraft:block/poplar_root_feeder", "y": 180 },
+      { "model": "alkimicraft:block/poplar_root_feeder", "y": 270 }
+    ] }
   ]
 }

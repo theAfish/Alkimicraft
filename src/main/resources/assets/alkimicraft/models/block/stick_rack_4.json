@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"b":"alkimicraft:block/branchwood","particle":"#b","sticks":"alkimicraft:block/rack_sticks"},
+  "elements": [
+    {"from":[0,2,4],"to":[16,4,12],"faces":{"west":{"texture":"#b","uv":[8,4,16,6]},"east":{"texture":"#b","uv":[8,4,16,6]},"down":{"texture":"#sticks","uv":[0,0,16,8]},"up":{"texture":"#sticks","uv":[0,0,16,8]},"north":{"texture":"#sticks","uv":[0,8,16,10]},"south":{"texture":"#sticks","uv":[0,8,16,10]}}}
+  ]
+}

@@ -1,0 +1,383 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tufts": "1",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tufts": "1",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tufts": "1",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tufts": "1",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tufts": "2",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tufts": "2",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tufts": "2",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tufts": "2",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tufts": "3",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet3"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tufts": "3",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tufts": "3",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tufts": "3",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tufts": "4",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tufts": "4",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tufts": "4",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tufts": "4",
+        "progress": "0|1|2|3|4|5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_wet4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tufts": "1",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tufts": "1",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tufts": "1",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tufts": "1",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tufts": "2",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tufts": "2",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tufts": "2",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tufts": "2",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tufts": "3",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry3"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tufts": "3",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tufts": "3",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tufts": "3",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "tufts": "4",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "tufts": "4",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "tufts": "4",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "tufts": "4",
+        "progress": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/drying_rack_dry4",
+        "y": 270
+      }
+    }
+  ]
+}

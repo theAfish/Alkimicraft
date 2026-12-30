@@ -1,7 +1,19 @@
 {
   "replace": false,
   "values": [
+    "alkimicraft:branch_post",
+    "alkimicraft:branch_beam",
+    "alkimicraft:wattle_wall",
+    "alkimicraft:branch_lattice",
+    "alkimicraft:branch_deck",
+    "alkimicraft:branch_roof",
+    "alkimicraft:branch_ladder",
+    "alkimicraft:wind_vane",
+    "alkimicraft:stick_rack",
+    "alkimicraft:drying_rack",
     "alkimicraft:dust_net",
+    "alkimicraft:sieve",
+    "alkimicraft:winnower",
     "alkimicraft:harvest_frame",
     "alkimicraft:jujube_log",
     "alkimicraft:jujube_planks",
@@ -41,6 +53,8 @@
 
     "alkimicraft:inverted_root",
     "alkimicraft:wooden_barrel",
+    "alkimicraft:water_cistern",
+    "alkimicraft:irrigation_channel",
     "alkimicraft:wooden_barrel_water",
     "alkimicraft:packing_table",
     "alkimicraft:tipi_fire",

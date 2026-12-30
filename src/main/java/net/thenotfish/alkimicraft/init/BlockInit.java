@@ -34,6 +34,9 @@ public class BlockInit {
 //    public static final TestPlant TEST_PLANT = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "test_plant"), new TestPlant(AbstractBlock.Settings.create().mapColor(MapColor.DARK_GREEN).noCollision().ticksRandomly().strength(0.0F, 0.0F).sounds(BlockSoundGroup.CROP).nonOpaque()));
     public static Block TOXIC_SEWAGE = register("toxic_sewage",
             new BlockSewage(FluidInit.TOXIC_SEWAGE_STILL, AbstractBlock.Settings.copy(Blocks.WATER).dropsNothing()){});
+    public static final StandingWaterBlock STANDING_WATER = register("standing_water",
+            new StandingWaterBlock(AbstractBlock.Settings.create().mapColor(MapColor.WATER_BLUE)
+                    .liquid().noCollision().strength(100).dropsNothing().pistonBehavior(PistonBehavior.BLOCK)));
 //    public static Block SALTY_WATER = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "salty_water"), new FluidBlock(FluidInit.SALTY_WATER_STILL, AbstractBlock.Settings.copy(Blocks.WATER).dropsNothing()){});
 //    public static Block FRESH_WATER = Registry.register(Registries.BLOCK, Identifier.of(AlkimiCraft.MOD_ID, "fresh_water"), new FluidBlock(FluidInit.FRESH_WATER_STILL, AbstractBlock.Settings.copy(Blocks.WATER).dropsNothing()){});
 
@@ -168,6 +171,14 @@ public class BlockInit {
             new LeveledBarrel(woodSettings(), LeveledBarrel.RAIN_PREDICATE, WATER_BARREL_BEHAVIOR));
     public static final Block WOODEN_BARREL_SEWAGE = register("wooden_barrel_sewage",
             new LeveledBarrel(woodSettings(), LeveledBarrel.RAIN_PREDICATE, SEWAGE_BARREL_BEHAVIOR));
+    public static final WaterCistern WATER_CISTERN = register("water_cistern",
+            new WaterCistern(woodSettings().nonOpaque().pistonBehavior(PistonBehavior.BLOCK)));
+    public static final IrrigationChannel IRRIGATION_CHANNEL = register("irrigation_channel",
+            new IrrigationChannel(woodSettings(.65f).nonOpaque().pistonBehavior(PistonBehavior.BLOCK), 6));
+    public static final IrrigationChannel STONE_CHANNEL = register("stone_channel",
+            new IrrigationChannel(AbstractBlock.Settings.copy(Blocks.COBBLESTONE).nonOpaque().pistonBehavior(PistonBehavior.BLOCK), 4));
+    public static final IrrigationChannel TERRACOTTA_CHANNEL = register("terracotta_channel",
+            new IrrigationChannel(AbstractBlock.Settings.copy(Blocks.TERRACOTTA).nonOpaque().pistonBehavior(PistonBehavior.BLOCK), 3));
 
     public static Block SMALL_GOLD_BUD = register("small_gold_bud", new AmethystClusterBlock(3, 3, goldSettings()));
     public static Block MEDIUM_GOLD_BUD = register("medium_gold_bud", new AmethystClusterBlock(4, 3, goldSettings()));
@@ -191,8 +202,20 @@ public class BlockInit {
     public static final Block STONE_MORTAR = register("stone_mortar", new StoneMortar());
     public static final Block GRINDING_TABLE = register("grinding_table", new GrindingTable());
     public static final Block DUST_NET = register("dust_net", new DustNet());
+    public static final Sieve SIEVE = register("sieve", new Sieve());
+    public static final Block WINNOWER = register("winnower", new Winnower());
     public static final Block HARVEST_FRAME = register("harvest_frame", new HarvestFrame());
     public static final Block BRUSH_BARRIER = register("brush_barrier", new BrushBarrier());
+    public static final Block BRANCH_POST = register("branch_post", new BranchPost());
+    public static final Block BRANCH_BEAM = register("branch_beam", new BranchSpan(BranchSpan.Kind.BEAM));
+    public static final Block WATTLE_WALL = register("wattle_wall", new BranchSpan(BranchSpan.Kind.WALL));
+    public static final Block BRANCH_LATTICE = register("branch_lattice", new BranchSpan(BranchSpan.Kind.LATTICE));
+    public static final Block BRANCH_DECK = register("branch_deck", new BranchDeck());
+    public static final Block BRANCH_ROOF = register("branch_roof", new BranchRoof());
+    public static final Block BRANCH_LADDER = register("branch_ladder", new BranchLadder());
+    public static final Block WIND_VANE = register("wind_vane", new WindVane());
+    public static final Block STICK_RACK = register("stick_rack", new StickRack());
+    public static final Block DRYING_RACK = register("drying_rack", new DryingRack());
     public static final Block EMBERBUD = register("emberbud", new WindPioneer(AshPioneer.Kind.EMBERBUD));
     public static final Block CINDERMOSS = register("cindermoss", new WindPioneer(AshPioneer.Kind.CINDERMOSS));
     public static final Block PLUMEGRASS = register("plumegrass", new PlumeDew());
@@ -254,6 +277,8 @@ public class BlockInit {
     }
 
     private static void addFlammables() {
+        flammable(10, 20, BRANCH_POST, BRANCH_BEAM, WATTLE_WALL, BRANCH_LATTICE, BRANCH_DECK,
+                BRANCH_ROOF, BRANCH_LADDER, WIND_VANE, STICK_RACK, DRYING_RACK);
         flammable(5, 5, DESERT_POPLAR_LOG, DESERT_POPLAR_LEAVES, STRIPPED_DESERT_POPLAR_LOG,
                 DESERT_POPLAR_PLANKS, DESERT_POPLAR_STAIRS, DESERT_POPLAR_SLAB,
                 JUJUBE_LEAVES, JUJUBE_LOG, JUJUBE_PLANKS, JUJUBE_SLAB, JUJUBE_STAIRS);

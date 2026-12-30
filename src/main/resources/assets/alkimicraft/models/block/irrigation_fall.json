@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#water","water":"minecraft:block/water_still","fall":"minecraft:block/water_flow"},
+  "elements": [
+    {"from":[4,-11,-2],"to":[12,5,0],"faces":{"west":{"texture":"#fall","uv":[5,4,6,12],"tintindex":0},"east":{"texture":"#fall","uv":[10,4,11,12],"tintindex":0},"up":{"texture":"#water","uv":[4,14,12,16],"tintindex":0},"north":{"texture":"#fall","uv":[6,4,10,12],"tintindex":0},"south":{"texture":"#fall","uv":[6,4,10,12],"tintindex":0}},"shade":false}
+  ]
+}

@@ -18,7 +18,6 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
-import net.thenotfish.alkimicraft.init.BlockInit;
 
 public class PencilPlant extends ConnectingBlock {
     @Override
@@ -68,7 +67,7 @@ public class PencilPlant extends ConnectingBlock {
 
     @Override
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        return ThinTreeLog.hasSupport(this, world, pos, soil -> soil.isOf(BlockInit.LOAMY_SAND));
+        return ThinTreeLog.hasSupport(this, world, pos, LoamySandBlock::isSoil);
     }
 
     @Override

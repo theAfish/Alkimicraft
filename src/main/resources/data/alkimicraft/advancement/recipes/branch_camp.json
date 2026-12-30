@@ -1,0 +1,29 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "stick": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:stick"
+          }
+        ]
+      }
+    }
+  },
+  "rewards": {
+    "recipes": [
+      "alkimicraft:branch_post",
+      "alkimicraft:branch_beam",
+      "alkimicraft:wattle_wall",
+      "alkimicraft:branch_lattice",
+      "alkimicraft:branch_deck",
+      "alkimicraft:branch_roof",
+      "alkimicraft:branch_ladder",
+      "alkimicraft:wind_vane",
+      "alkimicraft:stick_rack",
+      "alkimicraft:drying_rack"
+    ]
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "alkimicraft:block/dust_net",
+  "textures": {
+    "mesh": "alkimicraft:block/lined_net_3"
+  }
+}

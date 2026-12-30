@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "minecraft:farmland",
+    "alkimicraft:sandy_loam",
+    "alkimicraft:barren_loam",
+    "alkimicraft:sparse_grass_block"
+  ]
+}

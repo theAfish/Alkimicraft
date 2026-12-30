@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "wood": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "#minecraft:planks" }] }
+    },
+    "stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:cobblestone" }] }
+    },
+    "clay": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:brick" }] }
+    }
+  },
+  "requirements": [["wood", "stone", "clay"]],
+  "rewards": {
+    "recipes": [
+      "alkimicraft:water_cistern",
+      "alkimicraft:irrigation_channel",
+      "alkimicraft:stone_channel",
+      "alkimicraft:terracotta_channel"
+    ]
+  }
+}

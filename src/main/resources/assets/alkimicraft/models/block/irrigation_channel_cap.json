@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#wall","wall":"alkimicraft:block/irrigation_channel","floor":"alkimicraft:block/irrigation_channel_floor"},
+  "elements": [
+    {"from":[4,0,2],"to":[12,7,4],"faces":{"down":{"texture":"#wall","uv":[2,14,10,16]},"up":{"texture":"#wall","uv":[4,0,12,2]},"north":{"texture":"#wall","uv":[4,2,12,9]}}},
+    {"from":[4,2,4],"to":[12,7,4],"faces":{"south":{"texture":"#wall","uv":[4,9,12,14]}}}
+  ]
+}

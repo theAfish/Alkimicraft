@@ -58,6 +58,9 @@ publishing {
     }
 }
 
+def workshopLanguage = project.hasProperty('workshopEnglish') ? 'en_us' : 'zh_cn'
+def workshopDirectory = workshopLanguage == 'en_us' ? 'build/workshop-en-client' : 'build/workshop-client'
+
 loom {
     mods {
         alkimicraft { sourceSet sourceSets.main }
@@ -85,6 +88,34 @@ loom {
             source sourceSets.test
             runDir 'build/wonder-client'
             vmArg '-Dalkimicraft.wonderTest=true'
+            if (project.hasProperty('hideTestWindow')) vmArg '-Dalkimicraft.hideTestWindow=true'
+            if (project.hasProperty('branchPreview')) {
+                runDir 'build/branch-client'
+                vmArg '-Dalkimicraft.branchPreview=true'
+                if (project.hasProperty('branchBenchmark')) vmArg '-Dalkimicraft.branchBenchmark=true'
+                vmArg '-Dalkimicraft.hideTestWindow=true'
+            }
+            if (project.hasProperty('sievingPreview')) {
+                runDir 'build/sieving-client'
+                vmArg '-Dalkimicraft.sievingPreview=true'
+                vmArg '-Dalkimicraft.hideTestWindow=true'
+            }
+            if (project.hasProperty('glassPreview')) {
+                runDir 'build/glass-client'
+                vmArg '-Dalkimicraft.glassPreview=true'
+                vmArg '-Dalkimicraft.hideTestWindow=true'
+            }
+            if (project.hasProperty('irrigationPreview')) {
+                runDir 'build/irrigation-client'
+                vmArg '-Dalkimicraft.irrigationPreview=true'
+                if (project.hasProperty('soakFrames')) vmArg '-Dalkimicraft.soakFrames=true'
+                vmArg '-Dalkimicraft.hideTestWindow=true'
+            }
+            if (project.hasProperty('workshopPreview')) {
+                runDir workshopDirectory
+                vmArg "-Dalkimicraft.workshopPreview=${workshopLanguage}"
+                vmArg '-Dalkimicraft.hideTestWindow=true'
+            }
             programArgs '--width', '1280', '--height', '720'
         }
         gametest {
@@ -116,11 +147,21 @@ tasks.named('runSmokeClient') {
 }
 
 tasks.named('runWonderClient') {
-    def options = layout.buildDirectory.file('wonder-client/options.txt').get().asFile
+    def workshop = project.hasProperty('workshopPreview')
+    def language = workshop ? workshopLanguage : 'zh_cn'
+    def options = workshop ? project.file("${workshopDirectory}/options.txt") :
+            layout.buildDirectory.file(project.hasProperty('irrigationPreview') ? 'irrigation-client/options.txt' :
+            project.hasProperty('glassPreview') ? 'glass-client/options.txt' :
+            project.hasProperty('sievingPreview') ? 'sieving-client/options.txt' :
+            project.hasProperty('branchPreview') ?
+            'branch-client/options.txt' : 'wonder-client/options.txt').get().asFile
     doFirst {
         if (!options.exists()) {
             options.parentFile.mkdirs()
-            options.text = 'onboardAccessibility:false\ntutorialStep:none\nlang:zh_cn\nsoundCategory_music:0.0\nshowSubtitles:true\nguiScale:3\n'
+            options.text = "onboardAccessibility:false\ntutorialStep:none\nlang:${language}\nsoundCategory_music:0.0\nshowSubtitles:true\nguiScale:3\n"
+            if (workshop || project.hasProperty('irrigationPreview') || project.hasProperty('branchPreview')
+                    || project.hasProperty('sievingPreview') || project.hasProperty('glassPreview'))
+                options << 'soundCategory_master:0.0\nshowSubtitles:false\n'
         }
     }
 }

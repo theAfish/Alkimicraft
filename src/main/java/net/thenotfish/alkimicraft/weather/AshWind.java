@@ -1,6 +1,8 @@
 package net.thenotfish.alkimicraft.weather;
 
 import net.minecraft.block.BlockState;
+import net.minecraft.text.Text;
+import net.thenotfish.alkimicraft.blocks.BranchSpan;
 import net.minecraft.state.property.Properties;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
@@ -20,6 +22,7 @@ public final class AshWind {
     private static final int FRONT_TICKS = 18_000;
     private static final int TURN_TICKS = 3_200;
     private static final int REACH = 10;
+    private static final String[] COMPASS = {"n", "ne", "e", "se", "s", "sw", "w", "nw"};
     private AshWind() {}
 
     public record Weather(double angle, float breeze, float storm) {
@@ -29,6 +32,10 @@ public final class AshWind {
         /** Direction of travel, clockwise from north (+X is east, +Z is south). */
         public int bearing() {
             return Math.floorMod((int) Math.round(Math.toDegrees(angle) + 90), 360);
+        }
+
+        public Text direction() {
+            return Text.translatable("wind.alkimicraft." + COMPASS[((bearing() + 22) / 45) % 8]);
         }
 
         public float openWind(int y) {
@@ -123,6 +130,11 @@ public final class AshWind {
     static float surfaceExposure(World world, BlockPos pos, Weather weather) {
         // Heightmaps update on placement, before the asynchronous skylight pass.
         if (world.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) > pos.getY()) return 0;
+        return lateralExposure(world, pos, weather);
+    }
+
+    /** Sample at the open sides of a structure. Its caller checks sky access above the top block. */
+    public static float lateralExposure(World world, BlockPos pos, Weather weather) {
         // A narrow obstacle leaves wind on either side. A ridge blocks all three paths.
         var probe = new BlockPos.Mutable();
         var local = world.getBlockState(pos);
@@ -202,6 +214,8 @@ public final class AshWind {
             if (i <= 4 && (plume(state) || plume(world.getBlockState(probe.down())))) {
                 remaining = Math.min(remaining, .35f + .15f * (i - 1));
             }
+            if (i <= 4 && state.getBlock() instanceof BranchSpan span && span.screen())
+                remaining = Math.min(remaining, 1 - span.shelter(state, dx, dz) * (1 - .2f * (i - 1)));
             if (state.isOf(BlockInit.STONE_PILE))
                 remaining = Math.min(remaining, 1 - StonePile.shelter(state, i));
             if (!state.isFullCube(world, probe)) continue;

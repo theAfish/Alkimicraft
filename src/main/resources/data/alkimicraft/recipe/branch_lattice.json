@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "item": "alkimicraft:branch_post"
+    }
+  },
+  "result": {
+    "id": "alkimicraft:branch_lattice",
+    "count": 1
+  }
+}

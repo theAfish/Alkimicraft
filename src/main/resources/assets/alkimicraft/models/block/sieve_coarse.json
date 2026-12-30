@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#wood","wood":"alkimicraft:block/branchwood","ash":"alkimicraft:block/sieve_ash"},
+  "elements": [
+    {"from":[4,2.2,4],"to":[12,2.85,12],"faces":{"west":{"texture":"#ash","uv":[4,5,12,5.65]},"east":{"texture":"#ash","uv":[4,5,12,5.65]},"down":{"texture":"#ash","uv":[4,5,12,13]},"up":{"texture":"#ash","uv":[4,5,12,13]},"north":{"texture":"#ash","uv":[4,5,12,5.65]},"south":{"texture":"#ash","uv":[4,5,12,5.65]}}},
+    {"from":[5,5.55,6],"to":[8,6.15,9],"faces":{"west":{"texture":"#ash","uv":[4,3,7,3.6]},"east":{"texture":"#ash","uv":[4,3,7,3.6]},"down":{"texture":"#ash","uv":[4,3,7,6]},"up":{"texture":"#ash","uv":[4,3,7,6]},"north":{"texture":"#ash","uv":[4,3,7,3.6]},"south":{"texture":"#ash","uv":[4,3,7,3.6]}}},
+    {"from":[8,5.55,8],"to":[10,5.95,10],"faces":{"west":{"texture":"#ash","uv":[7,5,9,5.4]},"east":{"texture":"#ash","uv":[7,5,9,5.4]},"down":{"texture":"#ash","uv":[7,5,9,7]},"up":{"texture":"#ash","uv":[7,5,9,7]},"north":{"texture":"#ash","uv":[7,5,9,5.4]},"south":{"texture":"#ash","uv":[7,5,9,5.4]}}}
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PP",
+    "BB"
+  ],
+  "key": {
+    "P": {
+      "item": "alkimicraft:branch_post"
+    },
+    "B": {
+      "item": "alkimicraft:branch_beam"
+    }
+  },
+  "result": {
+    "id": "alkimicraft:stick_rack",
+    "count": 1
+  }
+}

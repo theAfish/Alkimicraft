@@ -1,0 +1,6 @@
+{
+  "variants": {
+    "polluted=false": { "model": "minecraft:block/water" },
+    "polluted=true": { "model": "alkimicraft:block/toxic_sewage" }
+  }
+}

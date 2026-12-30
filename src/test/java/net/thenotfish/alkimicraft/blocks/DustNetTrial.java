@@ -54,7 +54,7 @@ public final class DustNetTrial implements FabricGameTest {
             var state = net.with(DustNet.DUST, count);
             var drops = Block.getDroppedStacks(state, w, pos, null);
             c.assertTrue(drops.stream().filter(s -> s.isOf(ItemInit.DUST_NET)).mapToInt(ItemStack::getCount).sum() == 1
-                    && drops.stream().filter(s -> s.isOf(ItemInit.PLANT_ASH)).mapToInt(ItemStack::getCount).sum() == count,
+                    && drops.stream().filter(s -> s.isOf(ItemInit.ASH)).mapToInt(ItemStack::getCount).sum() == count,
                     "Lost or duplicated contents " + count + " " + drops);
         }
         var full = net.with(DustNet.DUST, DustNet.CAPACITY);
@@ -64,10 +64,10 @@ public final class DustNetTrial implements FabricGameTest {
         c.assertTrue(w.getBlockState(pos) == full, "Held item emptied the net");
         player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
         c.assertTrue(full.onUse(w, player, hit).isAccepted() && w.getBlockState(pos) == net, "Could not empty");
-        c.assertTrue(player.getInventory().count(ItemInit.PLANT_ASH) == DustNet.CAPACITY, "Missing collected dust");
+        c.assertTrue(player.getInventory().count(ItemInit.ASH) == DustNet.CAPACITY, "Missing collected dust");
         player.getInventory().selectedSlot = 1;
         full.onUse(w, player, hit);
-        c.assertTrue(player.getInventory().count(ItemInit.PLANT_ASH) == DustNet.CAPACITY, "Stale hand duplicated dust");
+        c.assertTrue(player.getInventory().count(ItemInit.ASH) == DustNet.CAPACITY, "Stale hand duplicated dust");
         w.removeBlock(pos.down(), false);
         c.assertTrue(w.isAir(pos), "Floating net");
         c.complete();
@@ -136,7 +136,7 @@ public final class DustNetTrial implements FabricGameTest {
             var held = player.getStackInHand(hand);
             c.assertTrue(held.useOnBlock(new ItemUsageContext(player, hand, hit)).isAccepted() && held.isEmpty()
                     && w.getBlockState(support.up()) == net && w.getBlockState(support) == before
-                    && player.getInventory().count(ItemInit.PLANT_ASH) == 0, "Wrong axis or dust transfer on placement");
+                    && player.getInventory().count(ItemInit.ASH) == 0, "Wrong axis or dust transfer on placement");
         }
 
         w.setBlockState(middle, net);
@@ -158,7 +158,7 @@ public final class DustNetTrial implements FabricGameTest {
                 && w.getBlockState(middle).get(DustNet.DUST) == 1, "Expected one roll per unfilled panel");
         var hit = new BlockHitResult(Vec3d.ofCenter(middle), Direction.WEST, middle, false);
         w.getBlockState(middle).onUse(w, player, hit);
-        c.assertTrue(player.getInventory().count(ItemInit.PLANT_ASH) == 1 && w.getBlockState(middle) == net
+        c.assertTrue(player.getInventory().count(ItemInit.ASH) == 1 && w.getBlockState(middle) == net
                 && w.getBlockState(top) == full && w.getBlockState(base).get(DustNet.DUST) == 3,
                 "Harvest did not stay on the selected panel");
 
@@ -169,7 +169,7 @@ public final class DustNetTrial implements FabricGameTest {
         var loot = w.getEntitiesByClass(ItemEntity.class, new Box(base).union(new Box(top)), item -> true);
         c.assertTrue(w.isAir(base) && loot.stream().map(ItemEntity::getStack).filter(s -> s.isOf(ItemInit.DUST_NET))
                 .mapToInt(ItemStack::getCount).sum() == 3 && loot.stream().map(ItemEntity::getStack)
-                .filter(s -> s.isOf(ItemInit.PLANT_ASH)).mapToInt(ItemStack::getCount).sum() == 7,
+                .filter(s -> s.isOf(ItemInit.ASH)).mapToInt(ItemStack::getCount).sum() == 7,
                 "Stack dismantling did not conserve the three nets and seven remaining handfuls of ash");
         c.complete();
     }

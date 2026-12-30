@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"b":"alkimicraft:block/branchwood","particle":"#b"},
+  "elements": [
+    {"from":[6,12,0],"to":[10,16,6],"faces":{"west":{"texture":"#b","uv":[4,0,8,6],"rotation":90},"east":{"texture":"#b","uv":[4,0,8,6],"rotation":90},"down":{"texture":"#b","uv":[4,0,8,6]},"up":{"texture":"#b","uv":[4,0,8,6]},"north":{"texture":"#b","uv":[8,0,12,4]}}}
+  ]
+}

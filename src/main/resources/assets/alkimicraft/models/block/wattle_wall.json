@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"b":"alkimicraft:block/branchwood","particle":"#b","mat":"alkimicraft:block/branch_panels"},
+  "elements": [
+    {"from":[0,0,6],"to":[16,16,10],"faces":{"west":{"texture":"#b","uv":[4,0,8,16],"cullface":"west"},"east":{"texture":"#b","uv":[4,0,8,16],"cullface":"east"},"down":{"texture":"#mat","uv":[0,12,8,14],"cullface":"down"},"up":{"texture":"#mat","uv":[0,12,8,14],"cullface":"up"},"north":{"texture":"#mat","uv":[8,0,16,8]},"south":{"texture":"#mat","uv":[8,0,16,8]}}}
+  ]
+}

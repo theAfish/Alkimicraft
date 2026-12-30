@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:planks",
+    "#minecraft:logs",
+    "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
+    "#minecraft:stone_bricks",
+    "#minecraft:terracotta",
+    "minecraft:bricks",
+    "minecraft:cobblestone",
+    "minecraft:cobbled_deepslate",
+    "minecraft:clay",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "alkimicraft:sedimentary_rock",
+    "alkimicraft:siltstone",
+    "alkimicraft:calcareous_sandstone"
+  ]
+}

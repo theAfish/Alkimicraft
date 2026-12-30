@@ -9,7 +9,6 @@ import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.block.Blocks;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.network.RegistryByteBuf;
@@ -32,6 +31,7 @@ import net.thenotfish.alkimicraft.blocks.PlumeDew;
 import net.thenotfish.alkimicraft.blocks.PlantVitality;
 import net.thenotfish.alkimicraft.blocks.entities.WoodenBarrelEntity;
 import net.thenotfish.alkimicraft.init.BlockInit;
+import net.thenotfish.alkimicraft.water.SoilMoisture;
 import net.thenotfish.alkimicraft.weather.ClimateSurvey.Surface;
 import net.thenotfish.alkimicraft.world.LoadedChunks;
 
@@ -283,6 +283,7 @@ public final class DryClimate extends PersistentState {
         var weather = AshWind.forecast(time);
         evolve(world, survey.nodes, time, day, weather, wind);
         projectRain(world, survey);
+        if (time % 600 == 0 && world.getRegistryKey() == AlkimiCraft.WORLD_KEY) wetGround(world);
 
         // Apply changes only after the entire sky and ground field are ready.
         // Health can remove a stem or its beads before it takes up more dew.
@@ -297,6 +298,19 @@ public final class DryClimate extends PersistentState {
                     wind.at(world, target, weather), world.random);
         }
         for (var target : survey.plumes) PlumeDew.observe(world, target, report(day, target), day);
+    }
+
+    private void wetGround(ServerWorld world) {
+        for (var tile : Long2ObjectMaps.fastIterable(showers)) {
+            int cx = ChunkPos.getPackedX(tile.getLongKey()), cz = ChunkPos.getPackedZ(tile.getLongKey());
+            if (!world.isChunkLoaded(cx, cz)) continue;
+            byte[] rates = tile.getValue();
+            for (int i = 0; i < rates.length; i++) {
+                if (intensity(rates[i]) <= .01f) continue;
+                int x = cx * 16 + (i & 15), z = cz * 16 + (i >> 4);
+                SoilMoisture.rain(world, new BlockPos(x, world.getTopY(Heightmap.Type.WORLD_SURFACE, x, z) - 1, z));
+            }
+        }
     }
 
     private void projectRain(ServerWorld world, ClimateSurvey survey) {
@@ -435,7 +449,7 @@ public final class DryClimate extends PersistentState {
     // A prepared planting bed for deliberate irrigation with dew. Rain never fills it.
     public static boolean basin(ServerWorld world, BlockPos target) {
         if (world.getRegistryKey() != AlkimiCraft.WORLD_KEY || !LoadedChunks.contains(world, target)
-                || !world.isAir(target) || !world.getBlockState(target.down()).isOf(Blocks.SAND)
+                || !world.isAir(target) || !world.getBlockState(target.down()).isFullCube(world, target.down())
                 || world.getTopY(Heightmap.Type.WORLD_SURFACE, target.getX(), target.getZ()) != target.getY())
             return false;
         for (var dir : Direction.Type.HORIZONTAL) {

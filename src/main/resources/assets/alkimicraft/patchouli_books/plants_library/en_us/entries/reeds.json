@@ -6,14 +6,14 @@
     {
       "type": "patchouli:spotlight",
       "item": "alkimicraft:wooden_barrel",
-      "title": "Gather Soot Dew",
-      "text": "Dig ash for sticks. Add ash to three sticks for a barrel or two for a bucket.$(br2)Grow eight plumes in a patch. Pick gold beads by hand. Use six drops on a barrel. Scoop at 3/3 and pour into a sand pit. Expand for rain."
+      "title": "Gather Greywater",
+      "text": "Press wet tufts and pour three full bowls into a barrel.$(br2)Line a pit with planks, stone or terracotta. Cover the floor with one layer of sand and enclose all four sides. Use a wooden bucket to pour the sewage in."
     },
     {
       "type": "patchouli:spotlight",
       "item": "alkimicraft:reed_seeds",
       "title": "Clear the Water",
-      "text": "Plant reeds on the sand under sewage. Leave two blocks free above.$(br2)Once the reeds are three blocks tall, give them time. Use an empty hand on a reed to check the water."
+      "text": "Sow on the sand under sewage. Leave two blocks free above. Wait for three tall stems to filter the water. Sneak with empty hands to check it.$(br2)Carry the clean water to a cistern. Use a bottle there for smaller amounts."
     },
     {
       "type": "patchouli:spotlight",
@@ -24,8 +24,20 @@
     {
       "type": "patchouli:spotlight",
       "item": "alkimicraft:dewdrop",
-      "title": "A Second Pool",
-      "text": "Dig another pit with a sand floor, four solid sides and open sky.$(br2)You can fill this one without rain. Use four drops of dew on the sand to make a fresh pool."
+      "title": "Where Water Goes",
+      "text": "Four drops add a bucket to a cistern. Or pour them on the floor of an open, walled pit.$(br2)Water sinks deep into sand. Dirt holds it longer. Wet fine ash seals, leaving a shallow pool."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:water_cistern",
+      "title": "Store and Release",
+      "text": "A cistern holds four buckets of fresh water. The gauge rises three marks per bucket or one per bottle.$(br2)Lay a channel beside it. Open the gate with an empty hand and watch the channel fill. Click again to close."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:terracotta_channel",
+      "title": "Down the Slope",
+      "text": "Run channels level or down one block at a time. One level feeds four wooden, six stone or eight clay sections. Mix freely.$(br2)Each cistern reaches up to 16 sections. Water lasts about two minutes and irrigates soil within two blocks."
     }
   ]
 }

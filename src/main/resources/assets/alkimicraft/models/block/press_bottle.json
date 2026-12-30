@@ -1,12 +1,8 @@
 {
-  "parent":"minecraft:block/block",
-  "textures":{"wood": "minecraft:block/spruce_planks", "frame": "minecraft:block/stripped_spruce_log", "edge": "minecraft:block/dark_oak_planks", "light": "minecraft:block/oak_planks", "pin": "minecraft:block/stripped_dark_oak_log", "silver": "minecraft:block/light_blue_terracotta", "wet": "minecraft:block/cyan_terracotta", "dry": "minecraft:block/white_wool", "glass": "minecraft:block/light_blue_concrete_powder", "water": "minecraft:block/prismarine", "particle": "#wood"},
-  "elements":[
-    {"to": [11, 2, 11], "faces": {"north": {"texture": "#glass"}, "south": {"texture": "#glass"}, "west": {"texture": "#glass"}, "east": {"texture": "#glass"}, "up": {"texture": "#glass"}, "down": {"texture": "#glass"}}, "from": [5, 1, 5]},
-    {"to": [10, 6, 10], "faces": {"north": {"texture": "#glass"}, "south": {"texture": "#glass"}, "west": {"texture": "#glass"}, "east": {"texture": "#glass"}, "up": {"texture": "#glass"}, "down": {"texture": "#glass"}}, "from": [6, 5, 6]},
-    {"to": [6, 5, 6], "faces": {"north": {"texture": "#glass"}, "south": {"texture": "#glass"}, "west": {"texture": "#glass"}, "east": {"texture": "#glass"}, "up": {"texture": "#glass"}, "down": {"texture": "#glass"}}, "from": [5, 2, 5]},
-    {"to": [6, 5, 11], "faces": {"north": {"texture": "#glass"}, "south": {"texture": "#glass"}, "west": {"texture": "#glass"}, "east": {"texture": "#glass"}, "up": {"texture": "#glass"}, "down": {"texture": "#glass"}}, "from": [5, 2, 10]},
-    {"to": [11, 5, 6], "faces": {"north": {"texture": "#glass"}, "south": {"texture": "#glass"}, "west": {"texture": "#glass"}, "east": {"texture": "#glass"}, "up": {"texture": "#glass"}, "down": {"texture": "#glass"}}, "from": [10, 2, 5]},
-    {"to": [11, 5, 11], "faces": {"north": {"texture": "#glass"}, "south": {"texture": "#glass"}, "west": {"texture": "#glass"}, "east": {"texture": "#glass"}, "up": {"texture": "#glass"}, "down": {"texture": "#glass"}}, "from": [10, 2, 10]}
+  "parent": "minecraft:block/block",
+  "textures": {"glass":"alkimicraft:block/press_glass"},
+  "elements": [
+    {"from":[5,1,5],"to":[11,5,11],"faces":{"north":{"texture":"#glass"},"south":{"texture":"#glass"},"west":{"texture":"#glass"},"east":{"texture":"#glass"},"up":{"texture":"#glass","uv":[5,0,11,6]}}},
+    {"from":[6,5,6],"to":[10,6,10],"faces":{"north":{"texture":"#glass"},"south":{"texture":"#glass"},"west":{"texture":"#glass"},"east":{"texture":"#glass"}}}
   ]
 }

@@ -5,6 +5,7 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtHelper;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
@@ -14,6 +15,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.GameMode;
 import net.thenotfish.alkimicraft.blocks.AshBlock;
+import net.thenotfish.alkimicraft.blocks.Burial;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.weather.AshWind;
 
@@ -33,7 +35,7 @@ public final class CrownTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void treeKeepsTheAshAroundItsFirstRoot(TestContext c) {
+    public void treeKeepsItsAshAndReadsLegacyVeins(TestContext c) {
         var w = c.getWorld();
         var site = c.getAbsolutePos(new BlockPos(2, 4, 2));
         var soil = site.down();
@@ -44,23 +46,32 @@ public final class CrownTests implements FabricGameTest {
         w.setBlockState(site, TREE.getDefaultState());
         WonderGrowth.grow(w, site, false, 0);
         var first = reload(w.getBlockState(soil));
-        c.assertTrue(first.isOf(ROOT) && first.get(InvertedRootBlock.IN_ASH) && first.isFullCube(w, soil)
+        c.assertTrue(first.isOf(ROOT) && Burial.of(first) == Burial.ASH && first.isFullCube(w, soil)
                 && loose(w.getBlockState(vein)), "First growth lost the ash collar or skipped a step");
         WonderGrowth.grow(w, site, false, 1);
-        var second = w.getBlockState(vein);
-        c.assertTrue(second.isOf(ROOT) && !second.get(InvertedRootBlock.IN_ASH) && !second.isFullCube(w, vein),
-                "The free strand below the collar must leave space around it");
-        c.assertTrue(first.getOpacity(w, soil) == w.getMaxLightLevel() && second.getOpacity(w, vein) == 0,
-                "Only the first root should block skylight");
+        var second = reload(w.getBlockState(vein));
+        c.assertTrue(second.isOf(ROOT) && Burial.of(second) == Burial.ASH && second.isFullCube(w, vein),
+                "Root growth hollowed out the ash below the collar");
+        c.assertTrue(first.getOpacity(w, soil) == w.getMaxLightLevel() && second.getOpacity(w, vein) == w.getMaxLightLevel(),
+                "Buried roots leaked skylight");
         w.removeBlock(site, false);
         c.assertTrue(w.getBlockState(soil).isFullCube(w, soil), "Harvesting the crown stripped the soil");
 
-        // Legacy saves stored only the axis. They must not fill all underground veins with ash.
+        // Construct both historical formats without retaining any new properties.
         var tag = NbtHelper.fromBlockState(first);
-        tag.getCompound("Properties").remove("in_ash");
-        var old = NbtHelper.toBlockState(Registries.BLOCK.getReadOnlyWrapper(), tag);
+        var props = new NbtCompound();
+        props.putString("axis", "y");
+        tag.put("Properties", props);
+        var registry = Registries.BLOCK.getReadOnlyWrapper();
+        for (boolean ash : new boolean[]{true, false}) {
+            props.putString("in_ash", Boolean.toString(ash));
+            var decoded = NbtHelper.toBlockState(registry, tag);
+            c.assertTrue(Burial.of(decoded) == (ash ? Burial.ASH : Burial.NONE), "Lost legacy in_ash=" + ash);
+        }
+        props.remove("in_ash");
+        var old = NbtHelper.toBlockState(registry, tag);
         w.setBlockState(soil, old);
-        c.assertTrue(!old.get(InvertedRootBlock.IN_ASH) && !old.isFullCube(w, soil), "Legacy strand filled in");
+        c.assertTrue(Burial.of(old) == Burial.NONE && !old.isFullCube(w, soil), "Legacy strand filled in");
         w.setBlockState(site, TREE.getDefaultState());
         c.assertTrue(old.isFullCube(w, soil), "Missing ash under a legacy crown");
         c.complete();
@@ -166,7 +177,7 @@ public final class CrownTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void windTransfersOnlyLooseAshWithoutDuplication(TestContext c) {
+    public void windTransfersOnlySurfaceAshWithoutDuplication(TestContext c) {
         var w = c.getWorld();
         var p = new BlockPos(488, 96, 392);
         var east = new AshWind.Weather(0, 1, 1);
@@ -191,6 +202,23 @@ public final class CrownTests implements FabricGameTest {
         drift(w, p, east, Random.create(79));
         c.assertTrue(w.isAir(from) && w.getBlockState(to).equals(ash) && w.getBlockState(to.down()).equals(ash),
                 "Wind should relocate exactly one block onto the bank");
+        // A loose layer above a vein can drift. The exposed vein and its own cover stay put.
+        for (var block : new Block[]{ROOT, CHANNEL}) {
+            for (var state : block.getStateManager().getStates()) {
+                w.setBlockState(from.down(), state, FLAGS);
+                if (Burial.of(state) == Burial.ASH) {
+                    w.setBlockState(to, Blocks.AIR.getDefaultState(), FLAGS);
+                    w.setBlockState(from, ash, FLAGS);
+                    drift(w, p, east, Random.create(79));
+                    c.assertTrue(w.isAir(from) && w.getBlockState(to) == ash && w.getBlockState(from.down()) == state,
+                            "Wind must move only the loose ash above " + state);
+                }
+                w.setBlockState(to, Blocks.AIR.getDefaultState(), FLAGS);
+                drift(w, p, east, Random.create(79));
+                c.assertTrue(w.getBlockState(from.down()) == state && w.isAir(to) && w.getBlockState(to.down()) == ash,
+                        "Wind eroded a vein or duplicated its cover " + state);
+            }
+        }
         c.complete();
     }
 

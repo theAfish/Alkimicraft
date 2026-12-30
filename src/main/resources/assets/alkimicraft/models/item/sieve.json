@@ -1,0 +1,22 @@
+{
+  "parent": "alkimicraft:block/sieve",
+  "display": {
+    "gui": {
+      "rotation": [
+        42,
+        215,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.76,
+        0.76,
+        0.76
+      ]
+    }
+  }
+}

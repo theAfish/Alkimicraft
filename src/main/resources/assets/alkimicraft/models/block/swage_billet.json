@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#iron","iron":"alkimicraft:block/swage_iron"},
+  "elements": [
+    {"from":[4.5,13,6],"to":[11.5,15,10],"faces":{"west":{"texture":"#iron","uv":[4,2,8,4]},"east":{"texture":"#iron","uv":[4,2,8,4]},"down":{"texture":"#iron","uv":[4,2,11,6]},"up":{"texture":"#iron","uv":[4,0,11,4]},"north":{"texture":"#iron","uv":[4,2,11,4]},"south":{"texture":"#iron","uv":[4,2,11,4]}}},
+    {"from":[5,15,6.5],"to":[11,15.5,9.5],"faces":{"west":{"texture":"#iron","uv":[4,1,7,1.5]},"east":{"texture":"#iron","uv":[4,1,7,1.5]},"up":{"texture":"#iron","uv":[4,0,10,3]},"north":{"texture":"#iron","uv":[4,1,10,1.5]},"south":{"texture":"#iron","uv":[4,1,10,1.5]}}}
+  ]
+}

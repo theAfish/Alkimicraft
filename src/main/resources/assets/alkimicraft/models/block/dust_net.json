@@ -1,27 +1,26 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "wood": "alkimicraft:block/stripped_desert_poplar_log",
-    "end": "alkimicraft:block/stripped_desert_poplar_log_top",
+    "wood": "alkimicraft:block/branchwood",
     "ties": "alkimicraft:block/dust_net_0",
     "mesh": "alkimicraft:block/dust_net_0",
     "particle": "#wood"
   },
   "elements": [
     {
-      "from": [0.25, 0, 7], "to": [2, 16, 9],
+      "from": [0.125, 0, 7.125], "to": [1.875, 16, 8.875],
       "faces": {
-        "up": { "texture": "#end" }, "down": { "texture": "#end" },
-        "north": { "texture": "#wood" }, "south": { "texture": "#wood" },
-        "west": { "texture": "#wood" }, "east": { "texture": "#wood" }
+        "up": { "texture": "#wood", "uv": [8, 0, 9.75, 1.75] }, "down": { "texture": "#wood", "uv": [8, 0, 9.75, 1.75] },
+        "north": { "texture": "#wood", "uv": [4, 0, 5.75, 16] }, "south": { "texture": "#wood", "uv": [4, 0, 5.75, 16] },
+        "west": { "texture": "#wood", "uv": [5, 0, 6.75, 16] }, "east": { "texture": "#wood", "uv": [5, 0, 6.75, 16] }
       }
     },
     {
-      "from": [14, 0, 7], "to": [15.75, 16, 9],
+      "from": [14.125, 0, 7.125], "to": [15.875, 16, 8.875],
       "faces": {
-        "up": { "texture": "#end" }, "down": { "texture": "#end" },
-        "north": { "texture": "#wood" }, "south": { "texture": "#wood" },
-        "west": { "texture": "#wood" }, "east": { "texture": "#wood" }
+        "up": { "texture": "#wood", "uv": [8, 0, 9.75, 1.75] }, "down": { "texture": "#wood", "uv": [8, 0, 9.75, 1.75] },
+        "north": { "texture": "#wood", "uv": [5.75, 0, 4, 16] }, "south": { "texture": "#wood", "uv": [5.75, 0, 4, 16] },
+        "west": { "texture": "#wood", "uv": [5, 0, 6.75, 16] }, "east": { "texture": "#wood", "uv": [5, 0, 6.75, 16] }
       }
     },
     {
@@ -32,7 +31,7 @@
       }
     },
     {
-      "from": [0, 1, 6.75], "to": [2.25, 15, 9.25],
+      "from": [0, 1, 7], "to": [2, 15, 9],
       "faces": {
         "north": { "texture": "#ties", "uv": [0, 1, 2, 15] },
         "south": { "texture": "#ties", "uv": [0, 1, 2, 15] },
@@ -41,7 +40,7 @@
       }
     },
     {
-      "from": [13.75, 1, 6.75], "to": [16, 15, 9.25],
+      "from": [14, 1, 7], "to": [16, 15, 9],
       "faces": {
         "north": { "texture": "#ties", "uv": [14, 1, 16, 15] },
         "south": { "texture": "#ties", "uv": [14, 1, 16, 15] },

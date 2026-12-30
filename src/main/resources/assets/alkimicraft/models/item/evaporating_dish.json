@@ -1,0 +1,22 @@
+{
+  "parent": "alkimicraft:block/evaporating_dish",
+  "display": {
+    "gui": {
+      "rotation": [
+        36,
+        213,
+        0
+      ],
+      "translation": [
+        0,
+        3.5,
+        0
+      ],
+      "scale": [
+        0.91,
+        0.91,
+        0.91
+      ]
+    }
+  }
+}

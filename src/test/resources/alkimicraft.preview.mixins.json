@@ -2,6 +2,6 @@
   "required": true,
   "package": "net.thenotfish.alkimicraft.preview",
   "compatibilityLevel": "JAVA_21",
-  "client": ["PreviewWindowMixin", "BookAccess", "ResultsAccess"],
+  "client": ["PreviewWindowMixin", "BookAccess", "ResultsAccess", "HudAccess"],
   "injectors": {"defaultRequire": 1}
 }

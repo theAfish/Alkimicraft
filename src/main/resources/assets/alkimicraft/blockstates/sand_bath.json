@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "alkimicraft:block/sand_bath"
+    },
+    "lit=true": {
+      "model": "alkimicraft:block/sand_bath_lit"
+    }
+  }
+}

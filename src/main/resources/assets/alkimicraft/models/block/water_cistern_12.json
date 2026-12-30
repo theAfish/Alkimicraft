@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#water","water":"minecraft:block/water_still","fit":"alkimicraft:block/cistern_fittings"},
+  "elements": [
+    {"from":[3,14,3],"to":[13,14,13],"faces":{"up":{"texture":"#water","uv":[3,3,13,13],"tintindex":0}},"shade":false},
+    {"from":[14,2,0.95],"to":[15,14,0.95],"faces":{"north":{"texture":"#fit","uv":[15,3,16,15]}}},
+    {"from":[1,2,15.05],"to":[2,14,15.05],"faces":{"south":{"texture":"#fit","uv":[15,3,16,15]}}},
+    {"from":[0.95,2,1],"to":[0.95,14,2],"faces":{"west":{"texture":"#fit","uv":[15,3,16,15]}}},
+    {"from":[15.05,2,14],"to":[15.05,14,15],"faces":{"east":{"texture":"#fit","uv":[15,3,16,15]}}}
+  ]
+}

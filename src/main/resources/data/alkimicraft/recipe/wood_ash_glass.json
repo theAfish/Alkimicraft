@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:sand"
+    },
+    {
+      "item": "alkimicraft:plant_ash"
+    },
+    {
+      "item": "alkimicraft:plant_ash"
+    },
+    [
+      { "item": "minecraft:sand" },
+      { "item": "alkimicraft:calcareous_sandstone" }
+    ]
+  ],
+  "result": {
+    "id": "alkimicraft:glass_batch",
+    "count": 2
+  }
+}

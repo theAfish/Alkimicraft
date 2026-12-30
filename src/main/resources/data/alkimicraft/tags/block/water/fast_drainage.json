@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:sand",
+    "minecraft:gravel",
+    "alkimicraft:saline_sand",
+    "alkimicraft:porous_stone"
+  ]
+}

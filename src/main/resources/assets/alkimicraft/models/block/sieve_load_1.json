@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#wood","wood":"alkimicraft:block/branchwood","ash":"alkimicraft:block/sieve_ash"},
+  "elements": [
+    {"from":[6,5.55,6],"to":[10,6.05,10],"faces":{"west":{"texture":"#ash","uv":[2,1,6,1.5]},"east":{"texture":"#ash","uv":[2,1,6,1.5]},"down":{"texture":"#ash","uv":[2,1,6,5]},"up":{"texture":"#ash","uv":[2,1,6,5]},"north":{"texture":"#ash","uv":[2,1,6,1.5]},"south":{"texture":"#ash","uv":[2,1,6,1.5]}}},
+    {"from":[7,6.05,7],"to":[9,6.3,9],"faces":{"west":{"texture":"#ash","uv":[4,4,6,4.25]},"east":{"texture":"#ash","uv":[4,4,6,4.25]},"down":{"texture":"#ash","uv":[4,4,6,6]},"up":{"texture":"#ash","uv":[4,4,6,6]},"north":{"texture":"#ash","uv":[4,4,6,4.25]},"south":{"texture":"#ash","uv":[4,4,6,4.25]}}}
+  ]
+}

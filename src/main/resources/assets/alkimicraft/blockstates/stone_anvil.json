@@ -1,0 +1,97 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stone_anvil"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "alkimicraft:block/swage_billet"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "alkimicraft:block/swage_strip"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": "3"
+      },
+      "apply": {
+        "model": "alkimicraft:block/swage_fold"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "stage": "4"
+      },
+      "apply": {
+        "model": "alkimicraft:block/swage_pipe"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stone_anvil",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": "1"
+      },
+      "apply": {
+        "model": "alkimicraft:block/swage_billet",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": "2"
+      },
+      "apply": {
+        "model": "alkimicraft:block/swage_strip",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": "3"
+      },
+      "apply": {
+        "model": "alkimicraft:block/swage_fold",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "stage": "4"
+      },
+      "apply": {
+        "model": "alkimicraft:block/swage_pipe",
+        "y": 90
+      }
+    }
+  ]
+}

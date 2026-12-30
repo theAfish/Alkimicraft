@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "category": "misc",
+  "pattern": [
+    "BS",
+    "PP"
+  ],
+  "key": {
+    "B": {
+      "item": "alkimicraft:branch_beam"
+    },
+    "S": {
+      "item": "minecraft:string"
+    },
+    "P": {
+      "item": "alkimicraft:branch_post"
+    }
+  },
+  "result": {
+    "id": "alkimicraft:winnower"
+  }
+}

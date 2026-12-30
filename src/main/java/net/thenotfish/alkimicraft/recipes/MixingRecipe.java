@@ -16,7 +16,7 @@ import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.world.World;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 
-public record MixingRecipe(List<Ingredient> ingredients, int level, ItemStack result)
+public record MixingRecipe(List<Ingredient> ingredients, int level, int duration, ItemStack result)
         implements Recipe<CraftingRecipeInput> {
     @Override
     public DefaultedList<Ingredient> getIngredients() {
@@ -75,6 +75,7 @@ public record MixingRecipe(List<Ingredient> ingredients, int level, ItemStack re
         private static final MapCodec<MixingRecipe> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
                 Ingredient.DISALLOW_EMPTY_CODEC.listOf(1, 4).fieldOf("ingredients").forGetter(MixingRecipe::ingredients),
                 Codec.intRange(1, 3).fieldOf("level").forGetter(MixingRecipe::level),
+                Codec.intRange(1, 32767).optionalFieldOf("duration", 40).forGetter(MixingRecipe::duration),
                 ItemStack.VALIDATED_CODEC.fieldOf("result").forGetter(MixingRecipe::result)
         ).apply(instance, MixingRecipe::new));
         private static final PacketCodec<RegistryByteBuf, MixingRecipe> PACKET_CODEC =

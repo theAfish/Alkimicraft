@@ -2,6 +2,7 @@ package net.thenotfish.alkimicraft.utils;
 
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.minecraft.block.Block;
 import net.minecraft.client.color.world.BiomeColors;
 import net.minecraft.client.render.RenderLayer;
 import net.thenotfish.alkimicraft.init.BlockInit;
@@ -10,13 +11,15 @@ import net.thenotfish.alkimicraft.blocks.PlantVitality;
 public class BlockRenders {
 
     public static void defineRenders() {
-        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), BlockInit.DUST_NET, BlockInit.HARVEST_FRAME);
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), BlockInit.DUST_NET, BlockInit.HARVEST_FRAME,
+                BlockInit.PRESS, BlockInit.DRYING_RACK, BlockInit.SIEVE, BlockInit.WINNOWER);
         ColorProviderRegistry.BLOCK.register((state, view, pos, index) -> PlantVitality.tint(state),
                 PlantVitality.blocks());
         BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getCutout(), BlockInit.EMBERBUD, BlockInit.CINDERMOSS,
                 BlockInit.ASH_FUNGUS, BlockInit.CINDER_SPROUT, BlockInit.PLUMEGRASS, BlockInit.OCHRE_ROSETTE, BlockInit.FROSTBELL);
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.ROCK_LICHEN, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.SAND_CRUST, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.LOAMY_SAND, RenderLayer.getCutoutMipped());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.GLASSWORT, RenderLayer.getCutout());
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.RESURRECTION_GRASS, RenderLayer.getCutout());
 
@@ -51,8 +54,12 @@ public class BlockRenders {
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.FERTILE_BEANS, RenderLayer.getCutoutMipped());
 
-        BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.WOODEN_BARREL_WATER, RenderLayer.getTranslucent());
-        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) -> BiomeColors.getWaterColor(view, pos), BlockInit.WOODEN_BARREL_WATER);
+        Block[] waterContainers = {BlockInit.WOODEN_BARREL_WATER, BlockInit.WATER_CISTERN,
+                BlockInit.IRRIGATION_CHANNEL, BlockInit.STONE_CHANNEL, BlockInit.TERRACOTTA_CHANNEL};
+        BlockRenderLayerMap.INSTANCE.putBlocks(RenderLayer.getTranslucent(), waterContainers);
+        // Only water faces are tinted. The field book can render without a world or biome.
+        ColorProviderRegistry.BLOCK.register((state, view, pos, tintIndex) ->
+                view == null || pos == null ? 0x3f76e4 : BiomeColors.getWaterColor(view, pos), waterContainers);
 
         BlockRenderLayerMap.INSTANCE.putBlock(BlockInit.MICROSCOPE, RenderLayer.getCutoutMipped());
 

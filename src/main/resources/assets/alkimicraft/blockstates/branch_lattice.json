@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "alkimicraft:block/branch_lattice"
+    },
+    "axis=z": {
+      "model": "alkimicraft:block/branch_lattice",
+      "y": 90
+    }
+  }
+}

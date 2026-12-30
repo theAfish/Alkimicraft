@@ -48,7 +48,7 @@ public final class GrindingTable extends BlockWithEntity {
     @Override protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                                        PlayerEntity player, Hand hand, BlockHitResult hit) {
         if (!player.canModifyBlocks() || !world.canPlayerModifyAt(player, pos)) return ItemActionResult.FAIL;
-        if (Grinding.match(stack) == null && (!stack.isEmpty() || !player.getOffHandStack().isEmpty()))
+        if (Grinding.forTable(stack) == null && (!stack.isEmpty() || !player.getOffHandStack().isEmpty()))
             return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (world instanceof ServerWorld server && world.getBlockEntity(pos) instanceof GrindingTableEntity table) {
             // The projecting tray's top is level with the tabletop. Clicking it should still collect.

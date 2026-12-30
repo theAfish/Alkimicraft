@@ -1,11 +1,12 @@
 {
   "parent": "block/block",
+  "ambientocclusion": false,
   "textures": {
-    "particle": "minecraft:block/barrel_top",
-    "top": "minecraft:block/barrel_top",
-    "bottom": "minecraft:block/barrel_bottom",
-    "side": "minecraft:block/barrel_side",
-    "inside": "minecraft:block/barrel_side"
+    "particle": "alkimicraft:block/barrel_staves",
+    "top": "alkimicraft:block/barrel_rim",
+    "bottom": "alkimicraft:block/barrel_rim",
+    "side": "alkimicraft:block/barrel_staves",
+    "inside": "alkimicraft:block/barrel_inner"
   },
   "elements": [
     {   "from": [ 0, 0, 0 ],
@@ -22,7 +23,7 @@
         "north": { "texture": "#side", "cullface": "north" },
         "south": { "texture": "#side", "cullface": "south" },
         "west":  { "texture": "#side", "cullface": "west" },
-        "east":  { "texture": "#side", "cullface": "up" }
+        "east":  { "texture": "#inside", "cullface": "up" }
       }
     },
     {   "from": [ 14, 0, 0 ],
@@ -31,7 +32,7 @@
         "up":    { "texture": "#top", "cullface": "up" },
         "north": { "texture": "#side", "cullface": "north" },
         "south": { "texture": "#side", "cullface": "south" },
-        "west":  { "texture": "#side", "cullface": "up" },
+        "west":  { "texture": "#inside", "cullface": "up" },
         "east":  { "texture": "#side", "cullface": "east" }
       }
     },
@@ -40,14 +41,14 @@
       "faces": {
         "up":    { "texture": "#top", "cullface": "up" },
         "north": { "texture": "#side", "cullface": "north" },
-        "south": { "texture": "#side", "cullface": "up" }
+        "south": { "texture": "#inside", "cullface": "up" }
       }
     },
     {   "from": [ 2, 0, 14 ],
       "to": [ 14, 16, 16 ],
       "faces": {
         "up":    { "texture": "#top", "cullface": "up" },
-        "north": { "texture": "#side", "cullface": "up" },
+        "north": { "texture": "#inside", "cullface": "up" },
         "south": { "texture": "#side", "cullface": "south" }
       }
     }

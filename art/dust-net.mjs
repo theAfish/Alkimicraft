@@ -1,6 +1,7 @@
 // The centre 12 columns repeat vertically so stacked panels share a weave.
 // The strips on the left and right wrap around the stakes as lashings.
 import { encode } from './pixels.mjs'
+import { cord } from './workshop-palette.mjs'
 
 const rope = [
   '..2...2...3.....',
@@ -20,7 +21,7 @@ const rope = [
   '10..1...2...1.01',
   '...1.2.3.2.1.2..'
 ]
-const palette = '715240 997450 c69b62 f1dcab 393337 534a49 706260 9a8a78'
+const palette = cord + ' 302e33 454247 5a5658 746f6c'
 for (let stage = 0; stage <= 4; stage++) {
   const grid = rope.map((row, y) => [...row].map((pixel, x) => {
     if (!stage || x < 2 || x > 13) return pixel

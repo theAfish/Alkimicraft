@@ -1,0 +1,40 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "axis": "x"
+      },
+      "apply": {
+        "model": "alkimicraft:block/branch_deck"
+      }
+    },
+    {
+      "when": {
+        "axis": "x",
+        "down": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/branch_foot"
+      }
+    },
+    {
+      "when": {
+        "axis": "z"
+      },
+      "apply": {
+        "model": "alkimicraft:block/branch_deck",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "axis": "z",
+        "down": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/branch_foot",
+        "y": 90
+      }
+    }
+  ]
+}

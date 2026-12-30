@@ -1,0 +1,663 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack"
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "1"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "1"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "1"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "1"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "2"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "2"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "2"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "2"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "3"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "3"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "3"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "3"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "4|5|6|7|8|9|10|11|12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "4|5|6|7|8|9|10|11|12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "4|5|6|7|8|9|10|11|12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "4|5|6|7|8|9|10|11|12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "7"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "7"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "7"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "7"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "8|9|10|11|12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "8|9|10|11|12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "8|9|10|11|12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "8|9|10|11|12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "9"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_9"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "9"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "9"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "9"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "10"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_10"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "10"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_10",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "10"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_10",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "10"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_10",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "11"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_11"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "11"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_11",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "11"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_11",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "11"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_11",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_12"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_12",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_12",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "12|13|14|15|16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_12",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "13"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_13"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "13"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_13",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "13"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_13",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "13"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_13",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "14"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_14"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "14"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_14",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "14"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_14",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "14"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_14",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "15"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_15"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "15"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_15",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "15"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_15",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "15"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_15",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "sticks": "16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_16"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "sticks": "16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_16",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "sticks": "16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_16",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "sticks": "16"
+      },
+      "apply": {
+        "model": "alkimicraft:block/stick_rack_16",
+        "y": 270
+      }
+    }
+  ]
+}

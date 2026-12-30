@@ -21,6 +21,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.ChunkStatus;
 import net.thenotfish.alkimicraft.blocks.BrushBarrier;
+import net.thenotfish.alkimicraft.blocks.BranchSpan;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 import net.thenotfish.alkimicraft.wonders.WindFold;
@@ -153,7 +154,8 @@ public final class AshStorm {
                 if (shape.isEmpty()) continue;
                 double low = y + shape.getMin(Direction.Axis.Y) - feet.y;
                 double high = y + shape.getMax(Direction.Axis.Y) - feet.y;
-                float through = 1 - falloff * (state.isOf(BlockInit.STONE_PILE) ? .84f :
+                float through = 1 - falloff * (state.getBlock() instanceof BranchSpan span && span.screen()
+                        ? span.shelter(state, dx, dz) : state.isOf(BlockInit.STONE_PILE) ? .84f :
                         state.isFullCube(world, p) ? .96f : .66f);
                 if (low <= .08 * h && high >= .08 * h) ankle = Math.min(ankle, through);
                 if (low <= .50 * h && high >= .50 * h) waist = Math.min(waist, through);
@@ -211,7 +213,7 @@ public final class AshStorm {
 
     private static boolean light(ItemEntity item) {
         var stack = item.getStack();
-        return stack.isOf(ItemInit.PLANT_ASH) || stack.isOf(Items.FEATHER)
+        return stack.isOf(ItemInit.ASH) || stack.isOf(ItemInit.PLANT_ASH) || stack.isOf(Items.FEATHER)
                 || stack.isOf(Items.STICK) || stack.isOf(Items.STRING);
     }
 

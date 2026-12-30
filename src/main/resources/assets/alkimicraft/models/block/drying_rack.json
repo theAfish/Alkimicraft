@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"b":"alkimicraft:block/branchwood","particle":"#b"},
+  "elements": [
+    {"from":[0,0,3],"to":[2,2,13],"faces":{"west":{"texture":"#b","uv":[4,0,6,10],"rotation":90},"east":{"texture":"#b","uv":[4,0,6,10],"rotation":90},"down":{"texture":"#b","uv":[4,0,6,10]},"up":{"texture":"#b","uv":[4,0,6,10]},"north":{"texture":"#b","uv":[8,0,10,2]},"south":{"texture":"#b","uv":[8,0,10,2]}}},
+    {"from":[0,2,7],"to":[2,12,9],"faces":{"west":{"texture":"#b","uv":[0,0,2,10]},"east":{"texture":"#b","uv":[0,0,2,10]},"north":{"texture":"#b","uv":[0,0,2,10]},"south":{"texture":"#b","uv":[0,0,2,10]}}},
+    {"from":[14,0,3],"to":[16,2,13],"faces":{"west":{"texture":"#b","uv":[4,0,6,10],"rotation":90},"east":{"texture":"#b","uv":[4,0,6,10],"rotation":90},"down":{"texture":"#b","uv":[4,0,6,10]},"up":{"texture":"#b","uv":[4,0,6,10]},"north":{"texture":"#b","uv":[8,0,10,2]},"south":{"texture":"#b","uv":[8,0,10,2]}}},
+    {"from":[14,2,7],"to":[16,12,9],"faces":{"west":{"texture":"#b","uv":[0,0,2,10]},"east":{"texture":"#b","uv":[0,0,2,10]},"north":{"texture":"#b","uv":[0,0,2,10]},"south":{"texture":"#b","uv":[0,0,2,10]}}},
+    {"from":[0,12,7],"to":[16,14,9],"faces":{"west":{"texture":"#b","uv":[8,0,10,2]},"east":{"texture":"#b","uv":[8,0,10,2]},"down":{"texture":"#b","uv":[0,0,2,16],"rotation":90},"up":{"texture":"#b","uv":[0,0,2,16],"rotation":90},"north":{"texture":"#b","uv":[0,0,2,16],"rotation":90},"south":{"texture":"#b","uv":[0,0,2,16],"rotation":90}}}
+  ]
+}

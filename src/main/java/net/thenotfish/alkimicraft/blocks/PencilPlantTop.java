@@ -57,7 +57,7 @@ public class PencilPlantTop extends Block {
                 boolean bl2 = false;
                 BlockState blockState = world.getBlockState(pos.down());
                 int j;
-                if (blockState.isOf(BlockInit.LOAMY_SAND)) {
+                if (LoamySandBlock.isSoil(blockState)) {
                     bl = true;
                 } else if (blockState.isOf(this.plantBlock)) {
                     j = 1;
@@ -65,7 +65,7 @@ public class PencilPlantTop extends Block {
                     for(int k = 0; k < 4; ++k) {
                         BlockState blockState2 = world.getBlockState(pos.down(j + 1));
                         if (!blockState2.isOf(this.plantBlock)) {
-                            if (blockState2.isOf(BlockInit.LOAMY_SAND)) {
+                            if (LoamySandBlock.isSoil(blockState2)) {
                                 bl2 = true;
                             }
                             break;
@@ -143,7 +143,7 @@ public class PencilPlantTop extends Block {
 
     public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
         BlockState blockState = world.getBlockState(pos.down());
-        return blockState.isOf(this.plantBlock) || blockState.isOf(BlockInit.LOAMY_SAND);
+        return blockState.isOf(this.plantBlock) || LoamySandBlock.isSoil(blockState);
     }
 
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {

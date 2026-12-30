@@ -1,0 +1,12 @@
+{
+  "parent":"minecraft:block/block",
+  "textures":{"particle":"#clay","clay":"alkimicraft:block/dish_clay","fill":"alkimicraft:block/dish_ash"},
+  "elements":[
+    {"from":[3,1,4],"to":[13,1.76,12],"faces":{"up":{"texture":"#fill","uv":[3,4,13,12]}}},
+    {"from":[4,1,3],"to":[12,1.76,4],"faces":{"up":{"texture":"#fill","uv":[4,3,12,4]}}},
+    {"from":[4,1,12],"to":[12,1.76,13],"faces":{"up":{"texture":"#fill","uv":[4,12,12,13]}}},
+    {"from":[4.5,1.76,5],"to":[11.6,2.22,10.5],"faces":{"west":{"texture":"#fill","uv":[4,4,9.5,4.46]},"east":{"texture":"#fill","uv":[4,4,9.5,4.46]},"down":{"texture":"#fill","uv":[4,4,11.1,9.5]},"up":{"texture":"#fill","uv":[4,4,11.1,9.5]},"north":{"texture":"#fill","uv":[4,4,11.1,4.46]},"south":{"texture":"#fill","uv":[4,4,11.1,4.46]}}},
+    {"from":[6,2.22,6.12],"to":[9.8,2.84,9.12],"faces":{"west":{"texture":"#fill","uv":[3,6,6,6.62]},"east":{"texture":"#fill","uv":[3,6,6,6.62]},"up":{"texture":"#fill","uv":[3,6,6.8,9]},"north":{"texture":"#fill","uv":[3,6,6.8,6.62]},"south":{"texture":"#fill","uv":[3,6,6.8,6.62]}}},
+    {"from":[9.7,2.22,8.15],"to":[10.95,2.66,9.5],"faces":{"west":{"texture":"#fill","uv":[8,4,9.35,4.44]},"east":{"texture":"#fill","uv":[8,4,9.35,4.44]},"up":{"texture":"#fill","uv":[8,4,9.25,5.35]},"north":{"texture":"#fill","uv":[8,4,9.25,4.44]},"south":{"texture":"#fill","uv":[8,4,9.25,4.44]}}}
+  ]
+}

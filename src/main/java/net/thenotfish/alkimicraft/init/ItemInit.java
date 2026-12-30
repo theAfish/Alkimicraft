@@ -122,14 +122,20 @@ public class ItemInit {
             new Item(new Item.Settings().food(FoodComponents.DRIED_KELP)));
     public static final Item PEBBLE = register("pebble",
             new AliasedBlockItem(BlockInit.STONE_PILE, new Item.Settings()));
-    public static final Item PLANT_ASH = register("plant_ash",
+    public static final Item ASH = register("ash",
             new AliasedBlockItem(BlockInit.LOOSE_ASH, new Item.Settings()) {
                 @Override public net.minecraft.util.ActionResult useOnBlock(ItemUsageContext ctx) {
                     return ctx.shouldCancelInteraction() ? super.useOnBlock(ctx) : net.minecraft.util.ActionResult.PASS;
                 }
             });
+    public static final Item PLANT_ASH = register("plant_ash", new Item(new Item.Settings()));
+    public static final Item FINE_EARTH = register("fine_earth", new Item(new Item.Settings()));
 
     public static final Item WOODEN_BARREL = blockItem("wooden_barrel", BlockInit.WOODEN_BARREL);
+    public static final Item WATER_CISTERN = hintedBlock("water_cistern", BlockInit.WATER_CISTERN);
+    public static final Item IRRIGATION_CHANNEL = hintedBlock("irrigation_channel", BlockInit.IRRIGATION_CHANNEL);
+    public static final Item STONE_CHANNEL = hintedBlock("stone_channel", BlockInit.STONE_CHANNEL);
+    public static final Item TERRACOTTA_CHANNEL = hintedBlock("terracotta_channel", BlockInit.TERRACOTTA_CHANNEL);
 
     public static final Item THE_DRY_TELEPORTER = register("the_dry_teleporter",
             new TheDryTeleporter(new Item.Settings()));
@@ -180,9 +186,21 @@ public class ItemInit {
     public static final Item WET_PLUME_FIBER = register("wet_plume_fiber", new Item(new Item.Settings()));
     public static final Item PLUME_FIBER = register("plume_fiber", new Item(new Item.Settings()));
     public static final Item BRUSH_BARRIER = blockItem("brush_barrier", BlockInit.BRUSH_BARRIER);
+    public static final Item BRANCH_POST = hintedBlock("branch_post", BlockInit.BRANCH_POST);
+    public static final Item BRANCH_BEAM = hintedBlock("branch_beam", BlockInit.BRANCH_BEAM);
+    public static final Item WATTLE_WALL = hintedBlock("wattle_wall", BlockInit.WATTLE_WALL);
+    public static final Item BRANCH_LATTICE = hintedBlock("branch_lattice", BlockInit.BRANCH_LATTICE);
+    public static final Item BRANCH_DECK = hintedBlock("branch_deck", BlockInit.BRANCH_DECK);
+    public static final Item BRANCH_ROOF = hintedBlock("branch_roof", BlockInit.BRANCH_ROOF);
+    public static final Item BRANCH_LADDER = hintedBlock("branch_ladder", BlockInit.BRANCH_LADDER);
+    public static final Item WIND_VANE = hintedBlock("wind_vane", BlockInit.WIND_VANE);
+    public static final Item STICK_RACK = hintedBlock("stick_rack", BlockInit.STICK_RACK);
+    public static final Item DRYING_RACK = hintedBlock("drying_rack", BlockInit.DRYING_RACK);
     public static final Item STONE_MORTAR = blockItem("stone_mortar", BlockInit.STONE_MORTAR);
     public static final Item GRINDING_TABLE = blockItem("grinding_table", BlockInit.GRINDING_TABLE);
     public static final Item DUST_NET = blockItem("dust_net", BlockInit.DUST_NET);
+    public static final Item SIEVE = blockItem("sieve", BlockInit.SIEVE);
+    public static final Item WINNOWER = blockItem("winnower", BlockInit.WINNOWER);
     public static final Item HARVEST_FRAME = register("harvest_frame", new HarvestFrameItem());
     public static final Item MOSS = register("moss", new Item(new Item.Settings()) {
         @Override public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> lines, TooltipType type) {
@@ -227,6 +245,14 @@ public class ItemInit {
     // Some legacy item paths differ from their block paths. Keep both explicit.
     private static Item blockItem(String path, Block block) {
         return register(path, new BlockItem(block, new Item.Settings()));
+    }
+
+    private static Item hintedBlock(String path, Block block) {
+        return register(path, new BlockItem(block, new Item.Settings()) {
+            @Override public void appendTooltip(ItemStack stack, TooltipContext context, List<Text> lines, TooltipType type) {
+                lines.add(Text.translatable(getTranslationKey() + ".hint").formatted(Formatting.GRAY));
+            }
+        });
     }
 
     private static Item pioneerSeed(String path, Block plant) {

@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle":"#wall","wall":"alkimicraft:block/water_cistern","rim":"alkimicraft:block/barrel_rim","inside":"alkimicraft:block/barrel_inner","fit":"alkimicraft:block/cistern_fittings"},
+  "elements": [
+    {"from":[1,0,1],"to":[15,16,15],"faces":{"west":{"texture":"#wall","uv":[1,0,15,16]},"east":{"texture":"#wall","uv":[1,0,15,16]},"down":{"texture":"#rim","uv":[1,1,15,15]},"north":{"texture":"#wall","uv":[1,0,15,16]},"south":{"texture":"#wall","uv":[1,0,15,16]}}},
+    {"from":[3,2,3],"to":[13,2,13],"faces":{"up":{"texture":"#rim","uv":[3,3,13,13]}}},
+    {"from":[1,16,1],"to":[15,16,3],"faces":{"up":{"texture":"#rim","uv":[1,0,15,2]}}},
+    {"from":[1,16,3],"to":[3,16,13],"faces":{"up":{"texture":"#rim","uv":[0,3,2,13]}}},
+    {"from":[3,2,3],"to":[13,16,3],"faces":{"south":{"texture":"#inside","uv":[3,0,13,14]}}},
+    {"from":[3,2,3],"to":[3,16,13],"faces":{"east":{"texture":"#inside","uv":[3,0,13,14]}}},
+    {"from":[2,0,0],"to":[14,7,1],"faces":{"west":{"texture":"#fit","uv":[0,0,1,7]},"east":{"texture":"#fit","uv":[0,0,1,7]},"down":{"texture":"#fit","uv":[0,8,12,9]},"up":{"texture":"#fit","uv":[0,7,12,8]},"north":{"texture":"#fit","uv":[0,0,12,7]}}},
+    {"from":[0,0,2],"to":[1,7,14],"faces":{"west":{"texture":"#fit","uv":[0,0,12,7]},"down":{"texture":"#fit","uv":[0,8,12,9],"rotation":90},"up":{"texture":"#fit","uv":[0,7,12,8],"rotation":90},"north":{"texture":"#fit","uv":[0,0,1,7]},"south":{"texture":"#fit","uv":[0,0,1,7]}}},
+    {"from":[1,16,13],"to":[15,16,15],"faces":{"up":{"texture":"#rim","uv":[1,14,15,16]}}},
+    {"from":[13,16,3],"to":[15,16,13],"faces":{"up":{"texture":"#rim","uv":[14,3,16,13]}}},
+    {"from":[3,2,13],"to":[13,16,13],"faces":{"north":{"texture":"#inside","uv":[3,0,13,14]}}},
+    {"from":[13,2,3],"to":[13,16,13],"faces":{"west":{"texture":"#inside","uv":[3,0,13,14]}}},
+    {"from":[2,0,15],"to":[14,7,16],"faces":{"west":{"texture":"#fit","uv":[0,0,1,7]},"east":{"texture":"#fit","uv":[0,0,1,7]},"down":{"texture":"#fit","uv":[0,8,12,9]},"up":{"texture":"#fit","uv":[0,7,12,8]},"south":{"texture":"#fit","uv":[0,0,12,7]}}},
+    {"from":[15,0,2],"to":[16,7,14],"faces":{"east":{"texture":"#fit","uv":[0,0,12,7]},"down":{"texture":"#fit","uv":[0,8,12,9],"rotation":90},"up":{"texture":"#fit","uv":[0,7,12,8],"rotation":90},"north":{"texture":"#fit","uv":[0,0,1,7]},"south":{"texture":"#fit","uv":[0,0,1,7]}}}
+  ]
+}

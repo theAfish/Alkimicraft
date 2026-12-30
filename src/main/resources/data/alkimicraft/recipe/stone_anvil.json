@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "show_notification": false,
+  "category": "misc",
+  "pattern": ["CC", "PP"],
+  "key": {
+    "C": { "item": "minecraft:cobblestone" },
+    "P": { "tag": "minecraft:planks" }
+  },
+  "result": { "id": "alkimicraft:stone_anvil" }
+}

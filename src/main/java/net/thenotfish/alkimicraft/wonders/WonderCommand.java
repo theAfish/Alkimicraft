@@ -10,6 +10,7 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.Heightmap;
 import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.blocks.Burial;
 import net.thenotfish.alkimicraft.init.BlockInit;
 
 import java.util.Set;
@@ -88,11 +89,13 @@ public final class WonderCommand {
         for (int i = 0; i < count; i++) WonderGrowth.grow(w, p, organ, i);
         w.setBlockState(p, PioneerCrown.at(plant.getDefaultState(), count), FLAGS);
         if (!section) return;
-        // Expose the structure by stripping only the loose material just created on this platform.
+        // Peel only the fresh platform, leaving the solid collar below the crown.
         for (var q : BlockPos.iterate(p.add(-RADIUS, -depth, -RADIUS), p.add(RADIUS, -1, RADIUS))) {
             int x = q.getX() - p.getX(), z = q.getZ() - p.getZ();
-            if (z < 13 + Math.floorMod(x, 4) && loose(w.getBlockState(q)))
-                w.setBlockState(q, Blocks.AIR.getDefaultState(), FLAGS);
+            if (z >= 13 + Math.floorMod(x, 4) || q.equals(p.down())) continue;
+            var state = w.getBlockState(q);
+            if (loose(state)) w.setBlockState(q, Blocks.AIR.getDefaultState(), FLAGS);
+            else if (Burial.of(state) == Burial.ASH) w.setBlockState(q, Burial.uncover(state), FLAGS);
         }
     }
 }

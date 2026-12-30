@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "root": "alkimicraft:block/branchwood", "particle": "#root" },
+  "elements": [
+    {
+      "from": [6, 6, 0], "to": [10, 10, 3],
+      "faces": {
+        "up": { "texture": "#root", "uv": [0, 8, 4, 11] },
+        "down": { "texture": "#root", "uv": [0, 11, 4, 14] },
+        "west": { "texture": "#root", "uv": [0, 10, 4, 13], "rotation": 90 },
+        "east": { "texture": "#root", "uv": [0, 9, 4, 12], "rotation": 270 },
+        "south": { "texture": "#root", "uv": [0, 8, 4, 12] }
+      }
+    },
+    {
+      "from": [5, 6, 3], "to": [9, 10, 6],
+      "faces": {
+        "north": { "texture": "#root", "uv": [0, 9, 4, 13] },
+        "east": { "texture": "#root", "uv": [0, 12, 4, 15], "rotation": 270 },
+        "south": { "texture": "#root", "uv": [0, 11, 4, 15] },
+        "west": { "texture": "#root", "uv": [0, 10, 4, 13], "rotation": 90 },
+        "up": { "texture": "#root", "uv": [0, 9, 4, 12] },
+        "down": { "texture": "#root", "uv": [0, 12, 4, 15] }
+      }
+    }
+  ]
+}

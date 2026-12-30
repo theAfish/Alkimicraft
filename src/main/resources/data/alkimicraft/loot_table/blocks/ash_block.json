@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "alkimicraft:plant_ash",
+          "name": "alkimicraft:ash",
           "functions": [
             {
               "function": "minecraft:set_count",

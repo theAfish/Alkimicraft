@@ -49,7 +49,6 @@ public final class PioneerCrown extends Block {
         var p = ctx.getBlockPos();
         if (w.getRegistryKey() == AlkimiCraft.WORLD_KEY && w.isAir(p) && loose(w.getBlockState(p.down()))
                 && w.getTopY(Heightmap.Type.WORLD_SURFACE, p.getX(), p.getZ()) == p.getY()) return getDefaultState();
-        if (ctx.getPlayer() != null && !w.isClient()) ctx.getPlayer().sendMessage(Text.translatable("wonder.site"), true);
         return null;
     }
 
@@ -108,7 +107,7 @@ public final class PioneerCrown extends Block {
         w.scheduleBlockTick(p, this, delay);
     }
 
-    // Around a mature tree, move loose surface ash downwind onto another open ash bank.
+    // Veins bind the ash they occupy. Only loose, unworked surface ash can drift.
     // Never excavate below the crown's root zone or bury creatures, plants or buildings.
     static void drift(ServerWorld w, BlockPos p, AshWind.Weather wind, Random rng) {
         for (int i = 0; i < 4; i++) {

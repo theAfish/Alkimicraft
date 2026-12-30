@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "shape=full": [
+      {
+        "model": "alkimicraft:block/kiln_bricks_0"
+      },
+      {
+        "model": "alkimicraft:block/kiln_bricks_1"
+      },
+      {
+        "model": "alkimicraft:block/kiln_bricks_2"
+      }
+    ],
+    "shape=north": {
+      "model": "alkimicraft:block/kiln_shoulder"
+    },
+    "shape=east": {
+      "model": "alkimicraft:block/kiln_shoulder",
+      "y": 90
+    },
+    "shape=south": {
+      "model": "alkimicraft:block/kiln_shoulder",
+      "y": 180
+    },
+    "shape=west": {
+      "model": "alkimicraft:block/kiln_shoulder",
+      "y": 270
+    }
+  }
+}

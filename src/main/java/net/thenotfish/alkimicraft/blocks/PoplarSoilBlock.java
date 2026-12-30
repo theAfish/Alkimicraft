@@ -24,8 +24,10 @@ public abstract class PoplarSoilBlock extends Block {
     @Override
     public ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
             PlayerEntity player, Hand hand, BlockHitResult hit) {
+        if (!stack.isIn(ItemTags.HOES)) return Burial.strip(stack, state, world, pos, player, hand, hit);
         var cleanSoil = BlockInit.LOAMY_SAND.getDefaultState();
-        if (!stack.isIn(ItemTags.HOES) || state == cleanSoil || !player.canModifyBlocks()) {
+        if (state == cleanSoil || LoamySandBlock.exposed(state) || world.getBlockState(pos) != state || !player.canModifyBlocks()
+                || !world.canPlayerModifyAt(player, pos)) {
             return super.onUseWithItem(stack, state, world, pos, player, hand, hit);
         }
         if (!world.isClient && world.setBlockState(pos, cleanSoil, NOTIFY_ALL)) {

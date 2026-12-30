@@ -61,7 +61,7 @@ public final class Kindling extends Block {
 
     private static boolean ground(WorldView world, BlockPos pos) {
         var floor = world.getBlockState(pos);
-        return (floor.isOf(BlockInit.ASH_BLOCK) || floor.isOf(BlockInit.LOAMY_SAND)
+        return (floor.isOf(BlockInit.ASH_BLOCK) || LoamySandBlock.isSoil(floor)
                 || floor.isOf(BlockInit.SANDY_LOAM) || floor.isIn(BlockTags.SAND)
                 || floor.isIn(BlockTags.DIRT) || floor.isIn(BlockTags.BASE_STONE_OVERWORLD)
                 || floor.isOf(Blocks.GRAVEL) || floor.isOf(Blocks.COBBLESTONE))

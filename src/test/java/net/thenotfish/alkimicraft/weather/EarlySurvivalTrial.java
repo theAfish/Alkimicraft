@@ -159,7 +159,7 @@ final class EarlySurvivalTrial {
                 if (s.isEmpty()) continue;
                 if (s.isOf(ItemInit.PEBBLE)) stones += s.getCount();
                 else if (s.isOf(Items.STICK)) sticks += s.getCount();
-                else if (s.isOf(ItemInit.PLANT_ASH)) dust += s.getCount();
+                else if (s.isOf(ItemInit.ASH)) dust += s.getCount();
                 else c.assertTrue(false, "Unexpected ash drop " + s);
             }
         }
@@ -180,12 +180,12 @@ final class EarlySurvivalTrial {
         }
         c.assertTrue(!use(player, p) && w.isAir(p.up()) && player.getMainHandStack().getCount() == 1, "Fourth course");
         w.removeBlock(p, false);
-        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ItemInit.PLANT_ASH, 2));
+        player.setStackInHand(Hand.MAIN_HAND, new ItemStack(ItemInit.ASH, 2));
         c.assertTrue(!use(player, p.down()), "Ash interfered with right-click");
         player.setSneaking(true);
         c.assertTrue(use(player, p.down()) && !use(player, p), "Loose ash placement");
         var pile = Block.getDroppedStacks(w.getBlockState(p), w, p, null);
-        c.assertTrue(pile.size() == 1 && pile.getFirst().isOf(ItemInit.PLANT_ASH)
+        c.assertTrue(pile.size() == 1 && pile.getFirst().isOf(ItemInit.ASH)
                 && pile.getFirst().getCount() == 1 && player.getMainHandStack().getCount() == 1, "Ash reroll");
         LOG.info("EARLY_COST 4096 ash => {} dust {} sticks {} stones, recover 1/2/3, dust 1:1", dust, sticks, stones);
         c.complete();
@@ -272,7 +272,7 @@ final class EarlySurvivalTrial {
         c.assertTrue(player.getHealth() == 19, "No abrasion " + player.getHealth());
         for (int i = 0; i < 1500; i++) AshStorm.abrade(player, now += 5, open);
         c.assertTrue(player.getHealth() >= 4, "Storm kill");
-        var dust = new ItemEntity(w, feet.x, feet.y, feet.z, ItemInit.PLANT_ASH.getDefaultStack());
+        var dust = new ItemEntity(w, feet.x, feet.y, feet.z, ItemInit.ASH.getDefaultStack());
         dust.setVelocity(Vec3d.ZERO);
         var guide = new ItemEntity(w, feet.x, feet.y, feet.z, ItemInit.PLANT_GUIDE.getDefaultStack());
         c.assertTrue(!AshStorm.push(dust, GALE), "Sheltered item moved");

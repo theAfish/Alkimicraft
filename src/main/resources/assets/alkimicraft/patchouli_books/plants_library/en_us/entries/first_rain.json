@@ -15,6 +15,18 @@
       "item": "alkimicraft:rock_lichen",
       "title": "Sand from Stone",
       "text": "Sow lichen on sunlit stone. When the stone crumbles, break the lichen.$(br2)Plant a rosette on the gravel. Pick the bloom by hand to find sand."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:sieve",
+      "title": "Two Screens",
+      "text": "Load 16 ash. Hold right-click over the pile as it shrinks. Release or look away to pause.$(br2)Once the ash is gone, release and right-click the sieve for the pebble. You can keep holding ash."
+    },
+    {
+      "type": "patchouli:spotlight",
+      "item": "alkimicraft:dust_net",
+      "title": "Earth on the Net",
+      "text": "Line a net downwind of the stand with a dry tuft. Right-click the brown band for fine earth. No catch? Retry on the stand before taking the stone.$(br2)Four catches fill the net. Settle them in fresh water for one clay ball."
     }
   ]
 }

@@ -10,17 +10,16 @@ import net.thenotfish.alkimicraft.blocks.Grinding;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 
-/** Show the matching mortar step after a short look, or both steps with empty hands. */
+/** Show the pestle's one recipe after a short look. */
 public final class GrindingGuide {
     private static BlockPos target;
     private static int since;
 
     public static void init() {
         var pebbles = ItemInit.PEBBLE.getDefaultStack();
-        var crush = Grinding.match(pebbles);
+        var crush = Grinding.forMortar(pebbles);
         pebbles.setCount(crush.cost());
         var gravel = crush.product().getDefaultStack();
-        var sand = Grinding.match(gravel).product().getDefaultStack();
         HudRenderCallback.EVENT.register((g, delta) -> {
             var client = MinecraftClient.getInstance();
             var player = client.player;
@@ -32,7 +31,7 @@ public final class GrindingGuide {
             }
             var held = player.getMainHandStack();
             if (held.isEmpty()) held = player.getOffHandStack();
-            if (!held.isEmpty() && Grinding.match(held) == null) {
+            if (!held.isEmpty() && Grinding.forMortar(held) == null) {
                 target = null;
                 return;
             }
@@ -42,18 +41,11 @@ public final class GrindingGuide {
             }
             if (player.age - since < 5) return;
             int x = g.getScaledWindowWidth() / 2 + 25, y = g.getScaledWindowHeight() / 2 + 12;
-            g.fill(x - 2, y - 2, x + (held.isEmpty() ? 74 : 46), y + 18, 0x88000000);
-            if (!held.isOf(gravel.getItem())) {
-                g.drawItem(pebbles, x, y);
-                g.drawItemInSlot(client.textRenderer, pebbles, x, y);
-                arrow(g, x + 18, y + 8, !held.isEmpty() && held.getCount() < crush.cost());
-                x += 28;
-            }
-            g.drawItem(gravel, x, y);
-            if (!held.isOf(pebbles.getItem())) {
-                arrow(g, x + 18, y + 8, false);
-                g.drawItem(sand, x + 28, y);
-            }
+            g.fill(x - 2, y - 2, x + 46, y + 18, 0x88000000);
+            g.drawItem(pebbles, x, y);
+            g.drawItemInSlot(client.textRenderer, pebbles, x, y);
+            arrow(g, x + 18, y + 8, !held.isEmpty() && held.getCount() < crush.cost());
+            g.drawItem(gravel, x + 28, y);
         });
     }
 

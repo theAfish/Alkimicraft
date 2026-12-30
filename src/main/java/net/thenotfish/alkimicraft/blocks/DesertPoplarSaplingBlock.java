@@ -15,7 +15,6 @@ import net.minecraft.util.math.random.Random;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldView;
-import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.weather.DryClimate;
@@ -33,7 +32,7 @@ public class DesertPoplarSaplingBlock extends SaplingBlock {
     // Loamy sand holds moisture. Restored ground and persistent cover approximate
     // root-zone retention, independently of the instantaneous relative humidity.
     public static boolean suitable(BlockState soil, DryClimate.Report air) {
-        return soil.isOf(BlockInit.LOAMY_SAND) && air.ground() >= .18f && air.cover() >= .18f
+        return LoamySandBlock.isSoil(soil) && air.ground() >= .18f && air.cover() >= .18f
                 && air.humidity() >= .04f && air.temperature() <= 43;
     }
 
@@ -66,7 +65,7 @@ public class DesertPoplarSaplingBlock extends SaplingBlock {
 
     @Override
     protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
-        return floor.isOf(BlockInit.LOAMY_SAND);
+        return LoamySandBlock.isSoil(floor);
     }
 
     @Override

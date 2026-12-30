@@ -9,6 +9,8 @@ import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.render.entity.model.EntityModelLayer;
 import net.thenotfish.alkimicraft.client.DustWeather;
 import net.thenotfish.alkimicraft.client.PlumeInput;
+import net.thenotfish.alkimicraft.client.SieveInput;
+import net.thenotfish.alkimicraft.client.SurfaceWaterRenderer;
 import net.thenotfish.alkimicraft.client.WorkshopPreview;
 import net.thenotfish.alkimicraft.client.model.ColonyModel;
 import net.thenotfish.alkimicraft.client.model.CoppoiseEntityModel;
@@ -37,7 +39,11 @@ public class AlkimiCraftClient implements ClientModInitializer {
     public void onInitializeClient() {
         DustWeather.init();
         PlumeInput.init();
+        SieveInput.init();
+        SurfaceWaterRenderer.init();
         WorkshopPreview.init();
+        net.thenotfish.alkimicraft.client.gui.WorkshopKey.init();
+        net.thenotfish.alkimicraft.glass.GlassClient.init();
         AshWondersClient.init();
         ColonyModel.init();
         BlockRenders.defineRenders();

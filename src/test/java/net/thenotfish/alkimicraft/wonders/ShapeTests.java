@@ -8,6 +8,7 @@ import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.math.BlockPos;
 import net.thenotfish.alkimicraft.blocks.AshBlock;
+import net.thenotfish.alkimicraft.blocks.Burial;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import org.slf4j.LoggerFactory;
 
@@ -110,6 +111,32 @@ public final class ShapeTests implements FabricGameTest {
     }
 
     @GameTest(templateName = EMPTY_STRUCTURE)
+    public void rootsKeepEachLayerOfAMixedBed(TestContext c) {
+        var w = c.getWorld();
+        for (boolean organ : new boolean[]{true, false}) {
+            var site = bed(w, organ ? 544 : 608, 4, organ);
+            // Sow on ash, with three sand layers underneath.
+            for (var p : BlockPos.iterate(site.add(-18, -4, -18), site.add(18, -2, 18)))
+                w.setBlockState(p, Blocks.SAND.getDefaultState(), FLAGS);
+            var plant = organ ? ORGAN : TREE;
+            for (int i = 0; i < 24; i++) plant.advance(w, site, w.getBlockState(site), 0, 1);
+            int sand = 0;
+            for (var p : BlockPos.iterate(site.add(-18, -4, -18), site.add(18, -1, 18))) {
+                var state = w.getBlockState(p);
+                boolean surface = p.getY() == site.getY() - 1;
+                c.assertTrue(surface || !state.isOf(BOUND), "Bound ash made from sand");
+                if (!state.isOf(organ ? CHANNEL : ROOT)) continue;
+                c.assertTrue(Burial.of(state) == (surface ? Burial.ASH : Burial.SAND) && state.isFullCube(w, p),
+                        "Lost substrate during growth at " + p + ": " + state);
+                if (!surface) sand++;
+            }
+            c.assertTrue(Burial.of(w.getBlockState(site.down())) == Burial.ASH && sand > 0,
+                    "Missing ash collar or no penetration into sand for " + plant);
+        }
+        c.complete();
+    }
+
+    @GameTest(templateName = EMPTY_STRUCTURE)
     public void weatheringRespectsObstacles(TestContext c) {
         var w = c.getWorld();
         var site = bed(w, 480, 1, false);
@@ -136,7 +163,10 @@ public final class ShapeTests implements FabricGameTest {
             if (state.isOf(Blocks.GRAVEL)) gravel++;
             c.assertTrue(!state.isOf(BOUND), "Stone converted to bound ash");
         }
-        c.assertTrue(gravel > 0 && w.getBlockState(site.down(5)).isOf(ROOT), "Taproot did not weather rock");
+        var tip = site.down(5);
+        var rock = w.getBlockState(tip);
+        c.assertTrue(gravel > 0 && rock.isOf(ROOT) && Burial.of(rock) == Burial.STONE && rock.isFullCube(w, tip),
+                "Taproot did not retain the rock it penetrated");
         c.assertTrue(w.getBlockState(ore).isOf(Blocks.DIAMOND_ORE) && w.getBlockState(wall).isOf(Blocks.STONE_BRICKS)
                 && w.getBlockState(plate).isOf(BOUND) && entity != null && entity == w.getBlockEntity(chest)
                 && w.getBlockState(worked).get(AshBlock.CLEANED) == 2, "Damaged a protected block");

@@ -52,7 +52,7 @@ public class BlockArtemisiaArenaria extends ClimateCrop {
 
     @Override
     protected boolean canPlantOnTop(BlockState floor, BlockView world, BlockPos pos) {
-        return floor.isOf(Blocks.SAND) || floor.isOf(BlockInit.LOAMY_SAND);
+        return floor.isOf(Blocks.SAND) || LoamySandBlock.isSoil(floor);
     }
 
     @Override
@@ -70,7 +70,7 @@ public class BlockArtemisiaArenaria extends ClimateCrop {
         if (soil.isOf(Blocks.SAND) && restore) {
             advance(state, world, pos);
             world.setBlockState(bed, BlockInit.LOAMY_SAND.getDefaultState());
-        } else if (soil.isOf(BlockInit.LOAMY_SAND)) {
+        } else if (LoamySandBlock.isSoil(soil)) {
             advance(state, world, pos);
         }
     }

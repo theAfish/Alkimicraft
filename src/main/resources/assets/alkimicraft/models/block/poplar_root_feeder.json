@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": { "root": "alkimicraft:block/branchwood", "particle": "#root" },
+  "elements": [
+    {
+      "from": [6, 4, 7], "to": [9, 6, 9],
+      "faces": {
+        "north": { "texture": "#root", "uv": [0, 7, 3, 9] },
+        "south": { "texture": "#root", "uv": [0, 10, 3, 12] },
+        "east": { "texture": "#root", "uv": [0, 9, 2, 11] },
+        "west": { "texture": "#root", "uv": [0, 8, 2, 10] },
+        "down": { "texture": "#root", "uv": [0, 7, 3, 9] }
+      }
+    },
+    {
+      "from": [8, 2, 7], "to": [10, 4, 9],
+      "faces": {
+        "north": { "texture": "#root", "uv": [0, 7, 2, 9] },
+        "east": { "texture": "#root", "uv": [0, 10, 2, 12] },
+        "south": { "texture": "#root", "uv": [0, 9, 2, 11] },
+        "west": { "texture": "#root", "uv": [0, 8, 2, 10] },
+        "up": { "texture": "#root", "uv": [0, 7, 2, 9] },
+        "down": { "texture": "#root", "uv": [0, 10, 2, 12] }
+      }
+    },
+    {
+      "from": [9, 0, 8], "to": [10, 2, 9],
+      "faces": {
+        "north": { "texture": "#root", "uv": [0, 7, 1, 9] },
+        "south": { "texture": "#root", "uv": [0, 10, 1, 12] },
+        "east": { "texture": "#root", "uv": [0, 9, 1, 11] },
+        "west": { "texture": "#root", "uv": [0, 8, 1, 10] },
+        "down": { "texture": "#root", "uv": [0, 7, 1, 8] }
+      }
+    },
+    {
+      "from": [5, 3, 7], "to": [7, 4, 8],
+      "faces": {
+        "north": { "texture": "#root", "uv": [0, 7, 1, 9], "rotation": 90 },
+        "east": { "texture": "#root", "uv": [0, 10, 1, 11] },
+        "south": { "texture": "#root", "uv": [0, 9, 1, 11], "rotation": 90 },
+        "west": { "texture": "#root", "uv": [0, 8, 1, 9] },
+        "up": { "texture": "#root", "uv": [0, 7, 1, 9], "rotation": 90 },
+        "down": { "texture": "#root", "uv": [0, 10, 1, 12], "rotation": 90 }
+      }
+    },
+    {
+      "from": [5, 2, 7], "to": [6, 3, 8],
+      "faces": {
+        "north": { "texture": "#root", "uv": [0, 7, 1, 8] },
+        "south": { "texture": "#root", "uv": [0, 10, 1, 11] },
+        "east": { "texture": "#root", "uv": [0, 9, 1, 10] },
+        "west": { "texture": "#root", "uv": [0, 8, 1, 9] },
+        "down": { "texture": "#root", "uv": [0, 7, 1, 8] }
+      }
+    }
+  ]
+}

@@ -38,7 +38,7 @@ public final class StoneMortar extends Block {
         return SHAPE;
     }
 
-    // Never put freshly made gravel into either hand. Holding use would immediately mill it again.
+    // Keep the selected slot free for the next handful of pebbles.
     // Only consume the batches we actually found room for, including with a full hotbar.
     private static int store(PlayerInventory inventory, ItemStack result) {
         int count = result.getCount(), empty = -1;
@@ -58,15 +58,14 @@ public final class StoneMortar extends Block {
 
     @Override protected ItemActionResult onUseWithItem(ItemStack stack, BlockState state, World world, BlockPos pos,
                                                        PlayerEntity player, Hand hand, BlockHitResult hit) {
-        var recipe = Grinding.match(stack);
+        var recipe = Grinding.forMortar(stack);
         if (recipe == null) return ItemActionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         if (!player.canModifyBlocks() || !world.canPlayerModifyAt(player, pos)) return ItemActionResult.FAIL;
         if (world instanceof ServerWorld server) {
             int batches = store(player.getInventory(), new ItemStack(recipe.product(), recipe.batches(stack)));
             stack.decrementUnlessCreative(batches * recipe.cost(), player);
             var sound = batches > 0 ? SoundEvents.BLOCK_GRINDSTONE_USE : SoundEvents.BLOCK_STONE_HIT;
-            server.playSound(null, pos, sound, SoundCategory.BLOCKS, batches > 0 ? .45f : .15f,
-                    recipe.cost() > 1 ? .7f : .95f);
+            server.playSound(null, pos, sound, SoundCategory.BLOCKS, batches > 0 ? .45f : .15f, .7f);
             var chips = batches > 0 ? recipe.product().getDefaultStack() : stack.copyWithCount(1);
             server.spawnParticles(new ItemStackParticleEffect(ParticleTypes.ITEM, chips),
                     pos.getX() + .5, pos.getY() + .6, pos.getZ() + .5, 2 + batches, .12, .05, .12, .02);

@@ -13,6 +13,7 @@ import net.minecraft.client.texture.Sprite;
 import net.minecraft.client.util.ModelIdentifier;
 import net.minecraft.client.util.SpriteIdentifier;
 import net.minecraft.screen.PlayerScreenHandler;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Direction.Axis;
@@ -20,22 +21,28 @@ import net.minecraft.util.math.Vec3i;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.BlockRenderView;
 import net.thenotfish.alkimicraft.AlkimiCraft;
+import net.thenotfish.alkimicraft.blocks.Burial;
 import net.thenotfish.alkimicraft.wonders.AshWonders;
-import net.thenotfish.alkimicraft.wonders.InvertedRootBlock;
+import net.thenotfish.alkimicraft.wonders.VeinBlock;
 
-/** Shape the connected veins once during chunk meshing. */
+/** Shape the connected veins of both wonders once during chunk meshing. */
 public final class InvertedRootModel extends ForwardingBakedModel {
     private static final Direction[] FACES = Direction.values();
-    private final Sprite skin, cut, sac, ash, soil, base;
+    private final Sprite skin, cut, sac, ash, soil, base, sand, stone;
+    private final boolean channel;
 
-    private InvertedRootModel(BakedModel original, Function<SpriteIdentifier, Sprite> atlas) {
+    private InvertedRootModel(BakedModel original, Function<SpriteIdentifier, Sprite> atlas, boolean channel) {
         super(original);
-        skin = atlas.apply(sprite("inverted_root"));
-        cut = atlas.apply(sprite("inverted_root_end"));
+        this.channel = channel;
+        String tissue = channel ? "organ_channel" : "inverted_root";
+        skin = atlas.apply(sprite(tissue));
+        cut = atlas.apply(sprite(tissue + "_end"));
         sac = atlas.apply(sprite("inverted_sac"));
-        ash = atlas.apply(sprite("ash_block"));
-        soil = atlas.apply(sprite("inverted_root_soil"));
-        base = atlas.apply(sprite("inverted_root_base"));
+        ash = atlas.apply(sprite("bound_ash_top"));
+        soil = atlas.apply(sprite(channel ? "organ_channel_soil" : "inverted_root_soil"));
+        base = channel ? soil : atlas.apply(sprite("inverted_root_base"));
+        sand = atlas.apply(new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, Identifier.of("minecraft", "block/sand")));
+        stone = atlas.apply(new SpriteIdentifier(PlayerScreenHandler.BLOCK_ATLAS_TEXTURE, Identifier.of("minecraft", "block/stone")));
     }
 
     private static SpriteIdentifier sprite(String name) {
@@ -43,11 +50,13 @@ public final class InvertedRootModel extends ForwardingBakedModel {
     }
 
     public static void init() {
+        var root = AlkimiCraft.id("inverted_root");
+        var channel = AlkimiCraft.id("organ_channel");
         ModelLoadingPlugin.register(context -> context.modifyModelAfterBake().register((model, bake) -> {
             var id = bake.topLevelId();
-            if (model == null || id == null || !id.id().equals(AlkimiCraft.id("inverted_root"))
-                    || id.variant().equals(ModelIdentifier.INVENTORY_VARIANT)) return model;
-            return new InvertedRootModel(model, bake.textureGetter());
+            if (model == null || id == null || id.variant().equals(ModelIdentifier.INVENTORY_VARIANT)) return model;
+            if (!id.id().equals(root) && !id.id().equals(channel)) return model;
+            return new InvertedRootModel(model, bake.textureGetter(), id.id().equals(channel));
         }));
     }
 
@@ -56,33 +65,41 @@ public final class InvertedRootModel extends ForwardingBakedModel {
     @Override public void emitBlockQuads(BlockRenderView view, BlockState state, BlockPos pos,
                                          Supplier<Random> random, RenderContext context) {
         var out = context.getEmitter();
-        if (InvertedRootBlock.embedded(view, pos, state)) {
+        if (VeinBlock.embedded(view, pos, state)) {
+            Burial material = Burial.of(state);
+            Axis axis = state.get(VeinBlock.AXIS);
+            long seed = state.getRenderingSeed(pos);
+            boolean canCull = !context.hasTransform();
             for (var face : FACES) {
-                Sprite layer = face == Direction.UP ? ash : face == Direction.DOWN ? base : soil;
-                out.square(face, 0, 0, 1, 1, 0).spriteBake(layer, MutableQuadView.BAKE_LOCK_UV)
-                        .color(-1, -1, -1, -1).emit();
+                if (canCull && context.isFaceCulled(face)) continue;
+                // Buried and bare veins share a non-opaque block registration,
+                // so vanilla's opaque-neighbour test can miss their interior faces.
+                var neighbour = view.getBlockState(pos.offset(face));
+                if (canCull && Burial.of(neighbour) != Burial.NONE) continue;
+                boolean crown = face == Direction.UP && neighbour.isOf(channel ? AshWonders.ORGAN : AshWonders.TREE);
+                surface(out, face, axis, material, crown, (int) (seed >> (5 * face.ordinal())));
             }
             return;
         }
 
         long seed = state.getRenderingSeed(pos);
-        int links = InvertedRootBlock.connections(view, pos, state);
+        int links = VeinBlock.connections(view, pos, state);
         int roots = 0;
         for (var face : FACES) {
-            if ((links & bit(face)) != 0 && view.getBlockState(pos.offset(face)).isOf(AshWonders.ROOT))
+            if ((links & bit(face)) != 0 && view.getBlockState(pos.offset(face)).isOf(state.getBlock()))
                 roots |= bit(face);
         }
         int path = Integer.bitCount(roots) > 1 ? roots : links;
-        var from = primary(path, state.get(InvertedRootBlock.AXIS));
+        var from = primary(path, state.get(VeinBlock.AXIS));
         int rest = path & ~bit(from);
         var to = (rest == 0 || (rest & bit(from.getOpposite())) != 0)
                 ? from.getOpposite() : FACES[Integer.numberOfTrailingZeros(rest)];
-        boolean pendant = view.getBlockState(pos.down()).isAir()
+        boolean pendant = !channel && view.getBlockState(pos.down()).isAir()
                 && (Integer.bitCount(links) == 1 || (seed & 7) < 3);
         float x = 7.3f + ((seed >> 4) & 7) * .2f;
         float y = pendant ? 9.3f : 7.3f + ((seed >> 7) & 7) * .2f;
         float z = 7.3f + ((seed >> 10) & 7) * .2f;
-        float radius = 3.55f + ((seed >> 13) & 7) * .09f;
+        float radius = (channel ? 2.95f : 3.55f) + ((seed >> 13) & 7) * .09f;
         // Sweep a continuous arc through a turn. Offshoots meet it under
         // the skin, with no extra cut faces at the back of the bend.
         boolean curved = from.getAxis() != to.getAxis();
@@ -112,6 +129,48 @@ public final class InvertedRootModel extends ForwardingBakedModel {
         if (pendant) curtain(out, x, y, z, seed);
     }
 
+    private void surface(QuadEmitter out, Direction face, Axis axis, Burial material, boolean crown, int seed) {
+        Sprite host = material == Burial.SAND ? sand : material == Burial.STONE ? stone : ash;
+        boolean end = face.getAxis() == axis;
+        // The vertical axis in face coordinates is Z on a floor or ceiling.
+        boolean across = end ? (seed & 1) == 0 : axis != (face.getAxis() == Axis.Y ? Axis.Z : Axis.Y);
+        int turn = across ? MutableQuadView.BAKE_ROTATE_90 : 0;
+        if (crown || host == ash) {
+            // Ash has hand-drawn traces. Keep the surface intact under the seed
+            // and vary the orientation of the forks where the sides are exposed.
+            Sprite layer = crown ? host : end && face != Direction.UP ? base : soil;
+            if ((seed & 2) != 0) turn |= MutableQuadView.BAKE_FLIP_U;
+            if ((seed & 4) != 0 && (end || axis != Axis.Y)) turn |= MutableQuadView.BAKE_FLIP_V;
+            out.square(face, 0, 0, 1, 1, 0).spriteBake(layer, MutableQuadView.BAKE_LOCK_UV | (crown ? 0 : turn))
+                    .color(-1, -1, -1, -1).emit();
+            return;
+        }
+
+        // In sand and rock, partition the host face around a hairline of tissue.
+        // Every piece shares its plane and UV scale. No decal fights the surface.
+        int centre = 6 + ((seed >>> 1) & 3);
+        int first = 1 + ((seed >>> 3) & 3), last = 15 - ((seed >>> 5) & 3);
+        boolean slant = (seed & 128) != 0;
+        patch(out, face, across, host, 0, 0, 16, first, 0);
+        patch(out, face, across, host, 0, last, 16, 16, 0);
+        for (int i = 0; i < 3; i++) {
+            int bottom = i == 0 ? first : i == 1 ? 6 : 10;
+            int top = i == 0 ? 6 : i == 1 ? 10 : last;
+            int left = centre + (i == 1 ? -1 : slant == (i == 0) ? -2 : 1);
+            int right = left + (i == 1 ? 3 : 1 + ((seed >>> (8 + i)) & 1));
+            patch(out, face, across, host, 0, bottom, left, top, 0);
+            patch(out, face, across, skin, left, bottom, right, top, turn);
+            patch(out, face, across, host, right, bottom, 16, top, 0);
+        }
+    }
+
+    private static void patch(QuadEmitter out, Direction face, boolean across, Sprite sprite,
+                              int left, int bottom, int right, int top, int turn) {
+        if (across) out.square(face, bottom / 16f, left / 16f, top / 16f, right / 16f, 0);
+        else out.square(face, left / 16f, bottom / 16f, right / 16f, top / 16f, 0);
+        out.spriteBake(sprite, MutableQuadView.BAKE_LOCK_UV | turn).color(-1, -1, -1, -1).emit();
+    }
+
     private static int bit(Direction face) { return 1 << face.ordinal(); }
 
     private static Direction primary(int mask, Axis preferred) {
@@ -129,26 +188,26 @@ public final class InvertedRootModel extends ForwardingBakedModel {
         return first;
     }
 
-    private static float width(BlockRenderView view, BlockState state, BlockPos pos, Direction face, long seed) {
+    private float width(BlockRenderView view, BlockState state, BlockPos pos, Direction face, long seed) {
         var other = pos.offset(face);
         var next = view.getBlockState(other);
-        if (!next.isOf(AshWonders.ROOT)) return next.isAir() ? 2.5f : 1.85f;
-        if (next.get(InvertedRootBlock.IN_ASH)) return 2.35f;
+        if (!next.isOf(state.getBlock())) return next.isAir() ? 2.5f : 1.85f;
+        if (Burial.of(next) != Burial.NONE) return 2.35f;
         // Both halves use the seed on the negative side of the shared face.
         long joint = face.getDirection() == Direction.AxisDirection.POSITIVE ? seed : state.getRenderingSeed(other);
-        return 3.15f + ((joint >> (16 + 3 * face.getAxis().ordinal())) & 7) * .12f;
+        return (channel ? 2.45f : 3.15f) + ((joint >> (16 + 3 * face.getAxis().ordinal())) & 7) * .12f;
     }
 
     // The centre follows a quadratic Bezier through the block. At each end
     // the octagon lies exactly in the face, matching a straight segment.
     private void bend(QuadEmitter out, Direction from, Direction to, float start, float finish) {
         Vec3i normal = from.getVector().crossProduct(to.getVector());
-        for (int i = 0; i < 4; i++) {
+        // Three spans suffice for the quarter turn. The midline is about 13 pixels long.
+        for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 8; j++) {
-                int u = j % 4 * 4;
                 for (int v = 0; v < 4; v++) {
                     int k = (j + v / 2) & 7;
-                    float t = (i + (v == 1 || v == 2 ? 1 : 0)) * .25f;
+                    float t = (i + (v == 1 || v == 2 ? 1 : 0)) / 3f;
                     float s = 1 - t;
                     float r = s * start + t * finish;
                     float a = A[k] * r / (float) Math.sqrt(s * s + t * t);
@@ -157,7 +216,7 @@ public final class InvertedRootModel extends ForwardingBakedModel {
                     vertex(out, v, 8 + p * from.getOffsetX() + q * to.getOffsetX() + b * normal.getX(),
                             8 + p * from.getOffsetY() + q * to.getOffsetY() + b * normal.getY(),
                             8 + p * from.getOffsetZ() + q * to.getOffsetZ() + b * normal.getZ(),
-                            skin, u + v / 2 * 4, t * 16, 0);
+                            skin, 8 + (j % 4 + v / 2 - 2) * .83f * r, 1.5f + t * 13, 0);
                 }
                 out.emit();
             }
@@ -212,13 +271,22 @@ public final class InvertedRootModel extends ForwardingBakedModel {
     private static void band(QuadEmitter out, Axis axis, Ring top, Ring bottom,
                              Sprite sprite, int v0, int v1, int light) {
         int step = top.r < 1 ? 2 : 1;
+        // Measure along the taper, including the drift of fine hanging threads.
+        float x = top.x - bottom.x, y = top.y - bottom.y, z = top.z - bottom.z, dr = top.r - bottom.r;
+        float length = (float) Math.sqrt(x*x + y*y + z*z + dr*dr);
+        float mid = Math.clamp((v0 + v1) * .5f, length * .5f, 16 - length * .5f);
+        float start = mid - Math.copySign(length * .5f, v1 - v0);
+        float end = 2 * mid - start;
+        // Chord widths on the eight- and four-sided rings. Repeat before exceeding the sprite.
+        float chord = step == 1 ? .83f : 1.535f;
+        int repeat = chord * Math.max(top.r, bottom.r) > 4 ? 2 : 4;
         for (int j = 0; j < 8; j += step) {
             int k = (j + step) & 7;
-            int u = (j % 4) * 4;
-            point(out, 0, top, axis, j, sprite, u, v0, light);
-            point(out, 1, bottom, axis, j, sprite, u, v1, light);
-            point(out, 2, bottom, axis, k, sprite, u + 4 * step, v1, light);
-            point(out, 3, top, axis, k, sprite, u + 4 * step, v0, light);
+            int u = j / step % repeat - repeat / 2;
+            point(out, 0, top, axis, j, sprite, 8 + u * chord * top.r, start, light);
+            point(out, 1, bottom, axis, j, sprite, 8 + u * chord * bottom.r, end, light);
+            point(out, 2, bottom, axis, k, sprite, 8 + (u+1) * chord * bottom.r, end, light);
+            point(out, 3, top, axis, k, sprite, 8 + (u+1) * chord * top.r, start, light);
             out.emit();
         }
     }
@@ -227,7 +295,7 @@ public final class InvertedRootModel extends ForwardingBakedModel {
         for (int j = 1; j < 7; j += 2) {
             for (int i = 0; i < 4; i++) {
                 int k = i == 0 ? 0 : j + i - 1;
-                point(out, positive ? i : 3 - i, ring, axis, k, sprite, 8 + A[k] * 7, 8 + B[k] * 7, light);
+                point(out, positive ? i : 3 - i, ring, axis, k, sprite, 8 + A[k] * ring.r, 8 + B[k] * ring.r, light);
             }
             out.emit();
         }

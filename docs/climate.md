@@ -27,7 +27,7 @@ Ordinary wind drops to zero under a roof. Blowing grit can enter an open shelter
 
 ## Water and dust
 
-The survey checks the sky once above each nearby column of dust nets. Every panel with spare capacity gets one roll at its own height, even below a full panel. The wind component perpendicular to the mesh, local airborne dust, storm intensity and lateral shelter determine its chance. Rain above 1% stops collection. Each panel stores up to four handfuls in its block state. Collecting a handful does not remove a whole climate cell's dust.
+The survey checks the sky once above each nearby column of dust nets. Each unlined panel with spare capacity gets one roll at its own height, even below a full or lined panel. The wind component perpendicular to the mesh, local airborne dust, storm intensity and lateral shelter determine its chance. Rain above 1% stops collection. Each panel stores up to four handfuls in its block state. Collecting a handful does not remove a whole climate cell's dust. Lined panels collect fine earth only during an active wind sorting pass.
 
 The Dry currently generates ash flats. ClimateHabitat reads each loaded biome's rainfall, temperature and tags to set its outside supply. The forest and swamp comparisons exercise other registered backgrounds without adding them to world generation. ClimateSurvey measures the shares of grounded tree crowns, shrubs and wetland foliage. The latter two use the climate/shrubs and climate/wetland block tags. Register the plant's age weighting in ClimateSurvey.leaves if a young plant has less foliage.
 

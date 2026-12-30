@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle":"#brick","brick":"alkimicraft:block/kiln_bricks_0","side":"alkimicraft:block/kiln_haunch","paving":"alkimicraft:block/kiln_pavers","tread":"alkimicraft:block/kiln_tread"},
+  "elements": [
+    {"from":[0,0,0],"to":[16,2,16],"faces":{"west":{"texture":"#side","uv":[0,14,16,16],"cullface":"west"},"east":{"texture":"#side","uv":[0,14,16,16],"cullface":"east"},"down":{"texture":"#paving","uv":[0,0,16,16],"cullface":"down"},"up":{"texture":"#tread","uv":[0,0,16,16]},"north":{"texture":"#side","uv":[0,14,16,16],"cullface":"north"},"south":{"texture":"#side","uv":[0,14,16,16],"cullface":"south"}}},
+    {"from":[1,2,4],"to":[15,4,16],"faces":{"west":{"texture":"#side","uv":[4,12,16,14]},"east":{"texture":"#side","uv":[0,12,12,14]},"up":{"texture":"#tread","uv":[1,4,15,16]},"north":{"texture":"#side","uv":[1,12,15,14]},"south":{"texture":"#side","uv":[1,12,15,14],"cullface":"south"}}},
+    {"from":[2,4,8],"to":[14,6,16],"faces":{"west":{"texture":"#side","uv":[8,10,16,12]},"east":{"texture":"#side","uv":[0,10,8,12]},"up":{"texture":"#tread","uv":[2,8,14,16]},"north":{"texture":"#side","uv":[2,10,14,12]},"south":{"texture":"#side","uv":[2,10,14,12],"cullface":"south"}}},
+    {"from":[3,6,12],"to":[13,8,16],"faces":{"west":{"texture":"#side","uv":[12,8,16,10]},"east":{"texture":"#side","uv":[0,8,4,10]},"up":{"texture":"#tread","uv":[3,12,13,16]},"north":{"texture":"#side","uv":[3,8,13,10]},"south":{"texture":"#side","uv":[3,8,13,10],"cullface":"south"}}}
+  ]
+}

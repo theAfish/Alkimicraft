@@ -13,6 +13,7 @@ import net.minecraft.util.math.random.Random;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.init.BlockInit;
 import net.thenotfish.alkimicraft.init.ItemInit;
+import net.thenotfish.alkimicraft.water.SoilMoisture;
 import net.thenotfish.alkimicraft.weather.AshWind;
 import net.thenotfish.alkimicraft.weather.DryClimate;
 import net.thenotfish.alkimicraft.weather.SurfaceClimate;
@@ -106,8 +107,7 @@ public final class PlantVitality {
 
     // Oxygen supply at the roots, not humidity at the leaves. A bank with
     // one wet face can irrigate a plant without submerging the whole bed.
-    private static float saturation(ServerWorld world, BlockPos pos, BlockState plant, DryClimate.Report air) {
-        var root = plant.isOf(BlockInit.POPLAR_ROOT) || plant.isOf(BlockInit.SPARSE_GRASS_BLOCK) ? pos : pos.down();
+    private static float saturation(ServerWorld world, BlockPos root, DryClimate.Report air) {
         var soil = world.getBlockState(root);
         boolean drained = soil.isOf(Blocks.SAND) || soil.isOf(BlockInit.ASH_BLOCK) || soil.isOf(Blocks.GRAVEL);
         float load = air.storage() * (drained ? .27f : .36f);
@@ -122,10 +122,12 @@ public final class PlantVitality {
         return Math.min(1, load);
     }
 
-    private static boolean irrigated(ServerWorld world, BlockPos pos, boolean saltTolerant) {
+    private static boolean irrigated(ServerWorld world, BlockPos pos, BlockPos root, boolean saltTolerant) {
         for (var p : BlockPos.iterate(pos.add(-2, -2, -2), pos.add(2, 1, 2))) {
-            var fluid = world.getFluidState(p).getFluid();
-            if (Fluids.WATER.matchesType(fluid) || saltTolerant && PlantWater.polluted(fluid)) return true;
+            var state = world.getBlockState(p);
+            if (PlantWater.fresh(state, p.getY() - root.getY())
+                    || saltTolerant && PlantWater.polluted(state.getFluidState().getFluid()))
+                return true;
         }
         return false;
     }
@@ -150,13 +152,17 @@ public final class PlantVitality {
 
         if (!world.isRegionLoaded(pos.getX() - 2, pos.getY() - 2, pos.getZ() - 2,
                 pos.getX() + 2, pos.getY() + 1, pos.getZ() + 2)) return Response.REST;
-        float flooding = saturation(world, pos, state, air);
+        var root = PlantWater.root(state, pos);
+        int moisture = SoilMoisture.at(world, root);
+        boolean saltTolerant = state.isOf(BlockInit.GLASSWORT);
+        if (moisture < 0 && !saltTolerant) return Response.HARM;
+        float flooding = saturation(world, root, air);
         float tolerance = niche.flooding * (adult ? 1 : .90f);
         if (flooding > tolerance) return Response.HARM;
+        // A full root bed adds half the available water scale, regardless of its pore capacity.
         float reserve = rootWater(state, air, dailyHeat);
-        if (reserve < niche.grow) {
-            if (irrigated(world, pos, state.isOf(BlockInit.GLASSWORT))) reserve = 1;
-        }
+        if (moisture != 0) reserve += .5f * Math.abs(moisture) / SoilMoisture.capacity(world.getBlockState(root));
+        if (reserve < niche.grow && irrigated(world, pos, root, saltTolerant)) reserve = 1;
         if (reserve < niche.survive * (adult ? .88f : 1f)) return Response.HARM;
         if (flooding > tolerance * .82f || reserve < niche.grow || temperature < niche.cold + 2 || temperature > niche.hot - 2
                 || wind > limit * .9f) return Response.REST;

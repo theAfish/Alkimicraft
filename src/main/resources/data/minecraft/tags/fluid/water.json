@@ -3,6 +3,8 @@
   "values":
   [
     "alkimicraft:toxic_sewage",
-    "alkimicraft:toxic_sewage_flow"
+    "alkimicraft:toxic_sewage_flow",
+    "alkimicraft:standing_water",
+    "alkimicraft:standing_sewage"
   ]
 }

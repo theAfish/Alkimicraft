@@ -1,0 +1,4 @@
+{
+  "parent": "alkimicraft:block/retort",
+  "display": {"gui":{"rotation":[11,80,0],"translation":[1.8,0.45,0],"scale":[0.71,0.71,0.71]},"ground":{"rotation":[0,73,0],"translation":[0.8,3.4,0],"scale":[0.43,0.43,0.43]},"fixed":{"rotation":[0,90,0],"translation":[1.25,0.1,0],"scale":[0.72,0.72,0.72]},"firstperson_righthand":{"rotation":[6,69,0],"translation":[0,1,0.1],"scale":[0.63,0.63,0.63]},"firstperson_lefthand":{"rotation":[6,69,0],"translation":[0,1,0.1],"scale":[0.63,0.63,0.63]},"thirdperson_righthand":{"rotation":[61,76,0],"translation":[0,2,2],"scale":[0.57,0.57,0.57]},"thirdperson_lefthand":{"rotation":[61,76,0],"translation":[0,2,2],"scale":[0.57,0.57,0.57]}}
+}

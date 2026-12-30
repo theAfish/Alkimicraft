@@ -38,7 +38,7 @@ public final class GrindingTableEntity extends BlockEntity implements Implemente
     public ItemStack tray() { return getStack(TRAY); }
     @Override public boolean canPlayerUse(PlayerEntity player) { return Inventory.canPlayerUse(this, player); }
     @Override public int[] getAvailableSlots(Direction side) { return side == Direction.UP ? IN : OUT; }
-    @Override public boolean isValid(int slot, ItemStack stack) { return slot == INPUT && Grinding.match(stack) != null; }
+    @Override public boolean isValid(int slot, ItemStack stack) { return slot == INPUT && Grinding.forTable(stack) != null; }
     @Override public boolean canInsert(int slot, ItemStack stack, Direction side) {
         return side == Direction.UP && isValid(slot, stack);
     }
@@ -75,7 +75,7 @@ public final class GrindingTableEntity extends BlockEntity implements Implemente
                 blocked(world, input, true);
                 return;
             }
-            if (!roomFor(Grinding.match(stack))) {
+            if (!roomFor(Grinding.forTable(stack))) {
                 blocked(world, tray(), false);
                 return;
             }
@@ -86,7 +86,7 @@ public final class GrindingTableEntity extends BlockEntity implements Implemente
             }
         }
         if (feed().isEmpty()) return;
-        if (!roomFor(Grinding.match(feed()))) blocked(world, tray(), false);
+        if (!roomFor(Grinding.forTable(feed()))) blocked(world, tray(), false);
         else if (!turn(world)) blocked(world, feed(), true);
     }
 
@@ -101,7 +101,7 @@ public final class GrindingTableEntity extends BlockEntity implements Implemente
         var state = getCachedState();
         var input = feed();
         var tray = tray();
-        var recipe = Grinding.match(input);
+        var recipe = Grinding.forTable(input);
         int n = 0;
         if (roomFor(recipe))
             n = Math.min(recipe.batches(input), recipe.product().getMaxCount() - tray.getCount());

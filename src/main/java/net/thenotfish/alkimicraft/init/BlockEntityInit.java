@@ -7,6 +7,8 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import net.thenotfish.alkimicraft.AlkimiCraft;
 import net.thenotfish.alkimicraft.blocks.entities.HarvestFrameEntity;
+import net.thenotfish.alkimicraft.blocks.entities.WindVaneEntity;
+import net.thenotfish.alkimicraft.blocks.entities.WinnowerEntity;
 import net.thenotfish.alkimicraft.blocks.entities.GrindingTableEntity;
 import net.thenotfish.alkimicraft.blocks.entities.MicroscopeEntity;
 import net.thenotfish.alkimicraft.blocks.entities.PackingTableBlockEntity;
@@ -16,6 +18,10 @@ import net.thenotfish.alkimicraft.blocks.entities.WoodenBarrelEntity;
 import net.thenotfish.alkimicraft.blocks.entities.PressEntity;
 
 public class BlockEntityInit {
+    public static final BlockEntityType<WinnowerEntity> WINNOWER = Registry.register(Registries.BLOCK_ENTITY_TYPE,
+            AlkimiCraft.id("winnower"), FabricBlockEntityTypeBuilder.create(WinnowerEntity::new, BlockInit.WINNOWER).build(null));
+    public static final BlockEntityType<WindVaneEntity> WIND_VANE = Registry.register(Registries.BLOCK_ENTITY_TYPE,
+            AlkimiCraft.id("wind_vane"), FabricBlockEntityTypeBuilder.create(WindVaneEntity::new, BlockInit.WIND_VANE).build(null));
     public static final BlockEntityType<GrindingTableEntity> GRINDING_TABLE = Registry.register(Registries.BLOCK_ENTITY_TYPE,
             AlkimiCraft.id("grinding_table"), FabricBlockEntityTypeBuilder.create(GrindingTableEntity::new, BlockInit.GRINDING_TABLE).build(null));
     public static final BlockEntityType<HarvestFrameEntity> HARVEST_FRAME = Registry.register(Registries.BLOCK_ENTITY_TYPE,

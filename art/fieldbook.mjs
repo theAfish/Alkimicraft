@@ -106,6 +106,61 @@ function volume() {
 }
 volume()
 
+// A night plate for the working models. Keep the centre quiet and the
+// foreground clear of the model's feet, even at the smallest book width.
+function workshop() {
+  const {rand,pixel,box,stroke,save}=surface(176,152,571)
+  const sky=['15262c','193036','1e393e','244447','2b5050','345958','42635c']
+  for(let y=0;y<152;y++) for(let x=0;x<176;x++) {
+    const light=6.4-Math.hypot((x-88)*.65,y-85)/15
+    const shade=Math.max(0,Math.floor(light+rand(4)*.105))
+    pixel(x,y,sky[Math.min(6,shade)])
+  }
+  for(let i=0;i<78;i++){
+    const x=rand(170)+3,y=rand(99)+4
+    if(i%16===0){box(x-1,y,3,1,'669185');box(x,y-1,1,3,'669185')}
+    pixel(x,y,i%6===0?'ecc37a':'53827b')
+  }
+  // Meridian and graduations, printed in faded verdigris.
+  for(let i=0;i<360;i++){
+    const r=i*Math.PI/180
+    for(let j=0;j<=(i%30===0?4:i%6===0?1:0);j++){
+      const t=63+j
+      pixel(88+Math.round(Math.cos(r)*t),75+Math.round(Math.sin(r)*t),
+        j>1?'82a489':j>0?'5b8676':'37615d')
+    }
+  }
+  for(let x=0;x<176;x++){
+    const d=Math.min(x,175-x)
+    const ridge=Math.floor(101+Math.sin(x*.17)*4+Math.sin(x*.38)*2+rand(2)+Math.min(d*.47,14))
+    box(x,ridge,1,152-ridge,'284547')
+    const bank=Math.floor(110+Math.cos(x*.19)*3+rand(2)+Math.min(17,d*.6))
+    box(x,bank,1,152-bank,'203337')
+    box(x,Math.floor(129+4*Math.sin(x*.11)+rand(2)),1,26,'16272c')
+  }
+  for(let i=0;i<105;i++)box(rand(174),133+rand(18),1+rand(4),1,'213739')
+  for(const side of [1,-1]){
+    for(let i=0;i<10;i++){
+      const x=(side===1?0:175)+side*(rand(26)+3),y=141+rand(6)
+      const h=9+rand(20),dx=side*(3+rand(6))
+      stroke(x,y,x+dx,y-h,'557061')
+      stroke(x,y,x-dx,y-h+5,'36564f')
+      if(i%3===0) {
+        stroke(x+dx,y-h,x+dx+side*3,y-h-5,'c58c50')
+        stroke(x+dx+side,y-h,x+dx+side*4,y-h-5,'efca79')
+      }
+    }
+  }
+  for(const x of [2,173])for(const y of [2,149]){
+    const dx=x>88?-1:1,dy=y>76?-1:1
+    stroke(x,y,x+dx*12,y,'ac8352');stroke(x,y,x,y+dy*12,'ac8352')
+    stroke(x,y+dy*6,x+dx*6,y,'ac8352')
+    pixel(x+dx*2,y+dy*2,'f3d589')
+  }
+  save('workshop')
+}
+workshop()
+
 // Seven inks per panorama, from sky to near foreground. Distinct silhouettes
 // for ash, sheltered sand, rain pools, wetland, mineral ledges and the late grove.
 const palettes={

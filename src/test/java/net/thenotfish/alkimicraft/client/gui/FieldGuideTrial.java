@@ -155,7 +155,7 @@ public final class FieldGuideTrial {
         }
     }
 
-    private static void validate(MinecraftClient client) {
+    public static void validate(MinecraftClient client) {
         for (var block : java.util.List.of(BlockInit.CINDERMOSS, BlockInit.ROCK_LICHEN, BlockInit.SAND_CRUST))
             for (var state : block.getStateManager().getStates())
                 if (!(client.getBlockRenderManager().getModels().getModel(state) instanceof ColonyModel))

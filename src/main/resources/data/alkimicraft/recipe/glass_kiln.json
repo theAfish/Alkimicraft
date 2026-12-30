@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "alkimicraft:kiln_bricks"
+    },
+    {
+      "item": "alkimicraft:kiln_bricks"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    }
+  ],
+  "result": {
+    "id": "alkimicraft:glass_kiln",
+    "count": 1
+  }
+}

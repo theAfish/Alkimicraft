@@ -1,6 +1,7 @@
 // Original Ash Flats pixel art and block models. Regenerate with Node 22+:
 //     node art/wonders.mjs
 import { encode } from './pixels.mjs'
+import { span } from './texels.mjs'
 import './root-sacs.mjs'
 import './root-item.mjs'
 import { writeFileSync } from 'node:fs'
@@ -96,15 +97,17 @@ function mottled(seed, canvas) {
     return Math.max(0, Math.min(7, +canvas[y][x] + (r < 5 ? -1 : r > 27 ? 1 : 0)))
   }
 }
-for (let phase=0; phase<2; phase++) {
+function boundGrain(phase) {
   const base = mottled(4 + phase, ashLayers)
-  draw('block/bound_ash' + (phase ? '_b' : ''), ash, (x,y) => {
+  return (x,y) => {
     const a=(x + phase*7)%16, b=(y + phase*5)%16
     if ((b===5 && a>=8 && a<=10) || (b===6 && a>=11 && a<=12) || (b===13 && a>=2 && a<=3)) return phase ? 5 : 6
     if ((b===4 && a===7) || (b===12 && a===4)) return phase ? 6 : 7
     return base(a,b)
-  })
+  }
 }
+for (let phase=0; phase<2; phase++)
+  draw('block/bound_ash' + (phase ? '_b' : ''), ash, boundGrain(phase))
 draw('block/bound_ash_top', ash, mottled(6, rows(`
 3333322233444333
 3444432223344322
@@ -211,15 +214,32 @@ axisBlock('inverted_root','181926 222235 2a2b41 34374d 3e455c 45596d 507683 6595
 1123333333333211
 1112222222222111`)
 
-// The crown keeps a block of ash. Fine veins emerge through the sides near
-// its base and meet the narrow end of the first exposed strand underneath.
-const soil = '272629 2e2d31 333235 39383b 424042 4c4949 262638 34354c 405066 4c6b7b 62908e'
-function rootedAsh(id, lines) {
-  const grain=mottled(8,ashLayers)
+// Match the compressed layers of bound ash exactly, with the vein replacing
+// just the marked pixels. Glyphs 6 through a run from shadow to highlight.
+function rootedAsh(id, lines, phase=0, vein='262638 34354c 405066 4c6b7b 62908e') {
+  const grain=boundGrain(phase)
   const marks=rows(lines)
   if (marks.length!==16 || marks.some(row=>row.length!==16)) throw Error('Invalid ash pattern: '+id)
-  draw('block/'+id,soil,(x,y)=>marks[y][x]==='.' ? Math.max(0,Math.min(5,grain(x,y)-1)) : marks[y][x])
+  const offset=ash.split(' ').length - 6
+  draw('block/'+id,ash+' '+vein,(x,y)=>marks[y][x]==='.' ? grain(x,y) : offset+parseInt(marks[y][x],36))
 }
+rootedAsh('organ_channel_soil',`
+......68........
+......69........
+......68........
+......678.......
+.......68.......
+.......679......
+........69......
+........68......
+.......679......
+.......68.......
+......679.......
+.....689........
+.....68.........
+.....67.........
+......68........
+......68........`,1,'322f32 403c3e 73675e 9b876d b8a788')
 rootedAsh('inverted_root_soil',`
 ................
 ................
@@ -318,8 +338,17 @@ function box(elements, from, to, faces, rotation) {
   if (rotation) el.rotation = rotation
   for (const [side,material] of Object.entries(faces)) {
     if (!material) continue
-    const [name,uv,rot] = typeof material === 'string' ? [material] : material
-    el.faces[dirs[side]] = {texture:'#' + name, uv, rotation:rot}
+    const [name,window] = typeof material === 'string' ? [material] : material
+    const face = {texture:'#' + name}
+    // Crop a patch around the material highlight, including partial pixels on
+    // the edges of curved petals. Do not squeeze the entire swatch onto a rim.
+    if (window) {
+      const [a,b,c,d] = window, [w,h] = span(el,dirs[side])
+      const x = Math.max(0, Math.min(16-w, (a+c-w)/2))
+      const y = Math.max(0, Math.min(16-h, (b+d-h)/2))
+      face.uv = a>c ? [x+w,y,x,y+h] : [x,y,x+w,y+h]
+    }
+    el.faces[dirs[side]] = face
   }
   elements.push(el)
 }
@@ -330,14 +359,14 @@ function solid(elements, from, to, side, top=side, rotation) {
 // The ridges of one continuous membrane share hinge lines. North and south
 // UVs run in opposite directions so even the narrow frayed tips line up.
 function fold(elements, skin, x, y, z, width, height, curl, flip=false) {
-  const left = x-width/2
-  for (const [a,b,hinge,angle] of [[0,5,5,curl],[5,10,0,0],[10,16,10,-curl]]) {
-    const u = flip ? 16-a : a, v = flip ? 16-b : b
+  const left = x-width/2, l=Math.round(width/3), r=width-l
+  for (const [a,b,hinge,angle] of [[0,l,l,curl],[l,r,0,0],[r,width,r,-curl]]) {
+    const u = flip ? width-a : a, v = flip ? width-b : b
     const slice = {
-      from:[left+a*width/16,y,z], to:[left+b*width/16,y+height,z],
-      faces:{north:{texture:'#'+skin,uv:[v,0,u,16]},south:{texture:'#'+skin,uv:[u,0,v,16]}}
+      from:[left+a,y,z], to:[left+b,y+height,z],
+      faces:{north:{texture:'#'+skin,uv:[v,0,u,height]},south:{texture:'#'+skin,uv:[u,0,v,height]}}
     }
-    if (angle) slice.rotation = {origin:[left+hinge*width/16,y,z],axis:'y',angle}
+    if (angle) slice.rotation = {origin:[left+hinge,y,z],axis:'y',angle}
     elements.push(slice)
   }
 }
@@ -355,12 +384,11 @@ for (const [j,r] of [3,5,6].entries()) {
       const slit=tip && y<12
       for (const sign of [-1,1]) {
         for (const outer of [false,true]) {
-          const a=outer ? 4 : 0, b=a+4
           const x1=8+sign*r*(outer ? .5 : slit ? .2 : 0)
-          const x2=8+sign*r*b/8
-          const u=Math.min(8+sign*a,8+sign*b), v=u+4
+          const x2=8+sign*r*(outer ? 1 : .5)
+          const u=Math.min(x1,x2), v=Math.max(x1,x2)
           const faces = {s:[skin,[u,16-h,v,16-y]], n:[skin,[v,16-h,u,16-y]]}
-          if (outer) faces[sign>0?'e':'w']=[skin,[v===16?14:0,16-h,v===16?16:2,16-y]]
+          if (outer) faces[sign>0?'e':'w']=[skin,[8+sign*r-depth,16-h,8+sign*r+depth,16-y]]
           else if (slit) faces[sign>0?'w':'e']=['bore',[0,16-h,8,16-y]]
           if (h===16 && tip) faces.u='bell'
           box(elements,[Math.min(x1,x2),y,8-depth],[Math.max(x1,x2),h,8+depth],faces)
@@ -389,7 +417,7 @@ function plant(id, skins, build, fruit) {
   multipart.push({when:{age:'3',pulse:'16',damp:'0|1|2|3'},apply:turn(key)})
   save('blockstates/' + id,{multipart})
 }
-draw('block/organ_sail',shell,rows(`
+const sail=rows(`
 ..............bc
 ............aba.
 ..........abb9..
@@ -405,13 +433,24 @@ draw('block/organ_sail',shell,rows(`
 ..5676655544....
 ...56665544.....
 ...45555443.....
-....3444433.....`))
-plant('wind_organ',{...pipeTextures,sail:'organ_sail'},(elements,age) => {
+....3444433.....`)
+// Each growth stage has a pixel-sized silhouette. Keep the complete
+// outline and perforations even on the smaller, folded reverse blade.
+const sails = {...pipeTextures}
+for(let age=0;age<4;age++) for(const back of [false,true]){
+  const width=6+age*3-Number(back)
+  const height=back?[3,5,8,10][age]:[4,8,12,15][age]
+  const id='organ_sail' + (age===3 && !back ? '' : '_'+age+(back?'_back':''))
+  sails[id]=id
+  draw('block/'+id,shell,(x,y)=>x>=width || y>=height ? '.' :
+    sail[Math.floor((y+.5)*16/height)][Math.floor((x+.5)*16/width)])
+}
+plant('wind_organ',sails,(elements,age) => {
   const r = 2 + age
   solid(elements,[8-r,0,8-r+.5],[8+r,1+age*.5,8+r-.5],'stem','bore')
   const size = 6+age*3
-  fold(elements,'sail',8,.5,8-r+.8,size,3.5+age*4,45)
-  fold(elements,'sail',8,.5,8+r-.8,size-1,2.5+age*2.5,-45,true)
+  fold(elements,age===3?'organ_sail':'organ_sail_'+age,8,.5,8-r+.8,size,[4,8,12,15][age],45)
+  fold(elements,'organ_sail_'+age+'_back',8,.5,8+r-.8,size-1,[3,5,8,10][age],-45,true)
 }, elements => {
   for (const [x,z,h] of [[5.25,7.5,8],[9.75,8.5,10]]) {
     const tilt={origin:[x,h,z],axis:'z',angle:x<8?22.5:-22.5}

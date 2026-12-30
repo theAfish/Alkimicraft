@@ -1,0 +1,169 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel"
+      }
+    },
+    {
+      "when": {
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_pool"
+      }
+    },
+    {
+      "when": {
+        "north": "none"
+      },
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel_cap"
+      }
+    },
+    {
+      "when": {
+        "north": "flat|drop"
+      },
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel_arm"
+      }
+    },
+    {
+      "when": {
+        "north": "flat|drop",
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_run",
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "north": "drop",
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_fall"
+      }
+    },
+    {
+      "when": {
+        "east": "none"
+      },
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel_cap",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "flat|drop"
+      },
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "east": "flat|drop",
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_run",
+        "y": 90,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "east": "drop",
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_fall",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "none"
+      },
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel_cap",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "flat|drop"
+      },
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "south": "flat|drop",
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_run",
+        "y": 180,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "south": "drop",
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_fall",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "none"
+      },
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel_cap",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "flat|drop"
+      },
+      "apply": {
+        "model": "alkimicraft:block/terracotta_channel_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "west": "flat|drop",
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_run",
+        "y": 270,
+        "uvlock": true
+      }
+    },
+    {
+      "when": {
+        "west": "drop",
+        "wet": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/irrigation_fall",
+        "y": 270
+      }
+    }
+  ]
+}

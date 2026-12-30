@@ -138,7 +138,7 @@ public final class FirstRainTrial {
                         for (var drop : Block.getDroppedStacks(world.getBlockState(target), world, target,
                                 null, entrant, ItemStack.EMPTY)) {
                             if (drop.isOf(Items.STICK)) sticks += drop.getCount();
-                            if (drop.isOf(ItemInit.PLANT_ASH)) ash += drop.getCount();
+                            if (drop.isOf(ItemInit.ASH)) ash += drop.getCount();
                         }
                     }
                     world.breakBlock(target, false);
@@ -269,7 +269,8 @@ public final class FirstRainTrial {
             player.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
         } else if (stage == 1) {
             lift(world, pit);
-            check(DryClimate.basin(world, pit), "Prepared sand basin rejected");
+            world.setBlockState(pit.down(2), BlockInit.DESERT_POPLAR_PLANKS.getDefaultState());
+            check(DryClimate.basin(world, pit), "Lined sand basin rejected");
             world.setBlockState(pit.up(3), Blocks.GLASS.getDefaultState());
             check(!DryClimate.basin(world, pit), "Glass roof let rain through");
             world.removeBlock(pit.up(3), false);
@@ -312,6 +313,7 @@ public final class FirstRainTrial {
             var spoil = world.getBlockState(second).getBlock().getDefaultState();
             world.breakBlock(second, false);
             world.setBlockState(sand, spoil);
+            world.setBlockState(second.down(2), BlockInit.DESERT_POPLAR_PLANKS.getDefaultState());
             world.setBlockState(second.down(), Blocks.SAND.getDefaultState());
             check(DryClimate.basin(world, second), "Bad second pool");
             player.setStackInHand(Hand.MAIN_HAND, inventory.removeStack(slot, 3));

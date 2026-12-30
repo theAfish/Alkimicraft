@@ -24,7 +24,10 @@ public final class PressBlock extends BlockWithEntity {
     private static final MapCodec<PressBlock> CODEC = createCodec(PressBlock::new);
 
     public PressBlock() { this(Settings.create().strength(2).sounds(BlockSoundGroup.WOOD).nonOpaque()); }
-    private PressBlock(Settings settings) { super(settings); }
+    private PressBlock(Settings settings) {
+        super(settings);
+        setDefaultState(getDefaultState().with(LOADED, false).with(OUTPUT, false).with(VESSEL, 0).with(FILL, 0));
+    }
     protected MapCodec<PressBlock> getCodec() { return CODEC; }
     protected BlockRenderType getRenderType(BlockState state) { return BlockRenderType.MODEL; }
     public BlockEntity createBlockEntity(BlockPos pos, BlockState state) { return new PressEntity(pos, state); }

@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {"particle":"#glass","glass":"alkimicraft:block/retort","liquid":"alkimicraft:block/retort_water"},
+  "elements": [
+    {"from":[4.98,0.85,6.65],"to":[11.02,5.8,14.35],"faces":{"north":{"texture":"#liquid","uv":[0,8,6.04,12.95]},"south":{"texture":"#liquid","uv":[0,8,6.04,12.95]},"up":{"texture":"#liquid","uv":[0,0,6.04,7.7]},"down":{"texture":"#liquid","uv":[0,0,6.04,7.7]}}},
+    {"from":[4.15,0.85,7.48],"to":[4.98,5.8,13.52],"faces":{"west":{"texture":"#liquid","uv":[0,8,6.04,12.95]},"up":{"texture":"#liquid","uv":[0,0,0.83,6.04]},"down":{"texture":"#liquid","uv":[0,0,0.83,6.04]}}},
+    {"from":[4.393101,0.862,6.893101],"to":[5.566899,5.788,8.066899],"rotation":{"origin":[4.98,3.325,7.48],"axis":"y","angle":-45},"faces":{"west":{"texture":"#liquid","uv":[0,8,1.173798,12.926]},"up":{"texture":"#liquid","uv":[0,0,1.173798,1.173798]},"down":{"texture":"#liquid","uv":[0,0,1.173798,1.173798]}}},
+    {"from":[4.393101,0.862,12.933101],"to":[5.566899,5.788,14.106899],"rotation":{"origin":[4.98,3.325,13.52],"axis":"y","angle":45},"faces":{"west":{"texture":"#liquid","uv":[0,8,1.173798,12.926]},"up":{"texture":"#liquid","uv":[0,0,1.173798,1.173798]},"down":{"texture":"#liquid","uv":[0,0,1.173798,1.173798]}}},
+    {"from":[11.02,0.85,7.48],"to":[11.85,5.8,13.52],"faces":{"east":{"texture":"#liquid","uv":[0,8,6.04,12.95]},"up":{"texture":"#liquid","uv":[0,0,0.83,6.04]},"down":{"texture":"#liquid","uv":[0,0,0.83,6.04]}}},
+    {"from":[10.433101,0.862,6.893101],"to":[11.606899,5.788,8.066899],"rotation":{"origin":[11.02,3.325,7.48],"axis":"y","angle":45},"faces":{"east":{"texture":"#liquid","uv":[0,8,1.173798,12.926]},"up":{"texture":"#liquid","uv":[0,0,1.173798,1.173798]},"down":{"texture":"#liquid","uv":[0,0,1.173798,1.173798]}}},
+    {"from":[10.433101,0.862,12.933101],"to":[11.606899,5.788,14.106899],"rotation":{"origin":[11.02,3.325,13.52],"axis":"y","angle":-45},"faces":{"east":{"texture":"#liquid","uv":[0,8,1.173798,12.926]},"up":{"texture":"#liquid","uv":[0,0,1.173798,1.173798]},"down":{"texture":"#liquid","uv":[0,0,1.173798,1.173798]}}}
+  ]
+}

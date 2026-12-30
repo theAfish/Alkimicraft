@@ -7,6 +7,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.enums.DoubleBlockHalf;
 import net.thenotfish.alkimicraft.blocks.PlumeDew;
 import net.thenotfish.alkimicraft.blocks.PlumeHarvest;
+import net.thenotfish.alkimicraft.blocks.PressBlock;
 import net.thenotfish.alkimicraft.items.DewBowl;
 import net.thenotfish.alkimicraft.blocks.entities.PressEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -1005,6 +1006,10 @@ public final class SuccessionTests implements FabricGameTest {
         var p = c.getAbsolutePos(new BlockPos(3, 6, 3));
         var main = Hand.MAIN_HAND;
         w.setBlockState(p, BlockInit.PRESS.getDefaultState());
+        var empty = w.getBlockState(p);
+        c.assertTrue(!empty.get(PressBlock.LOADED) && !empty.get(PressBlock.OUTPUT)
+                && empty.get(PressBlock.VESSEL) == 0 && empty.get(PressBlock.FILL) == 0,
+                "New press displays phantom contents");
         player.setStackInHand(main, ItemInit.WET_PLUME_FIBER.getDefaultStack());
         PressTrial.click(player, p, main, false);
         c.assertTrue(!player.getMainHandStack().isEmpty(), "Press lost input without glass");

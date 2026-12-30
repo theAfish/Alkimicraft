@@ -1,0 +1,121 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "alkimicraft:block/water_cistern"
+      }
+    },
+    {
+      "when": {
+        "open": "false"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_closed"
+      }
+    },
+    {
+      "when": {
+        "open": "true"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_open"
+      }
+    },
+    {
+      "when": {
+        "level": "1"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_1"
+      }
+    },
+    {
+      "when": {
+        "level": "2"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_2"
+      }
+    },
+    {
+      "when": {
+        "level": "3"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_3"
+      }
+    },
+    {
+      "when": {
+        "level": "4"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_4"
+      }
+    },
+    {
+      "when": {
+        "level": "5"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_5"
+      }
+    },
+    {
+      "when": {
+        "level": "6"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_6"
+      }
+    },
+    {
+      "when": {
+        "level": "7"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_7"
+      }
+    },
+    {
+      "when": {
+        "level": "8"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_8"
+      }
+    },
+    {
+      "when": {
+        "level": "9"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_9"
+      }
+    },
+    {
+      "when": {
+        "level": "10"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_10"
+      }
+    },
+    {
+      "when": {
+        "level": "11"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_11"
+      }
+    },
+    {
+      "when": {
+        "level": "12"
+      },
+      "apply": {
+        "model": "alkimicraft:block/water_cistern_12"
+      }
+    }
+  ]
+}

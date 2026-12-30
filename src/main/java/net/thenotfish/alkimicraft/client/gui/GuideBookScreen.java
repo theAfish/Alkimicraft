@@ -4,37 +4,27 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.NbtComponent;
 import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
 import net.thenotfish.alkimicraft.init.ItemInit;
 import net.thenotfish.alkimicraft.items.PlantGuide;
 import org.lwjgl.glfw.GLFW;
 
-import java.text.BreakIterator;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import static net.thenotfish.alkimicraft.client.gui.FieldEntry.*;
 import static net.thenotfish.alkimicraft.client.gui.FieldIllustrations.*;
 
 @Environment(EnvType.CLIENT)
-public final class GuideBookScreen extends Screen {
-    private static final int PAGE_SIZE = 10, HEIGHT = 234;
-    private static final Identifier VOLUME = art("volume");
-    private static final int GOLD = 0xffe2bb70;
+public final class GuideBookScreen extends FieldBookScreen {
+    private static final int PAGE_SIZE = 10;
     private final Hand hand;
     private final int[] stock = new int[ItemInit.SEEDS.size()];
     private NbtComponent previousStock;
-    private int x, y, bookWidth, left, right, span;
     private int first, selected = -1, phase;
     private boolean notes, soil, colony;
     private FieldRoutes recipe;
@@ -53,24 +43,9 @@ public final class GuideBookScreen extends Screen {
     @Override public boolean shouldPause() { return false; }
 
     @Override protected void init() {
-        bookWidth = Math.min(width - 4, 400) & ~1;
-        x = (width - bookWidth) / 2;
-        y = (height - HEIGHT) / 2;
-        left = x + 13;
-        right = x + bookWidth / 2 + 11;
-        span = bookWidth / 2 - 24;
+        super.init();
         one = all = null;
         if (selected < 0) indexButtons(); else plantButtons(FieldEntry.at(selected));
-        button(right + span - 15, 3, 15, 21, label("close"), this::close, (a, b) -> {
-            var g = b.graphics;
-            int l = b.getX();
-            g.fill(l, y + 3, l + 15, y + 20, b.isSelected() ? RUST : 0xffa34a30);
-            for (int i = 0; i < 5; i++) {
-                g.fill(l, y + 20 + i, l + 6 - i, y + 21 + i, 0xffa34a30);
-                g.fill(l + 9 + i, y + 20 + i, l + 15, y + 21 + i, 0xffa34a30);
-            }
-            a.text(Text.literal("×"), l + 7, y + 9, 13, PAPER, true);
-        });
         refreshStock();
     }
 
@@ -171,6 +146,14 @@ public final class GuideBookScreen extends Screen {
             });
         }
         if (recipe == null) {
+            var workshop = WorkshopKey.hint();
+            button(right, 199, span, 19, workshop, () -> WorkshopScreen.open(this,
+                    new WorkshopLesson.Page(WorkshopLesson.KILN, 0)), (a, b) -> {
+                b.solid(TEAL);
+                a.item(net.thenotfish.alkimicraft.glass.Glassworks.GLASS_KILN.asItem(), right + 12, y + 208, 16);
+                a.text(workshop, right + span / 2 + 2, y + 204, span - 43, PAPER, true);
+                a.arrow(right + span - 10, y + 208, GOLD, 1);
+            });
             var lines = soil ? FieldRoutes.SOIL : FieldRoutes.RAIN;
             for (int i = 0; i < lines.length; i++) {
                 var row = lines[i];
@@ -285,8 +268,6 @@ public final class GuideBookScreen extends Screen {
 
     @Override public void renderBackground(DrawContext g, int mx, int my, float delta) {
         super.renderBackground(g, mx, my, delta);
-        g.fill(x + 4, y + 6, x + bookWidth - 2, y + HEIGHT + 2, 0x77402319);
-        g.drawTexture(VOLUME, x, y, bookWidth, HEIGHT, 0, 0, 400, HEIGHT, 400, HEIGHT);
         var a = new FieldIllustrations(g, textRenderer);
         if (selected < 0) indexPage(g, a); else plantPage(g, a, FieldEntry.at(selected));
         int page = selected < 0 ? first / PAGE_SIZE + 1 : selected + 1;
@@ -311,7 +292,6 @@ public final class GuideBookScreen extends Screen {
         }
         if (recipe == null) {
             a.indexPicture(soil, right, y + 34, span);
-            a.text(label("routeHint"), right + span / 2, y + 206, span, RUST, true);
         } else {
             a.text(heading(recipe.title()), right + span / 2, y + 40, span, TEAL, true);
             g.fill(right, y + 54, right + span, y + 124, 0xfff1dfb5);
@@ -359,76 +339,11 @@ public final class GuideBookScreen extends Screen {
         }
     }
 
-    static List<OrderedText> wrapParagraph(TextRenderer font, Text text, int width) {
-        String value = text.getString();
-        if (value.codePoints().noneMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN))
-            return font.wrapLines(text, width);
-
-        // Keep closing punctuation with the preceding character. Lay out once per page.
-        var breaks = BreakIterator.getLineInstance(Locale.CHINESE);
-        breaks.setText(value);
-        var lines = new ArrayList<OrderedText>();
-        for (int start = 0; start < value.length();) {
-            int end = start + font.trimToWidth(value.substring(start), width).length();
-            if (end < value.length()) {
-                // Leave a few characters for the final line instead of a single orphan.
-                if (end - start >= 4) end = Math.min(end, value.length() - 4);
-                end = breaks.preceding(end + 1);
-                if (end <= start) return font.wrapLines(text, width);
-            }
-            lines.add(Text.literal(value.substring(start, end)).asOrderedText());
-            start = end;
-        }
-        return lines;
-    }
-
     private void drawParagraph(DrawContext g, int top, int bottom) {
         int lineHeight = Math.min(13, (bottom - top) / Math.max(1, paragraph.size()));
         for (var line : paragraph) {
             g.drawText(textRenderer, line, right + 2, top, INK, false);
             top += lineHeight;
-        }
-    }
-
-    private InkButton button(int l, int t, int w, int h, Text caption, Runnable action, Painter painter) {
-        return addDrawableChild(new InkButton(l, y + t, w, h, caption, action, painter));
-    }
-
-    @FunctionalInterface
-    private interface Painter {
-        void draw(FieldIllustrations art, InkButton button);
-    }
-
-    private final class InkButton extends ButtonWidget {
-        private final Painter painter;
-        private DrawContext graphics;
-
-        InkButton(int l, int t, int w, int h, Text caption, Runnable action, Painter painter) {
-            super(l, t, w, h, caption, button -> action.run(), DEFAULT_NARRATION_SUPPLIER);
-            this.painter = painter;
-        }
-
-        @Override protected void renderWidget(DrawContext g, int mx, int my, float delta) {
-            graphics = g;
-            painter.draw(new FieldIllustrations(g, textRenderer), this);
-            graphics = null;
-        }
-
-        void center(FieldIllustrations a, Text text, int color) {
-            a.text(text, getX() + getWidth() / 2, getY() + (getHeight() - 9) / 2, getWidth() - 6, color, true);
-        }
-
-        void highlight() {
-            graphics.fill(getX() + 1, getY(), getRight() - 1, getBottom(), isSelected() ? 0x58528e75 : 0x30407869);
-        }
-
-        void solid(int color) {
-            int l = getX(), r = getRight(), t = getY(), b = getBottom();
-            graphics.fill(l + 1, t + 2, r - 1, b + 1, 0xff825f3d);
-            graphics.fill(l, t + 1, r, b - 1, active ? color : 0xff928570);
-            graphics.fill(l + 1, t, r - 1, b, active ? color : 0xff928570);
-            graphics.fill(l + 1, t + 1, r - 1, t + 2, 0x46fff4d8);
-            if (isSelected() && active) graphics.drawBorder(l + 1, t + 1, getWidth() - 2, getHeight() - 2, GOLD);
         }
     }
 }
